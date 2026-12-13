@@ -1,0 +1,6 @@
+3D Vehicle Model Attribution:
+Model: "Ferrari 458 Italia"
+Author: vicent091036 (https://sketchfab.com/models/57bf6cc56931426e87494f554df1dab6)
+Source: Official Three.js Examples Repository (https://github.com/mrdoob/three.js/tree/dev/examples/models/gltf)
+License: Creative Commons Attribution 4.0 International (CC BY 4.0) - https://creativecommons.org/licenses/by/4.0/
+Modifications: Dynamic PBR clearcoat paint, rim, trim, and glass material overrides applied at runtime in Three.js / React Three Fiber.

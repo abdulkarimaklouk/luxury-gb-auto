@@ -175,8 +175,8 @@ export function VehicleGallery({ vehicle }: VehicleGalleryProps) {
             heightClass="h-[380px] sm:h-[460px]"
           />
           <p className="text-xs text-[#52525B]">
-            معاينة ثلاثية الأبعاد تفاعلية داخل استوديو Luxury GB — مجسم توضيحي يعرض نمط الهيكل (
-            {vehicle.bodyType}) واللون الخارجي للسيارة.
+            استوديو الطلاء والإضاءة التفاعلي (3D) — نموذج عرض ثلاثي الأبعاد عالي الدقة لمعاينة
+            الإضاءة والانعكاسات ودرجة اللون الخارجي.
           </p>
         </div>
       )}
