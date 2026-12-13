@@ -158,40 +158,40 @@ function WheelAssembly({
       {/* Tire */}
       <mesh rotation={[Math.PI / 2, 0, 0]} castShadow receiveShadow>
         <cylinderGeometry args={[radius, radius, 0.26, 36]} />
-        <meshStandardMaterial color="#141416" roughness={0.82} metalness={0.1} />
+        <meshStandardMaterial color="#111113" roughness={0.8} metalness={0.1} />
       </mesh>
       {/* Tire sidewall bevel */}
-      <mesh rotation={[0, 0, 0]}>
+      <mesh>
         <torusGeometry args={[radius * 0.72, radius * 0.24, 14, 32]} />
-        <meshStandardMaterial color="#18181b" roughness={0.78} />
+        <meshStandardMaterial color="#161619" roughness={0.75} />
       </mesh>
       {/* Alloy rim barrel */}
       <mesh rotation={[Math.PI / 2, 0, 0]}>
         <cylinderGeometry args={[radius * 0.68, radius * 0.68, 0.27, 28]} />
-        <meshStandardMaterial color="#2a2b30" metalness={0.85} roughness={0.25} />
+        <meshStandardMaterial color="#242529" metalness={0.85} roughness={0.22} />
       </mesh>
       {/* Alloy spokes */}
       {spokeAngles.map((angle, idx) => (
         <group key={idx} rotation={[0, 0, angle]}>
           <mesh position={[0, 0, 0.12]}>
             <boxGeometry args={[radius * 1.24, 0.032, 0.028]} />
-            <meshStandardMaterial color="#d4d2cc" metalness={0.95} roughness={0.16} />
+            <meshStandardMaterial color="#e5e5e3" metalness={0.95} roughness={0.14} />
           </mesh>
           <mesh position={[0, 0, -0.12]}>
             <boxGeometry args={[radius * 1.24, 0.032, 0.028]} />
-            <meshStandardMaterial color="#d4d2cc" metalness={0.95} roughness={0.16} />
+            <meshStandardMaterial color="#e5e5e3" metalness={0.95} roughness={0.14} />
           </mesh>
         </group>
       ))}
-      {/* Center cap with champagne gold accent */}
+      {/* Center cap with restrained gold touch */}
       <mesh rotation={[Math.PI / 2, 0, 0]}>
         <cylinderGeometry args={[radius * 0.18, radius * 0.18, 0.29, 20]} />
-        <meshStandardMaterial color="#D4BD82" metalness={0.9} roughness={0.2} />
+        <meshStandardMaterial color="#C5A059" metalness={0.92} roughness={0.18} />
       </mesh>
       {/* Brake caliper */}
       <mesh position={[0.1, 0.05, 0]}>
         <boxGeometry args={[0.12, 0.16, 0.14]} />
-        <meshStandardMaterial color="#b59445" metalness={0.7} roughness={0.3} />
+        <meshStandardMaterial color="#C5A059" metalness={0.75} roughness={0.28} />
       </mesh>
     </group>
   );
@@ -199,7 +199,7 @@ function WheelAssembly({
 
 export function LuxuryCarModel({
   bodyType = 'Coupe',
-  paintColor = '#141518',
+  paintColor = '#F0F0EC',
 }: LuxuryCarModelProps) {
   const p = PROPORTIONS[bodyType] ?? PROPORTIONS.Coupe;
 
@@ -215,49 +215,78 @@ export function LuxuryCarModel({
       <mesh geometry={bodyGeometry} castShadow receiveShadow>
         <meshPhysicalMaterial
           color={paintColor}
-          metalness={0.76}
-          roughness={0.17}
+          metalness={0.55}
+          roughness={0.16}
           clearcoat={1}
-          clearcoatRoughness={0.07}
-          envMapIntensity={1.65}
+          clearcoatRoughness={0.06}
+          envMapIntensity={1.6}
         />
       </mesh>
+
+      {/* Sculpted Hood Shoulder Ridge */}
+      <mesh position={[halfL * 0.56, p.beltHeight * 0.88, 0]} castShadow>
+        <boxGeometry args={[halfL * 0.52, 0.04, p.width * 0.42]} />
+        <meshPhysicalMaterial
+          color={paintColor}
+          metalness={0.55}
+          roughness={0.16}
+          clearcoat={1}
+          clearcoatRoughness={0.06}
+        />
+      </mesh>
+
+      {/* Sculpted Wheel Arch Flares */}
+      {[
+        [p.wheelBase, halfW - 0.02],
+        [p.wheelBase, -(halfW - 0.02)],
+        [-p.wheelBase, halfW - 0.02],
+        [-p.wheelBase, -(halfW - 0.02)],
+      ].map(([wx, wz], idx) => (
+        <mesh
+          key={`arch-${idx}`}
+          position={[wx, p.wheelRadius + 0.04, wz]}
+          rotation={[0, 0, 0]}
+        >
+          <torusGeometry args={[p.wheelRadius + 0.07, 0.045, 10, 24, Math.PI]} />
+          <meshStandardMaterial color="#0d0d0f" roughness={0.45} metalness={0.35} />
+        </mesh>
+      ))}
 
       {/* Tinted aerodynamic cabin glass */}
       <mesh geometry={cabinGeometry} castShadow>
         <meshPhysicalMaterial
-          color="#0a0c10"
+          color="#0a0b0e"
           metalness={0.25}
-          roughness={0.06}
+          roughness={0.05}
           clearcoat={1}
           clearcoatRoughness={0.04}
-          envMapIntensity={2.1}
+          envMapIntensity={2.2}
         />
       </mesh>
 
       {/* Lower carbon/obsidian side skirts & splitter */}
       <mesh position={[0, p.rideHeight + 0.02, 0]} castShadow receiveShadow>
         <boxGeometry args={[p.length + 0.06, 0.08, p.width + 0.04]} />
-        <meshStandardMaterial color="#0b0b0d" roughness={0.55} metalness={0.3} />
+        <meshStandardMaterial color="#09090b" roughness={0.5} metalness={0.35} />
       </mesh>
 
-      {/* Front Grille + Champagne Gold Accent */}
+      {/* Front Grille + Subtle Gold Accent Bar */}
       <mesh position={[halfL + 0.01, p.rideHeight + 0.25, 0]}>
         <boxGeometry args={[0.08, 0.26, p.width * 0.52]} />
-        <meshStandardMaterial color="#121317" metalness={0.85} roughness={0.25} />
+        <meshStandardMaterial color="#0d0d10" metalness={0.85} roughness={0.25} />
       </mesh>
       <mesh position={[halfL + 0.055, p.rideHeight + 0.27, 0]}>
-        <boxGeometry args={[0.02, 0.03, p.width * 0.46]} />
-        <meshStandardMaterial color="#D4BD82" metalness={0.92} roughness={0.18} />
+        <boxGeometry args={[0.02, 0.025, p.width * 0.44]} />
+        <meshStandardMaterial color="#C5A059" metalness={0.94} roughness={0.16} />
       </mesh>
 
       {/* Front GB Show Plate */}
       <mesh position={[halfL + 0.058, p.rideHeight + 0.12, 0]}>
         <boxGeometry args={[0.02, 0.11, 0.48]} />
-        <meshStandardMaterial color="#0c0c0e" roughness={0.4} metalness={0.5} />
+        <meshStandardMaterial color="#08080a" roughness={0.4} metalness={0.5} />
       </mesh>
 
-      {/* LED Signature Headlights (Left & Right) */}
+      {/* Crisp White Signature LED Headlights */}
       {[-1, 1].map((side) => (
         <group
           key={`headlight-${side}`}
@@ -266,9 +295,9 @@ export function LuxuryCarModel({
           <mesh>
             <boxGeometry args={[0.16, 0.075, 0.34]} />
             <meshStandardMaterial
-              color="#fff9eb"
-              emissive="#fff3d6"
-              emissiveIntensity={2.4}
+              color="#ffffff"
+              emissive="#ffffff"
+              emissiveIntensity={2.5}
               toneMapped={false}
             />
           </mesh>
@@ -276,21 +305,21 @@ export function LuxuryCarModel({
             <boxGeometry args={[0.14, 0.02, 0.32]} />
             <meshStandardMaterial
               color="#ffffff"
-              emissive="#D4BD82"
-              emissiveIntensity={2.2}
+              emissive="#C5A059"
+              emissiveIntensity={1.6}
               toneMapped={false}
             />
           </mesh>
         </group>
       ))}
 
-      {/* Full-width Rear Crimson LED Taillight Blade */}
+      {/* Full-width Rear Tail-Light Blade */}
       <mesh position={[-halfL + 0.03, p.beltHeight * 0.8, 0]}>
-        <boxGeometry args={[0.08, 0.06, p.width * 0.84]} />
+        <boxGeometry args={[0.08, 0.055, p.width * 0.84]} />
         <meshStandardMaterial
           color="#d91e2a"
           emissive="#d91e2a"
-          emissiveIntensity={2.3}
+          emissiveIntensity={2.1}
           toneMapped={false}
         />
       </mesh>
@@ -303,7 +332,7 @@ export function LuxuryCarModel({
           rotation={[0, 0, Math.PI / 2]}
         >
           <cylinderGeometry args={[0.055, 0.055, 0.12, 18]} />
-          <meshStandardMaterial color="#cfcdc7" metalness={0.95} roughness={0.15} />
+          <meshStandardMaterial color="#e2e2e0" metalness={0.95} roughness={0.14} />
         </mesh>
       ))}
 
@@ -317,8 +346,8 @@ export function LuxuryCarModel({
           <boxGeometry args={[0.18, 0.09, 0.14]} />
           <meshPhysicalMaterial
             color={paintColor}
-            metalness={0.78}
-            roughness={0.18}
+            metalness={0.6}
+            roughness={0.16}
             clearcoat={1}
           />
         </mesh>

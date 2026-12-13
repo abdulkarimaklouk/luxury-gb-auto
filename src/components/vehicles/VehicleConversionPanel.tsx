@@ -12,9 +12,18 @@ interface VehicleConversionPanelProps {
 }
 
 const AVAILABILITY_LABEL = {
-  available: { text: 'متاحة للاستفسار والمعاينة', classes: 'text-[#6FE39B] bg-[#1B7F45]/20 border-[#1B7F45]/40' },
-  reserved: { text: 'محجوزة مبدئياً', classes: 'text-[#E7D5A3] bg-[#D4BD82]/15 border-[#D4BD82]/40' },
-  inquiry: { text: 'التوافر بالتنسيق المسبق', classes: 'text-[#B8B4AA] bg-white/5 border-white/15' },
+  available: {
+    text: 'متاحة للاستفسار والمعاينة',
+    classes: 'text-[#0F5132] bg-[#ECFDF5] border-[#A7F3D0]',
+  },
+  reserved: {
+    text: 'محجوزة مبدئياً',
+    classes: 'text-[#9A7835] bg-[#FAF6EC] border-[#E6D4A7]',
+  },
+  inquiry: {
+    text: 'التوافر بالتنسيق المسبق',
+    classes: 'text-[#52525B] bg-[#F7F7F5] border-[#E4E4E1]',
+  },
 };
 
 export function VehicleConversionPanel({
@@ -30,48 +39,48 @@ export function VehicleConversionPanel({
   const availabilityInfo = AVAILABILITY_LABEL[vehicle.availability];
 
   return (
-    <aside className="lg:sticky lg:top-24 rounded-3xl border border-[#D4BD82]/30 bg-[#141418] p-6 sm:p-7 space-y-6 shadow-2xl">
+    <aside className="lg:sticky lg:top-24 rounded-xl border border-[#E4E4E1] bg-white p-6 sm:p-7 space-y-6 shadow-[0_8px_30px_rgba(0,0,0,0.05)]">
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span
-            className={`rounded-full px-3 py-1 text-xs font-semibold border ${
+            className={`rounded-md px-3 py-1 text-xs font-semibold border ${
               vehicle.condition === 'new'
-                ? 'bg-[#D4BD82] text-[#111111] border-[#E7D5A3]'
-                : 'bg-[#1E1E24] text-[#F4F3EF] border-[#D4BD82]/40'
+                ? 'bg-[#0A0A0A] text-white border-[#0A0A0A]'
+                : 'bg-[#F7F7F5] text-[#0A0A0A] border-[#D4D4D0]'
             }`}
           >
             {vehicle.condition === 'new' ? 'سيارة جديدة — زيرو' : 'سيارة مستعملة'}
           </span>
-          <span className={`rounded-full px-3 py-1 text-xs font-medium border ${availabilityInfo.classes}`}>
+          <span className={`rounded-md px-3 py-1 text-xs font-medium border ${availabilityInfo.classes}`}>
             {availabilityInfo.text}
           </span>
         </div>
 
         <div>
-          <p className="text-xs text-[#D4BD82] font-semibold">
+          <p className="text-xs text-[#9A7835] font-semibold uppercase tracking-wide tabular-nums">
             {vehicle.brand} • موديل {vehicle.year}
           </p>
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#F4F3EF] mt-1">
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#0A0A0A] mt-1">
             {vehicle.brand} {vehicle.model}
           </h1>
           {(selectedVariant?.nameAr || vehicle.trim) && (
-            <p className="text-sm text-[#B8B4AA] mt-1">
+            <p className="text-sm text-[#52525B] mt-1">
               الفئة: {selectedVariant?.nameAr ?? vehicle.trim}
             </p>
           )}
-          <p className="text-[11px] text-[#B8B4AA]/75 mt-1" dir="ltr">
+          <p className="text-[11px] text-[#71717A] mt-1" dir="ltr">
             Ref: {vehicle.id}
           </p>
         </div>
       </div>
 
       {/* Pricing Presentation */}
-      <div className="rounded-2xl border border-white/10 bg-[#101014] p-4 space-y-3">
+      <div className="rounded-xl border border-[#E4E4E1] bg-[#F7F7F5] p-4 space-y-3">
         <div className="flex items-baseline justify-between gap-2">
-          <span className="text-xs text-[#B8B4AA]">
+          <span className="text-xs text-[#52525B]">
             {selectedVariant ? 'السعر الرسمي للفئة' : 'السعر الاسترشادي'}
           </span>
-          <span className="text-2xl font-bold text-[#D4BD82]">
+          <span className="text-2xl font-bold text-[#0A0A0A] tabular-nums">
             {officialPrice
               ? formatPriceEGP(officialPrice)
               : vehicle.officialPriceRangeEGP
@@ -83,9 +92,9 @@ export function VehicleConversionPanel({
         </div>
 
         {vehicle.officialPriceRangeEGP && !selectedVariant && (
-          <div className="flex items-center justify-between text-xs text-[#B8B4AA] pt-2 border-t border-white/10">
+          <div className="flex items-center justify-between text-xs text-[#52525B] pt-2 border-t border-[#E4E4E1]">
             <span>النطاق الرسمي للفئات</span>
-            <span className="text-[#F4F3EF]">
+            <span className="text-[#0A0A0A] font-medium tabular-nums">
               {formatPriceEGP(vehicle.officialPriceRangeEGP[0])} —{' '}
               {formatPriceEGP(vehicle.officialPriceRangeEGP[1])}
             </span>
@@ -93,31 +102,35 @@ export function VehicleConversionPanel({
         )}
 
         {marketPrice && (
-          <div className="flex items-center justify-between text-xs text-[#B8B4AA] pt-2 border-t border-white/10">
+          <div className="flex items-center justify-between text-xs text-[#52525B] pt-2 border-t border-[#E4E4E1]">
             <span>سعر السوق (استرشادي)</span>
-            <span className="text-[#F4F3EF]">{formatPriceEGP(marketPrice)}</span>
+            <span className="text-[#0A0A0A] font-medium tabular-nums">
+              {formatPriceEGP(marketPrice)}
+            </span>
           </div>
         )}
 
         {vehicle.condition === 'used' && typeof vehicle.mileageKm === 'number' && (
-          <div className="flex items-center justify-between text-xs text-[#B8B4AA] pt-2 border-t border-white/10">
+          <div className="flex items-center justify-between text-xs text-[#52525B] pt-2 border-t border-[#E4E4E1]">
             <span>العداد المقطوع</span>
-            <span className="text-[#F4F3EF] font-medium">{formatMileage(vehicle.mileageKm)}</span>
+            <span className="text-[#0A0A0A] font-semibold tabular-nums">
+              {formatMileage(vehicle.mileageKm)}
+            </span>
           </div>
         )}
 
         {vehicle.warranty && (
-          <div className="flex items-center justify-between text-xs text-[#B8B4AA] pt-2 border-t border-white/10">
+          <div className="flex items-center justify-between text-xs text-[#52525B] pt-2 border-t border-[#E4E4E1]">
             <span className="inline-flex items-center gap-1">
-              <ShieldCheck className="h-3.5 w-3.5 text-[#D4BD82]" aria-hidden="true" />
+              <ShieldCheck className="h-3.5 w-3.5 text-[#C5A059]" aria-hidden="true" />
               <span>الضمان</span>
             </span>
-            <span className="text-[#F4F3EF]">{vehicle.warranty}</span>
+            <span className="text-[#0A0A0A] font-medium">{vehicle.warranty}</span>
           </div>
         )}
 
         {vehicle.showroomOfferNoteAr && (
-          <p className="text-xs text-[#D4BD82] pt-2 border-t border-white/10 leading-relaxed">
+          <p className="text-xs text-[#0A0A0A] font-medium bg-white rounded-lg border border-[#C5A059]/45 px-3 py-2 leading-relaxed">
             {vehicle.showroomOfferNoteAr}
           </p>
         )}
@@ -131,7 +144,7 @@ export function VehicleConversionPanel({
           size="lg"
           className="w-full"
         >
-          <CalendarCheck className="h-5 w-5" aria-hidden="true" />
+          <CalendarCheck className="h-5 w-5 text-[#C5A059]" aria-hidden="true" />
           <span>حجز معاينة</span>
         </Button>
 
@@ -141,7 +154,7 @@ export function VehicleConversionPanel({
           size="lg"
           className="w-full"
         >
-          <FileSignature className="h-5 w-5 text-[#D4BD82]" aria-hidden="true" />
+          <FileSignature className="h-5 w-5 text-[#0A0A0A]" aria-hidden="true" />
           <span>حجز موعد للعقد</span>
         </Button>
 
@@ -153,10 +166,10 @@ export function VehicleConversionPanel({
         />
       </div>
 
-      <div className="space-y-2 text-[11px] text-[#B8B4AA] leading-relaxed border-t border-white/10 pt-4">
+      <div className="space-y-2 text-[11px] text-[#71717A] leading-relaxed border-t border-[#EFEFED] pt-4">
         {vehicle.dataDisclaimerAr && (
           <p className="flex items-start gap-1.5">
-            <Info className="h-3.5 w-3.5 text-[#D4BD82] shrink-0 mt-0.5" aria-hidden="true" />
+            <Info className="h-3.5 w-3.5 text-[#C5A059] shrink-0 mt-0.5" aria-hidden="true" />
             <span>{vehicle.dataDisclaimerAr}</span>
           </p>
         )}

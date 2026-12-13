@@ -1,15 +1,15 @@
 :root {
-  --bg-obsidian: #0e0e10;
-  --bg-ink: #111111;
-  --bg-charcoal: #1b1b20;
-  --bg-slate: #2b2a30;
-  --accent-gold: #d4bd82;
-  --accent-gold-light: #e7d5a3;
-  --accent-gold-dark: #a68e52;
-  --text-porcelain: #f4f3ef;
-  --text-silver: #b8b4aa;
+  --bg-jet: #080808;
+  --bg-ink: #0a0a0a;
+  --bg-alabaster: #f7f7f5;
+  --bg-pure: #ffffff;
+  --accent-gold: #c5a059;
+  --accent-gold-dark: #9a7835;
+  --accent-gold-light: #d9b872;
+  --text-ink: #0a0a0a;
+  --text-body: #52525b;
+  --text-muted: #71717a;
   --text-pure: #ffffff;
-  --accent-crimson: #8c1d24;
-  --border-subtle: rgba(212, 189, 130, 0.16);
-  --border-strong: rgba(212, 189, 130, 0.42);
+  --border-light: #e4e4e1;
+  --border-dark: rgba(255, 255, 255, 0.12);
 }

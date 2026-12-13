@@ -162,15 +162,15 @@ export function BookingFlow({
   };
 
   return (
-    <div className="bg-[#0E0E10] text-[#F4F3EF] py-10 sm:py-14">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-8">
-        {/* Header */}
-        <div className="space-y-3 border-b border-white/10 pb-6">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#D4BD82]/35 bg-[#D4BD82]/10 px-3.5 py-1 text-xs font-semibold text-[#D4BD82]">
+    <div className="bg-[#F7F7F5] text-[#0A0A0A]">
+      {/* Jet-Black Architectural Banner */}
+      <section className="bg-[#080808] text-white border-b border-white/10">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-10 sm:py-12 space-y-3">
+          <div className="inline-flex items-center gap-2 rounded-md border border-[#C5A059]/45 bg-white/[0.04] px-3 py-1 text-xs font-semibold text-white">
             {isInspection ? (
-              <CalendarCheck className="h-3.5 w-3.5" aria-hidden="true" />
+              <CalendarCheck className="h-3.5 w-3.5 text-[#C5A059]" aria-hidden="true" />
             ) : (
-              <FileSignature className="h-3.5 w-3.5" aria-hidden="true" />
+              <FileSignature className="h-3.5 w-3.5 text-[#C5A059]" aria-hidden="true" />
             )}
             <span>
               {isInspection
@@ -178,45 +178,47 @@ export function BookingFlow({
                 : 'حجز موعد للعقد ومناقشة الشراء — Contract Discussion'}
             </span>
           </div>
-          <h1 id={headingId} className="text-2xl sm:text-4xl font-bold text-[#F4F3EF]">
+          <h1 id={headingId} className="text-2xl sm:text-4xl font-bold text-white">
             {isInspection ? 'احجز موعد معاينة للسيارة' : 'احجز موعداً لإجراءات العقد والشراء'}
           </h1>
-          <p className="text-sm sm:text-base text-[#B8B4AA] max-w-2xl">
+          <p className="text-sm sm:text-base text-[#A1A1AA] max-w-2xl">
             {isInspection
               ? 'اختر الفرع والتاريخ والفترة الزمنية المناسبة لمعاينة السيارة ميدانياً ومراجعة حالتها مع فريق المعرض.'
               : 'خصص موعداً مستقلاً مع مسؤول المبيعات لمناقشة بنود التعاقد وإتمام خطوات شراء السيارة المختارة.'}
           </p>
         </div>
+      </section>
 
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-10 sm:py-12 space-y-8">
         {/* Step Indicator */}
         <nav aria-label="خطوات الحجز">
           <ol className="flex flex-wrap items-center gap-3 text-xs sm:text-sm list-none m-0 p-0">
             <li
               aria-current={step === 'form' ? 'step' : undefined}
-              className={`px-3.5 py-2 rounded-xl border ${
+              className={`px-4 py-2 rounded-lg border ${
                 step === 'form'
-                  ? 'border-[#D4BD82] bg-[#D4BD82]/15 text-[#D4BD82] font-semibold'
-                  : 'border-white/15 text-[#B8B4AA]'
+                  ? 'border-[#0A0A0A] bg-[#0A0A0A] text-white font-semibold border-b-2 border-b-[#C5A059]'
+                  : 'border-[#E4E4E1] bg-white text-[#71717A]'
               }`}
             >
               1. تفاصيل الموعد والبيانات
             </li>
             <li
               aria-current={step === 'review' ? 'step' : undefined}
-              className={`px-3.5 py-2 rounded-xl border ${
+              className={`px-4 py-2 rounded-lg border ${
                 step === 'review'
-                  ? 'border-[#D4BD82] bg-[#D4BD82]/15 text-[#D4BD82] font-semibold'
-                  : 'border-white/15 text-[#B8B4AA]'
+                  ? 'border-[#0A0A0A] bg-[#0A0A0A] text-white font-semibold border-b-2 border-b-[#C5A059]'
+                  : 'border-[#E4E4E1] bg-white text-[#71717A]'
               }`}
             >
               2. مراجعة الطلب
             </li>
             <li
               aria-current={step === 'confirmed' ? 'step' : undefined}
-              className={`px-3.5 py-2 rounded-xl border ${
+              className={`px-4 py-2 rounded-lg border ${
                 step === 'confirmed'
-                  ? 'border-[#6FE39B]/60 bg-[#1B7F45]/20 text-[#6FE39B] font-semibold'
-                  : 'border-white/15 text-[#B8B4AA]'
+                  ? 'border-[#0F5132] bg-[#0F5132] text-white font-semibold'
+                  : 'border-[#E4E4E1] bg-white text-[#71717A]'
               }`}
             >
               3. إرسال الطلب والخطوة التالية
@@ -225,26 +227,26 @@ export function BookingFlow({
         </nav>
 
         {step === 'confirmed' && confirmedRecord ? (
-          <div className="rounded-3xl border border-[#6FE39B]/40 bg-[#141A16] p-6 sm:p-10 space-y-8">
+          <div className="rounded-xl border border-[#E4E4E1] border-t-4 border-t-[#C5A059] bg-white p-6 sm:p-10 space-y-8 shadow-sm">
             <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-              <div className="h-14 w-14 rounded-2xl bg-[#1B7F45]/25 border border-[#6FE39B]/40 flex items-center justify-center text-[#6FE39B] shrink-0">
+              <div className="h-14 w-14 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] flex items-center justify-center text-[#0F5132] shrink-0">
                 <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
               </div>
               <div>
-                <span className="text-xs font-semibold text-[#6FE39B]">
+                <span className="text-xs font-semibold text-[#0F5132]">
                   تم تسجيل طلب الحجز بنجاح (محاكاة واجهة أمامية)
                 </span>
-                <h2 className="text-2xl font-bold text-[#F4F3EF] mt-1">
+                <h2 className="text-2xl font-bold text-[#0A0A0A] mt-1">
                   رقم المرجع التجريبي:{' '}
-                  <span dir="ltr" className="text-[#D4BD82]">
+                  <span dir="ltr" className="text-[#9A7835] tabular-nums">
                     {confirmedRecord.referenceId}
                   </span>
                 </h2>
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[#D4BD82]/25 bg-[#121316] p-5 text-xs sm:text-sm text-[#B8B4AA] flex items-start gap-3">
-              <Info className="h-5 w-5 text-[#D4BD82] shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="rounded-xl border border-[#E4E4E1] bg-[#F7F7F5] p-5 text-xs sm:text-sm text-[#52525B] flex items-start gap-3">
+              <Info className="h-5 w-5 text-[#C5A059] shrink-0 mt-0.5" aria-hidden="true" />
               <p className="leading-relaxed">
                 هذا الطلب محفوظ محلياً كحجز محاكى ولا يمثل تأكيداً آلياً فورياً في جدول المعرض
                 الفعلي. لتأكيد الموعد مباشرة مع فريق المبيعات، يمكنك إرسال ملخص الطلب عبر واتساب أو
@@ -253,33 +255,33 @@ export function BookingFlow({
             </div>
 
             <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              <div className="rounded-2xl border border-white/10 bg-[#111214] p-4">
-                <dt className="text-xs text-[#B8B4AA]">نوع الموعد</dt>
-                <dd className="mt-1 font-semibold text-[#F4F3EF]">
+              <div className="rounded-lg border border-[#E4E4E1] bg-[#F7F7F5] p-4">
+                <dt className="text-xs text-[#71717A]">نوع الموعد</dt>
+                <dd className="mt-1 font-semibold text-[#0A0A0A]">
                   {isInspection ? 'معاينة سيارة' : 'موعد عقد ومناقشة شراء'}
                 </dd>
               </div>
-              <div className="rounded-2xl border border-white/10 bg-[#111214] p-4">
-                <dt className="text-xs text-[#B8B4AA]">السيارة المرتبطة</dt>
-                <dd className="mt-1 font-semibold text-[#D4BD82]">{confirmedRecord.vehicleTitle}</dd>
+              <div className="rounded-lg border border-[#E4E4E1] bg-[#F7F7F5] p-4">
+                <dt className="text-xs text-[#71717A]">السيارة المرتبطة</dt>
+                <dd className="mt-1 font-semibold text-[#0A0A0A]">{confirmedRecord.vehicleTitle}</dd>
               </div>
-              <div className="rounded-2xl border border-white/10 bg-[#111214] p-4">
-                <dt className="text-xs text-[#B8B4AA]">الفرع المختار</dt>
-                <dd className="mt-1 font-semibold text-[#F4F3EF]">{confirmedRecord.branchNameAr}</dd>
+              <div className="rounded-lg border border-[#E4E4E1] bg-[#F7F7F5] p-4">
+                <dt className="text-xs text-[#71717A]">الفرع المختار</dt>
+                <dd className="mt-1 font-semibold text-[#0A0A0A]">{confirmedRecord.branchNameAr}</dd>
               </div>
-              <div className="rounded-2xl border border-white/10 bg-[#111214] p-4">
-                <dt className="text-xs text-[#B8B4AA]">التاريخ والوقت المفضل</dt>
-                <dd className="mt-1 font-semibold text-[#F4F3EF]">
+              <div className="rounded-lg border border-[#E4E4E1] bg-[#F7F7F5] p-4">
+                <dt className="text-xs text-[#71717A]">التاريخ والوقت المفضل</dt>
+                <dd className="mt-1 font-semibold text-[#0A0A0A] tabular-nums">
                   {confirmedRecord.preferredDate} • {confirmedRecord.preferredTime}
                 </dd>
               </div>
-              <div className="rounded-2xl border border-white/10 bg-[#111214] p-4">
-                <dt className="text-xs text-[#B8B4AA]">اسم العميل</dt>
-                <dd className="mt-1 font-semibold text-[#F4F3EF]">{confirmedRecord.customerName}</dd>
+              <div className="rounded-lg border border-[#E4E4E1] bg-[#F7F7F5] p-4">
+                <dt className="text-xs text-[#71717A]">اسم العميل</dt>
+                <dd className="mt-1 font-semibold text-[#0A0A0A]">{confirmedRecord.customerName}</dd>
               </div>
-              <div className="rounded-2xl border border-white/10 bg-[#111214] p-4">
-                <dt className="text-xs text-[#B8B4AA]">رقم الهاتف</dt>
-                <dd className="mt-1 font-semibold text-[#F4F3EF]" dir="ltr">
+              <div className="rounded-lg border border-[#E4E4E1] bg-[#F7F7F5] p-4">
+                <dt className="text-xs text-[#71717A]">رقم الهاتف</dt>
+                <dd className="mt-1 font-semibold text-[#0A0A0A] tabular-nums" dir="ltr">
                   {confirmedRecord.customerPhone}
                 </dd>
               </div>
@@ -296,10 +298,10 @@ export function BookingFlow({
                 <MessageCircle className="h-5 w-5" aria-hidden="true" />
                 <span>تأكيد الموعد عبر واتساب</span>
               </Button>
-              <Button to={`/vehicles/${confirmedRecord.vehicleId}`} variant="secondary" size="lg">
+              <Button to={`/vehicles/${confirmedRecord.vehicleId}`} variant="primary" size="lg">
                 <span>العودة لصفحة السيارة</span>
               </Button>
-              <Button to="/account" variant="ghost" size="lg">
+              <Button to="/account" variant="secondary" size="lg">
                 <span>عرض حجوزاتي في الحساب</span>
               </Button>
             </div>
@@ -313,7 +315,7 @@ export function BookingFlow({
                   aria-labelledby={headingId}
                   onSubmit={handleGoToReview}
                   noValidate
-                  className="rounded-3xl border border-white/10 bg-[#141418] p-6 sm:p-8 space-y-6"
+                  className="rounded-xl border border-[#E4E4E1] bg-white p-6 sm:p-8 space-y-6 shadow-[0_4px_20px_rgba(0,0,0,0.03)]"
                 >
                   <SelectField
                     ref={vehicleSelectRef}
@@ -337,8 +339,8 @@ export function BookingFlow({
 
                   {/* Branch Radio Cards */}
                   <fieldset className="space-y-2.5">
-                    <legend className="text-sm font-medium text-[#F4F3EF]">
-                      اختر الفرع المفضل <span className="text-[#D4BD82]">*</span>
+                    <legend className="text-sm font-medium text-[#0A0A0A]">
+                      اختر الفرع المفضل <span className="text-[#C5A059]">*</span>
                     </legend>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {DEALERSHIP_CONFIG.branches.map((branch) => {
@@ -346,10 +348,10 @@ export function BookingFlow({
                         return (
                           <label
                             key={branch.id}
-                            className={`flex items-start gap-3 rounded-2xl border p-4 cursor-pointer transition-colors ${
+                            className={`flex items-start gap-3 rounded-xl border p-4 cursor-pointer transition-colors ${
                               checked
-                                ? 'border-[#D4BD82] bg-[#D4BD82]/10'
-                                : 'border-white/15 bg-[#101014] hover:border-[#D4BD82]/40'
+                                ? 'border-[#0A0A0A] bg-[#FAF8F2] ring-1 ring-[#C5A059]'
+                                : 'border-[#E4E4E1] bg-white hover:border-[#0A0A0A]/45'
                             }`}
                           >
                             <input
@@ -358,14 +360,14 @@ export function BookingFlow({
                               value={branch.id}
                               checked={checked}
                               onChange={() => setBranchId(branch.id)}
-                              className="mt-1 accent-[#D4BD82]"
+                              className="mt-1 accent-[#0A0A0A]"
                             />
                             <div>
-                              <span className="font-semibold text-sm text-[#F4F3EF] flex items-center gap-1.5">
-                                <MapPin className="h-4 w-4 text-[#D4BD82]" aria-hidden="true" />
+                              <span className="font-semibold text-sm text-[#0A0A0A] flex items-center gap-1.5">
+                                <MapPin className="h-4 w-4 text-[#C5A059]" aria-hidden="true" />
                                 <span>{branch.nameAr}</span>
                               </span>
-                              <span className="block text-xs text-[#B8B4AA] mt-1">
+                              <span className="block text-xs text-[#52525B] mt-1">
                                 {branch.regionAr}
                               </span>
                             </div>
@@ -394,8 +396,8 @@ export function BookingFlow({
                     />
 
                     <fieldset className="space-y-2">
-                      <legend className="text-sm font-medium text-[#F4F3EF]">
-                        الفترة الزمنية المفضلة <span className="text-[#D4BD82]">*</span>
+                      <legend className="text-sm font-medium text-[#0A0A0A]">
+                        الفترة الزمنية المفضلة <span className="text-[#C5A059]">*</span>
                       </legend>
                       <div className="grid grid-cols-2 gap-2">
                         {SUGGESTED_TIME_WINDOWS.map((slot) => {
@@ -403,10 +405,10 @@ export function BookingFlow({
                           return (
                             <label
                               key={slot}
-                              className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-xs cursor-pointer transition-colors ${
+                              className={`flex items-center gap-2 rounded-lg border px-3 py-2.5 text-xs cursor-pointer transition-colors ${
                                 checked
-                                  ? 'border-[#D4BD82] bg-[#D4BD82]/15 text-[#D4BD82] font-semibold'
-                                  : 'border-white/15 bg-[#101014] text-[#F4F3EF]'
+                                  ? 'border-[#0A0A0A] bg-[#0A0A0A] text-white font-semibold'
+                                  : 'border-[#E4E4E1] bg-white text-[#0A0A0A] hover:border-[#0A0A0A]/40'
                               }`}
                             >
                               <input
@@ -415,14 +417,14 @@ export function BookingFlow({
                                 value={slot}
                                 checked={checked}
                                 onChange={() => setPreferredTime(slot)}
-                                className="accent-[#D4BD82]"
+                                className="accent-[#C5A059]"
                               />
                               <span>{slot}</span>
                             </label>
                           );
                         })}
                       </div>
-                      <p className="text-[11px] text-[#B8B4AA]">
+                      <p className="text-[11px] text-[#71717A]">
                         فترات مفضلة مقترحة — يتم تأكيد التوقيت النهائي مع إدارة المعرض.
                       </p>
                     </fieldset>
@@ -431,15 +433,15 @@ export function BookingFlow({
                   {/* Contract-specific preference */}
                   {purpose === 'contract' && (
                     <fieldset className="space-y-2.5">
-                      <legend className="text-sm font-medium text-[#F4F3EF]">
+                      <legend className="text-sm font-medium text-[#0A0A0A]">
                         موضوع مناقشة الشراء المفضل
                       </legend>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <label
                           className={`flex items-center gap-3 rounded-xl border p-3.5 text-sm cursor-pointer ${
                             purchasePreference === 'cash'
-                              ? 'border-[#D4BD82] bg-[#D4BD82]/10 text-[#F4F3EF]'
-                              : 'border-white/15 bg-[#101014] text-[#B8B4AA]'
+                              ? 'border-[#0A0A0A] bg-[#FAF8F2] ring-1 ring-[#C5A059] text-[#0A0A0A] font-medium'
+                              : 'border-[#E4E4E1] bg-white text-[#52525B]'
                           }`}
                         >
                           <input
@@ -447,15 +449,15 @@ export function BookingFlow({
                             name="purchasePreference"
                             checked={purchasePreference === 'cash'}
                             onChange={() => setPurchasePreference('cash')}
-                            className="accent-[#D4BD82]"
+                            className="accent-[#0A0A0A]"
                           />
                           <span>شراء نقدي (كاش)</span>
                         </label>
                         <label
                           className={`flex items-center gap-3 rounded-xl border p-3.5 text-sm cursor-pointer ${
                             purchasePreference === 'discuss'
-                              ? 'border-[#D4BD82] bg-[#D4BD82]/10 text-[#F4F3EF]'
-                              : 'border-white/15 bg-[#101014] text-[#B8B4AA]'
+                              ? 'border-[#0A0A0A] bg-[#FAF8F2] ring-1 ring-[#C5A059] text-[#0A0A0A] font-medium'
+                              : 'border-[#E4E4E1] bg-white text-[#52525B]'
                           }`}
                         >
                           <input
@@ -463,7 +465,7 @@ export function BookingFlow({
                             name="purchasePreference"
                             checked={purchasePreference === 'discuss'}
                             onChange={() => setPurchasePreference('discuss')}
-                            className="accent-[#D4BD82]"
+                            className="accent-[#0A0A0A]"
                           />
                           <span>مناقشة خيارات السداد المتاحة بالمعرض</span>
                         </label>
@@ -527,14 +529,14 @@ export function BookingFlow({
                   <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
                     <Button type="submit" variant="primary" size="lg">
                       <span>مراجعة بيانات الحجز</span>
-                      <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                      <ArrowLeft className="h-4 w-4 text-[#C5A059]" aria-hidden="true" />
                     </Button>
                     {externalUrl && (
                       <a
                         href={externalUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-xs text-[#D4BD82] hover:underline"
+                        className="text-xs text-[#9A7835] hover:underline"
                       >
                         الانتقال لنظام الحجز الخارجي
                       </a>
@@ -542,61 +544,61 @@ export function BookingFlow({
                   </div>
                 </form>
               ) : (
-                <div className="rounded-3xl border border-[#D4BD82]/35 bg-[#141418] p-6 sm:p-8 space-y-6">
+                <div className="rounded-xl border border-[#E4E4E1] border-t-4 border-t-[#C5A059] bg-white p-6 sm:p-8 space-y-6 shadow-sm">
                   <div className="space-y-1">
-                    <span className="text-xs font-semibold text-[#D4BD82]">الخطوة الثانية</span>
-                    <h2 className="text-2xl font-bold text-[#F4F3EF]">مراجعة تفاصيل الطلب</h2>
-                    <p className="text-sm text-[#B8B4AA]">
+                    <span className="text-xs font-semibold text-[#9A7835]">الخطوة الثانية</span>
+                    <h2 className="text-2xl font-bold text-[#0A0A0A]">مراجعة تفاصيل الطلب</h2>
+                    <p className="text-sm text-[#52525B]">
                       تأكد من صحة البيانات قبل تسجيل طلب الحجز المبدئي.
                     </p>
                   </div>
 
                   <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="rounded-xl border border-white/10 bg-[#101014] p-4">
-                      <dt className="text-xs text-[#B8B4AA]">الغرض من الموعد</dt>
-                      <dd className="mt-1 font-semibold text-[#D4BD82]">
+                    <div className="rounded-lg border border-[#E4E4E1] bg-[#F7F7F5] p-4">
+                      <dt className="text-xs text-[#71717A]">الغرض من الموعد</dt>
+                      <dd className="mt-1 font-semibold text-[#0A0A0A]">
                         {isInspection ? 'حجز معاينة سيارة' : 'حجز موعد للعقد ومناقشة الشراء'}
                       </dd>
                     </div>
-                    <div className="rounded-xl border border-white/10 bg-[#101014] p-4">
-                      <dt className="text-xs text-[#B8B4AA]">السيارة</dt>
-                      <dd className="mt-1 font-semibold text-[#F4F3EF]">
+                    <div className="rounded-lg border border-[#E4E4E1] bg-[#F7F7F5] p-4">
+                      <dt className="text-xs text-[#71717A]">السيارة</dt>
+                      <dd className="mt-1 font-semibold text-[#0A0A0A]">
                         {vehicleTitle}
                         {variantParam ? ` (${variantParam})` : ''}
                       </dd>
                     </div>
-                    <div className="rounded-xl border border-white/10 bg-[#101014] p-4">
-                      <dt className="text-xs text-[#B8B4AA]">الفرع</dt>
-                      <dd className="mt-1 font-semibold text-[#F4F3EF]">{selectedBranch.nameAr}</dd>
+                    <div className="rounded-lg border border-[#E4E4E1] bg-[#F7F7F5] p-4">
+                      <dt className="text-xs text-[#71717A]">الفرع</dt>
+                      <dd className="mt-1 font-semibold text-[#0A0A0A]">{selectedBranch.nameAr}</dd>
                     </div>
-                    <div className="rounded-xl border border-white/10 bg-[#101014] p-4">
-                      <dt className="text-xs text-[#B8B4AA]">الموعد المفضل</dt>
-                      <dd className="mt-1 font-semibold text-[#F4F3EF]">
+                    <div className="rounded-lg border border-[#E4E4E1] bg-[#F7F7F5] p-4">
+                      <dt className="text-xs text-[#71717A]">الموعد المفضل</dt>
+                      <dd className="mt-1 font-semibold text-[#0A0A0A] tabular-nums">
                         {preferredDate} • {preferredTime}
                       </dd>
                     </div>
-                    <div className="rounded-xl border border-white/10 bg-[#101014] p-4">
-                      <dt className="text-xs text-[#B8B4AA]">الاسم</dt>
-                      <dd className="mt-1 font-semibold text-[#F4F3EF]">{customerName}</dd>
+                    <div className="rounded-lg border border-[#E4E4E1] bg-[#F7F7F5] p-4">
+                      <dt className="text-xs text-[#71717A]">الاسم</dt>
+                      <dd className="mt-1 font-semibold text-[#0A0A0A]">{customerName}</dd>
                     </div>
-                    <div className="rounded-xl border border-white/10 bg-[#101014] p-4">
-                      <dt className="text-xs text-[#B8B4AA]">الهاتف</dt>
-                      <dd className="mt-1 font-semibold text-[#F4F3EF]" dir="ltr">
+                    <div className="rounded-lg border border-[#E4E4E1] bg-[#F7F7F5] p-4">
+                      <dt className="text-xs text-[#71717A]">الهاتف</dt>
+                      <dd className="mt-1 font-semibold text-[#0A0A0A] tabular-nums" dir="ltr">
                         {customerPhone}
                       </dd>
                     </div>
                   </dl>
 
                   {notes && (
-                    <div className="rounded-xl border border-white/10 bg-[#101014] p-4">
-                      <p className="text-xs text-[#B8B4AA]">الملاحظات</p>
-                      <p className="mt-1 text-sm text-[#F4F3EF]">{notes}</p>
+                    <div className="rounded-lg border border-[#E4E4E1] bg-[#F7F7F5] p-4">
+                      <p className="text-xs text-[#71717A]">الملاحظات</p>
+                      <p className="mt-1 text-sm text-[#0A0A0A]">{notes}</p>
                     </div>
                   )}
 
                   <div className="flex flex-wrap gap-3 pt-2">
                     <Button onClick={handleConfirmSubmit} variant="primary" size="lg">
-                      <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
+                      <CheckCircle2 className="h-5 w-5 text-[#C5A059]" aria-hidden="true" />
                       <span>تأكيد إرسال الطلب</span>
                     </Button>
                     <Button onClick={() => setStep('form')} variant="secondary" size="lg">
@@ -610,9 +612,12 @@ export function BookingFlow({
 
             {/* Associated Vehicle Summary Card */}
             {selectedVehicle && (
-              <aside className="lg:col-span-4 rounded-3xl border border-[#D4BD82]/25 bg-[#141418] p-5 space-y-4 lg:sticky lg:top-24">
-                <span className="text-xs font-semibold text-[#D4BD82]">السيارة المرتبطة بالطلب</span>
-                <div className="aspect-[16/10] rounded-2xl overflow-hidden bg-[#101014]">
+              <aside className="lg:col-span-4 rounded-xl border border-[#E4E4E1] bg-white p-5 space-y-4 lg:sticky lg:top-24 shadow-[0_4px_20px_rgba(0,0,0,0.03)]">
+                <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#9A7835]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#C5A059]" aria-hidden="true" />
+                  <span>السيارة المرتبطة بالطلب</span>
+                </span>
+                <div className="aspect-[16/10] rounded-lg overflow-hidden bg-[#111113]">
                   <img
                     src={selectedVehicle.images[0]?.src}
                     alt={selectedVehicle.images[0]?.alt}
@@ -620,19 +625,21 @@ export function BookingFlow({
                   />
                 </div>
                 <div>
-                  <h2 className="text-lg font-bold text-[#F4F3EF]">{vehicleTitle}</h2>
+                  <h2 className="text-lg font-bold text-[#0A0A0A]">{vehicleTitle}</h2>
                   {(variantParam || selectedVehicle.trim) && (
-                    <p className="text-xs text-[#B8B4AA] mt-0.5">
+                    <p className="text-xs text-[#52525B] mt-0.5">
                       الفئة: {variantParam || selectedVehicle.trim}
                     </p>
                   )}
-                  <p className="text-base font-bold text-[#D4BD82] mt-2">{vehiclePriceDisplay}</p>
+                  <p className="text-lg font-bold text-[#0A0A0A] mt-2 tabular-nums">
+                    {vehiclePriceDisplay}
+                  </p>
                 </div>
-                <div className="pt-3 border-t border-white/10 text-xs text-[#B8B4AA] flex items-center justify-between">
+                <div className="pt-3 border-t border-[#EFEFED] text-xs text-[#71717A] flex items-center justify-between">
                   <span>مرجع السيارة</span>
                   <Link
                     to={`/vehicles/${selectedVehicle.id}`}
-                    className="text-[#D4BD82] hover:underline"
+                    className="text-[#0A0A0A] font-medium hover:text-[#9A7835] hover:underline"
                     dir="ltr"
                   >
                     {selectedVehicle.id}

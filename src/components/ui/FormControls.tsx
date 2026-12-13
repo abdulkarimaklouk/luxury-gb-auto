@@ -8,7 +8,7 @@ import {
 } from 'react';
 
 const CONTROL_BASE =
-  'w-full min-h-[48px] rounded-xl bg-[#141418] border px-4 py-2.5 text-[max(1rem,1em)] text-[#F4F3EF] placeholder:text-[#B8B4AA]/55 transition-colors focus-visible:outline-2 focus-visible:outline-[#D4BD82] focus-visible:outline-offset-2';
+  'w-full min-h-[48px] rounded-lg bg-white border px-4 py-2.5 text-[max(1rem,1em)] text-[#0A0A0A] placeholder:text-[#71717A]/70 transition-colors focus-visible:outline-2 focus-visible:outline-[#C5A059] focus-visible:outline-offset-2';
 
 interface SharedFieldProps {
   label: string;
@@ -36,11 +36,11 @@ export const TextField = forwardRef<
     <div className="flex flex-col gap-1.5">
       <label
         htmlFor={fieldId}
-        className="text-sm font-medium text-[#F4F3EF] flex items-center gap-1"
+        className="text-sm font-medium text-[#0A0A0A] flex items-center gap-1"
       >
         <span>{label}</span>
         {(requiredMark || rest.required) && (
-          <span className="text-[#D4BD82]" aria-hidden="true">
+          <span className="text-[#C5A059]" aria-hidden="true">
             *
           </span>
         )}
@@ -53,28 +53,22 @@ export const TextField = forwardRef<
           aria-describedby={describedBy}
           className={`${CONTROL_BASE} ${
             error
-              ? 'border-[#E0525E] focus:border-[#E0525E]'
-              : 'border-white/15 hover:border-[#D4BD82]/40 focus:border-[#D4BD82]'
+              ? 'border-[#DC2626] focus:border-[#DC2626]'
+              : 'border-[#D4D4D0] hover:border-[#0A0A0A]/45 focus:border-[#0A0A0A]'
           } ${suffixAction ? 'pl-12' : ''} ${className}`}
           {...rest}
         />
         {suffixAction && (
-          <div className="absolute inset-y-0 left-2 flex items-center">
-            {suffixAction}
-          </div>
+          <div className="absolute inset-y-0 left-2 flex items-center">{suffixAction}</div>
         )}
       </div>
       {hint && !error && (
-        <span id={hintId} className="text-xs text-[#B8B4AA]">
+        <span id={hintId} className="text-xs text-[#71717A]">
           {hint}
         </span>
       )}
       {error && (
-        <span
-          id={errorId}
-          role="alert"
-          className="text-xs text-[#FF8A94] font-medium"
-        >
+        <span id={errorId} role="alert" className="text-xs text-[#B91C1C] font-medium">
           {error}
         </span>
       )}
@@ -100,11 +94,11 @@ export const SelectField = forwardRef<
     <div className="flex flex-col gap-1.5">
       <label
         htmlFor={fieldId}
-        className="text-sm font-medium text-[#F4F3EF] flex items-center gap-1"
+        className="text-sm font-medium text-[#0A0A0A] flex items-center gap-1"
       >
         <span>{label}</span>
         {(requiredMark || rest.required) && (
-          <span className="text-[#D4BD82]" aria-hidden="true">
+          <span className="text-[#C5A059]" aria-hidden="true">
             *
           </span>
         )}
@@ -116,20 +110,20 @@ export const SelectField = forwardRef<
         aria-describedby={describedBy}
         className={`${CONTROL_BASE} cursor-pointer ${
           error
-            ? 'border-[#E0525E]'
-            : 'border-white/15 hover:border-[#D4BD82]/40 focus:border-[#D4BD82]'
+            ? 'border-[#DC2626]'
+            : 'border-[#D4D4D0] hover:border-[#0A0A0A]/45 focus:border-[#0A0A0A]'
         } ${className}`}
         {...rest}
       >
         {children}
       </select>
       {hint && !error && (
-        <span id={hintId} className="text-xs text-[#B8B4AA]">
+        <span id={hintId} className="text-xs text-[#71717A]">
           {hint}
         </span>
       )}
       {error && (
-        <span id={errorId} role="alert" className="text-xs text-[#FF8A94] font-medium">
+        <span id={errorId} role="alert" className="text-xs text-[#B91C1C] font-medium">
           {error}
         </span>
       )}
@@ -155,11 +149,11 @@ export const TextareaField = forwardRef<
     <div className="flex flex-col gap-1.5">
       <label
         htmlFor={fieldId}
-        className="text-sm font-medium text-[#F4F3EF] flex items-center gap-1"
+        className="text-sm font-medium text-[#0A0A0A] flex items-center gap-1"
       >
         <span>{label}</span>
         {(requiredMark || rest.required) && (
-          <span className="text-[#D4BD82]" aria-hidden="true">
+          <span className="text-[#C5A059]" aria-hidden="true">
             *
           </span>
         )}
@@ -171,18 +165,18 @@ export const TextareaField = forwardRef<
         aria-describedby={describedBy}
         className={`${CONTROL_BASE} min-h-[112px] resize-y ${
           error
-            ? 'border-[#E0525E]'
-            : 'border-white/15 hover:border-[#D4BD82]/40 focus:border-[#D4BD82]'
+            ? 'border-[#DC2626]'
+            : 'border-[#D4D4D0] hover:border-[#0A0A0A]/45 focus:border-[#0A0A0A]'
         } ${className}`}
         {...rest}
       />
       {hint && !error && (
-        <span id={hintId} className="text-xs text-[#B8B4AA]">
+        <span id={hintId} className="text-xs text-[#71717A]">
           {hint}
         </span>
       )}
       {error && (
-        <span id={errorId} role="alert" className="text-xs text-[#FF8A94] font-medium">
+        <span id={errorId} role="alert" className="text-xs text-[#B91C1C] font-medium">
           {error}
         </span>
       )}

@@ -19,17 +19,17 @@ export const CAMERA_PRESETS: Record<
 };
 
 function ShowroomWallCrest() {
-  const texture = useLoader(THREE.TextureLoader, '/images/brand/gb-logo-gold.png');
+  const texture = useLoader(THREE.TextureLoader, '/images/brand/gb-logo-white.png');
   return (
     <mesh position={[0, 1.95, -4.12]}>
-      <planeGeometry args={[1.35, 1.35]} />
+      <planeGeometry args={[1.3, 1.3]} />
       <meshStandardMaterial
         map={texture}
         transparent
-        emissive="#D4BD82"
+        emissive="#FFFFFF"
         emissiveMap={texture}
         emissiveIntensity={0.75}
-        roughness={0.35}
+        roughness={0.3}
       />
     </mesh>
   );
@@ -90,38 +90,38 @@ export function ShowroomStudioScene({
 
   return (
     <>
-      <color attach="background" args={['#0B0B0E']} />
-      <fog attach="fog" args={['#0B0B0E', 11, 24]} />
+      <color attach="background" args={['#070708']} />
+      <fog attach="fog" args={['#070708', 11, 24]} />
 
-      {/* Studio Lighting matching Luxury GB Auto's LED-ring showroom */}
-      <ambientLight intensity={0.85} />
-      <directionalLight position={[4, 7, 5]} intensity={1.8} color="#FFF8EA" />
+      {/* Monochrome Black & White Studio Lighting + Subtle Gold Rim */}
+      <ambientLight intensity={0.9} />
+      <directionalLight position={[4, 7, 5]} intensity={1.9} color="#FFFFFF" />
+      <directionalLight position={[-4, 5, -3]} intensity={0.9} color="#F4F4F2" />
       <spotLight
         position={[3.5, 6.2, 4.2]}
         angle={0.65}
         penumbra={0.85}
-        intensity={3.2}
+        intensity={3.0}
         decay={0}
-        color="#FFF8E8"
+        color="#FFFFFF"
         castShadow
         shadow-mapSize={[1024, 1024]}
       />
-      <pointLight position={[-3.2, 2.2, -3.5]} intensity={2.4} decay={0} color="#9E222A" />
-      <pointLight position={[0, 3.8, -4.6]} intensity={2.2} decay={0} color="#D4BD82" />
+      <pointLight position={[0, 3.6, -4.4]} intensity={1.4} decay={0} color="#C5A059" />
 
       {/* Matte Black Showroom Ceiling */}
       <mesh position={[0, 3.35, 0]} rotation={[Math.PI / 2, 0, 0]}>
         <planeGeometry args={[18, 16]} />
-        <meshStandardMaterial color="#09090B" roughness={0.92} />
+        <meshStandardMaterial color="#070708" roughness={0.94} />
       </mesh>
 
-      {/* Dual Suspended Circular LED Ceiling Rings (Signature @luxurygb1 Aesthetic) */}
+      {/* Dual Suspended Circular LED Ceiling Rings */}
       <mesh position={[0.2, 2.85, -0.2]} rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[1.85, 0.04, 16, 72]} />
         <meshStandardMaterial
           color="#FFFFFF"
-          emissive="#FFF6E5"
-          emissiveIntensity={2.5}
+          emissive="#FFFFFF"
+          emissiveIntensity={2.6}
           toneMapped={false}
         />
       </mesh>
@@ -129,8 +129,8 @@ export function ShowroomStudioScene({
         <torusGeometry args={[1.22, 0.034, 16, 64]} />
         <meshStandardMaterial
           color="#FFFFFF"
-          emissive="#FFF6E5"
-          emissiveIntensity={2.3}
+          emissive="#FFFFFF"
+          emissiveIntensity={2.4}
           toneMapped={false}
         />
       </mesh>
@@ -152,32 +152,32 @@ export function ShowroomStudioScene({
         </mesh>
       ))}
 
-      {/* Warm Stone-Grey Architectural Back Wall */}
+      {/* Architectural Charcoal Back Wall */}
       <mesh position={[0, 1.8, -4.2]} receiveShadow>
         <planeGeometry args={[18, 4.4]} />
-        <meshStandardMaterial color="#2F2D2A" roughness={0.82} metalness={0.12} />
+        <meshStandardMaterial color="#141415" roughness={0.85} metalness={0.14} />
       </mesh>
 
-      {/* Original GB Crest Illuminated on Back Wall */}
+      {/* Crisp White GB Crest on Dark Wall */}
       <Suspense fallback={null}>
         <ShowroomWallCrest />
       </Suspense>
 
-      {/* Glossy Reflective Showroom Floor */}
+      {/* Glossy Monochrome Reflective Showroom Floor */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
         <planeGeometry args={[28, 28]} />
         <MeshReflectorMaterial
           blur={[320, 90]}
           resolution={512}
           mixBlur={0.9}
-          mixStrength={32}
-          roughness={0.38}
+          mixStrength={34}
+          roughness={0.34}
           depthScale={1.1}
           minDepthThreshold={0.4}
           maxDepthThreshold={1.4}
-          color="#17171B"
-          metalness={0.55}
-          mirror={0.45}
+          color="#111113"
+          metalness={0.6}
+          mirror={0.48}
         />
       </mesh>
 
@@ -186,15 +186,15 @@ export function ShowroomStudioScene({
         <group rotation={[-Math.PI / 3, 0, 1]}>
           <Lightformer
             form="ring"
-            intensity={2.4}
-            color="#fff7e6"
+            intensity={2.6}
+            color="#ffffff"
             position={[0, 5, 0]}
             rotation={[Math.PI / 2, 0, 0]}
             scale={[4, 4, 1]}
           />
           <Lightformer
             form="rect"
-            intensity={1.8}
+            intensity={2.0}
             color="#ffffff"
             position={[5, 2, 3]}
             rotation={[0, -Math.PI / 2, 0]}
@@ -202,11 +202,11 @@ export function ShowroomStudioScene({
           />
           <Lightformer
             form="rect"
-            intensity={1.5}
-            color="#d4bd82"
+            intensity={1.1}
+            color="#c5a059"
             position={[-5, 2, -2]}
             rotation={[0, Math.PI / 2, 0]}
-            scale={[6, 1.2, 1]}
+            scale={[6, 1.0, 1]}
           />
         </group>
       </Environment>
@@ -214,7 +214,11 @@ export function ShowroomStudioScene({
       {/* Interactive Luxury Car */}
       <LuxuryCarModel bodyType={bodyType} paintColor={paintColor} />
 
-      <CameraController preset={cameraPreset} controlsRef={controlsRef} animatingRef={animatingRef} />
+      <CameraController
+        preset={cameraPreset}
+        controlsRef={controlsRef}
+        animatingRef={animatingRef}
+      />
       <OrbitControls
         ref={controlsRef}
         makeDefault
@@ -230,7 +234,7 @@ export function ShowroomStudioScene({
         maxDistance={8.5}
         minPolarAngle={0.28}
         maxPolarAngle={Math.PI / 2 - 0.05}
-        target={[0, 0.65, 0]}
+        target={[0, 0.72, 0]}
       />
     </>
   );

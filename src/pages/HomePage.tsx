@@ -88,57 +88,60 @@ export function HomePage() {
   const revealProps = prefersReducedMotion
     ? {}
     : {
-        initial: { opacity: 0.95, y: 12 },
+        initial: { opacity: 0.96, y: 10 },
         whileInView: { opacity: 1, y: 0 },
         viewport: { once: true, amount: 0.05 },
         transition: { duration: 0.35 },
       };
 
   return (
-    <div className="bg-[#0E0E10] text-[#F4F3EF]">
-      {/* 1. PREMIUM 3D HERO SECTION */}
-      <section className="relative overflow-hidden border-b border-[#D4BD82]/15 bg-[radial-gradient(circle_at_top_right,rgba(212,189,130,0.12),transparent_48%),linear-gradient(180deg,#0E0E10_0%,#141418_100%)]">
+    <div className="bg-[#F7F7F5] text-[#0A0A0A]">
+      {/* 1. PREMIUM MONOCHROME 3D HERO SECTION (JET BLACK) */}
+      <section className="relative overflow-hidden border-b border-white/10 bg-[#080808] text-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-10 pb-14 lg:pt-14 lg:pb-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
             <div className="lg:col-span-5 space-y-6">
-              <div className="inline-flex items-center gap-2.5 rounded-full border border-[#D4BD82]/35 bg-[#D4BD82]/10 px-4 py-1.5 text-xs font-semibold text-[#D4BD82]">
-                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              <div className="inline-flex items-center gap-2 rounded-md border border-[#C5A059]/45 bg-white/[0.04] px-3.5 py-1.5 text-xs font-semibold text-white">
+                <Sparkles className="h-3.5 w-3.5 text-[#C5A059]" aria-hidden="true" />
                 <span>المعرض الرقمي الرسمي — الإسماعيلية | مدينة نصر</span>
               </div>
 
-              <h1 className="text-3xl sm:text-5xl font-bold leading-[1.2] tracking-tight text-[#F4F3EF]">
+              <h1 className="text-3xl sm:text-5xl font-bold leading-[1.2] tracking-tight text-white">
                 فخامة الاختيار.
-                <span className="block text-[#D4BD82] mt-1.5">ثقة الاقتناء.</span>
+                <span className="block text-[#D9B872] mt-1.5">ثقة الاقتناء.</span>
               </h1>
 
-              <p className="text-base sm:text-lg text-[#B8B4AA] leading-relaxed">
-                في <strong className="text-[#F4F3EF]">Luxury GB Auto</strong> نجمع بين السيارات
-                الجديدة والسيارات المستعملة الفاخرة في تجربة عرض رقمية وواقعية تمنحك وضوحاً كاملاً
-                من لحظة البحث حتى حجز المعاينة والتعاقد.
+              <p className="text-base sm:text-lg text-[#A1A1AA] leading-relaxed">
+                في <strong className="text-white">Luxury GB Auto</strong> نجمع بين السيارات الجديدة
+                والسيارات المستعملة الفاخرة في تجربة عرض رقمية وواقعية تمنحك وضوحاً كاملاً من لحظة
+                البحث حتى حجز المعاينة والتعاقد.
               </p>
 
               <div className="flex flex-wrap items-center gap-3.5 pt-2">
-                <Button to="/new-cars" size="lg" variant="primary">
+                <Button to="/new-cars" size="lg" variant="primary-light">
                   <span>تصفح السيارات الجديدة</span>
                   <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 </Button>
-                <Button to="/used-cars" size="lg" variant="secondary">
+                <Button to="/used-cars" size="lg" variant="secondary-light">
                   <span>السيارات المستعملة</span>
                 </Button>
               </div>
 
-              <div className="grid grid-cols-3 gap-4 pt-4 border-t border-white/10 text-xs sm:text-sm">
+              <div className="grid grid-cols-3 gap-4 pt-5 border-t border-white/15 text-xs sm:text-sm">
                 <div>
-                  <span className="block text-[#D4BD82] font-bold">جديد ومستعمل</span>
-                  <span className="text-[#B8B4AA]">تشكيلة منتقاة</span>
+                  <span className="block h-[2px] w-5 bg-[#C5A059] mb-2" aria-hidden="true" />
+                  <span className="block text-white font-bold">جديد ومستعمل</span>
+                  <span className="text-[#A1A1AA]">تشكيلة منتقاة</span>
                 </div>
                 <div>
-                  <span className="block text-[#D4BD82] font-bold">حجز مباشر</span>
-                  <span className="text-[#B8B4AA]">معاينة أو تعاقد</span>
+                  <span className="block h-[2px] w-5 bg-[#C5A059] mb-2" aria-hidden="true" />
+                  <span className="block text-white font-bold">حجز مباشر</span>
+                  <span className="text-[#A1A1AA]">معاينة أو تعاقد</span>
                 </div>
                 <div>
-                  <span className="block text-[#D4BD82] font-bold">فرعان في مصر</span>
-                  <span className="text-[#B8B4AA]">الإسماعيلية ومدينة نصر</span>
+                  <span className="block h-[2px] w-5 bg-[#C5A059] mb-2" aria-hidden="true" />
+                  <span className="block text-white font-bold">فرعان في مصر</span>
+                  <span className="text-[#A1A1AA]">الإسماعيلية ومدينة نصر</span>
                 </div>
               </div>
             </div>
@@ -146,7 +149,7 @@ export function HomePage() {
             <div className="lg:col-span-7">
               <ShowroomHero3D
                 bodyType="Coupe"
-                initialColor="#141518"
+                initialColor="#F0F0EC"
                 fallbackImageSrc="/images/dealership/c180-2025-real.jpg"
                 fallbackImageAlt="سيارة مرسيدس فاخرة داخل استوديو Luxury GB Auto"
               />
@@ -155,19 +158,20 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 2. INTRODUCTION TO LUXURY GB AUTO */}
-      <motion.section {...revealProps} className="py-16 sm:py-20 border-b border-white/10">
+      {/* 2. INTRODUCTION TO LUXURY GB AUTO (PURE WHITE) */}
+      <motion.section {...revealProps} className="bg-white py-16 sm:py-20 border-b border-[#E4E4E1]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center rounded-3xl border border-[#D4BD82]/20 bg-[#141418] p-6 sm:p-10">
-            <div className="lg:col-span-4 flex flex-col items-center justify-center rounded-2xl bg-[#0E0E10] border border-white/10 p-8 text-center">
-              <BrandLogo variant="gold" size="lg" showText={false} />
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center rounded-xl border border-[#E4E4E1] bg-[#F7F7F5] p-6 sm:p-10">
+            <div className="lg:col-span-4 flex flex-col items-center justify-center rounded-xl bg-[#0A0A0A] text-white p-8 text-center border border-black">
+              <BrandLogo theme="on-dark" size="lg" showText={false} />
               <p
-                className="mt-5 text-lg font-semibold tracking-[0.18em] text-[#F4F3EF] uppercase"
+                className="mt-5 text-lg font-semibold tracking-[0.18em] text-white uppercase"
                 style={{ fontFamily: 'var(--font-display)' }}
               >
                 LUXURY GB AUTO
               </p>
-              <p className="mt-1 text-xs text-[#D4BD82] tracking-wider uppercase">
+              <span className="my-2 h-[1px] w-10 bg-[#C5A059]" aria-hidden="true" />
+              <p className="text-[11px] text-[#A1A1AA] tracking-wider uppercase">
                 {DEALERSHIP_CONFIG.taglineEn}
               </p>
             </div>
@@ -176,12 +180,13 @@ export function HomePage() {
                 eyebrow="هوية المعرض"
                 title="معرض سيارات يضع الثقة وجودة الانتقاء في صدارة التجربة"
                 subtitle="يعمل معرض Luxury GB Auto على تقديم سيارات مستعملة مختارة بحالة متميزة إلى جانب تشكيلة من السيارات الجديدة، مع إتاحة المعاينة المباشرة وتواصل سريع عبر الهاتف وواتساب في كل من الإسماعيلية ومدينة نصر."
+                tone="light"
               />
               <div className="flex flex-wrap gap-3 pt-2">
-                <Button to="/about" variant="secondary">
+                <Button to="/about" variant="primary">
                   <span>تعرف علينا أكثر</span>
                 </Button>
-                <Button to="/services" variant="ghost">
+                <Button to="/services" variant="secondary">
                   <span>استكشف خدمات المعرض</span>
                 </Button>
               </div>
@@ -190,17 +195,21 @@ export function HomePage() {
         </div>
       </motion.section>
 
-      {/* 3. NEW CARS PREVIEW */}
-      <motion.section {...revealProps} className="py-16 sm:py-20 border-b border-white/10">
+      {/* 3. NEW CARS PREVIEW (GALLERY ALABASTER) */}
+      <motion.section
+        {...revealProps}
+        className="bg-[#F7F7F5] py-16 sm:py-20 border-b border-[#E4E4E1]"
+      >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
           <SectionHeading
             eyebrow="السيارات الجديدة — زيرو"
             title="أحدث الطرازات الجديدة بمقارنة فئات واضحة"
             subtitle="نماذج عرض توضيحية للسيارات الجديدة مع مقارنة الفئات والأسعار الاسترشادية وخيارات الحجز السريع."
+            tone="light"
             action={
-              <Button to="/new-cars" variant="secondary">
+              <Button to="/new-cars" variant="primary">
                 <span>عرض جميع السيارات الجديدة</span>
-                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                <ArrowLeft className="h-4 w-4 text-[#C5A059]" aria-hidden="true" />
               </Button>
             }
           />
@@ -212,13 +221,14 @@ export function HomePage() {
         </div>
       </motion.section>
 
-      {/* 4. USED CARS PREVIEW */}
-      <motion.section {...revealProps} className="py-16 sm:py-20 border-b border-white/10 bg-[#121216]">
+      {/* 4. USED CARS PREVIEW (PURE WHITE) */}
+      <motion.section {...revealProps} className="bg-white py-16 sm:py-20 border-b border-[#E4E4E1]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
           <SectionHeading
             eyebrow="السيارات المستعملة — كسر الزيرو"
             title="سيارات مستعملة منتقاة من صالة عرض Luxury GB Auto"
             subtitle="سيارات مصوّرة داخل استوديو المعرض الفعلي مع توضيح الكيلومترات وحالة الهيكل وتفاصيل الصيانة."
+            tone="light"
             action={
               <Button to="/used-cars" variant="secondary">
                 <span>عرض جميع السيارات المستعملة</span>
@@ -234,18 +244,22 @@ export function HomePage() {
         </div>
       </motion.section>
 
-      {/* 5. FEATURED VEHICLES SPOTLIGHT */}
+      {/* 5. FEATURED VEHICLES SPOTLIGHT (JET BLACK INTERLUDE) */}
       {heroSpotlight && (
-        <motion.section {...revealProps} className="py-16 sm:py-20 border-b border-white/10">
+        <motion.section
+          {...revealProps}
+          className="bg-[#080808] text-white py-16 sm:py-20 border-b border-white/10"
+        >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
             <SectionHeading
               eyebrow="سيارات مميزة"
               title="اختيارات المعرض البارزة"
-              subtitle="نماذج مختارة تجمع بين الحضور المتميز والتجهيزات القياسية والفئة السعرية المتوازنة."
+              subtitle="طرازات مختارة تجمع بين الحضور المتميز والتجهيزات القياسية والفئة السعرية المتوازنة."
+              tone="dark"
             />
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <article className="lg:col-span-7 relative rounded-3xl overflow-hidden border border-[#D4BD82]/30 bg-[#16161B] min-h-[380px] flex flex-col justify-end group">
+              <article className="lg:col-span-7 relative rounded-xl overflow-hidden border border-white/15 bg-[#111113] min-h-[380px] flex flex-col justify-end group">
                 <img
                   src={heroSpotlight.images[0]?.src}
                   alt={heroSpotlight.images[0]?.alt}
@@ -253,24 +267,27 @@ export function HomePage() {
                   className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
                 <div
-                  className="absolute inset-0 bg-gradient-to-t from-[#0B0B0E] via-[#0B0B0E]/65 to-transparent"
+                  className="absolute inset-0 bg-gradient-to-t from-[#080808] via-[#080808]/60 to-transparent"
                   aria-hidden="true"
                 />
                 <div className="relative p-6 sm:p-8 space-y-3">
-                  <span className="inline-flex rounded-full bg-[#D4BD82] px-3 py-1 text-xs font-semibold text-[#111111]">
-                    {heroSpotlight.isRealDealershipShowcase ? 'موثقة من المعرض' : 'اختيار مميز'}
+                  <span className="inline-flex items-center gap-1.5 rounded-md bg-white px-3 py-1 text-xs font-semibold text-[#0A0A0A]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#C5A059]" aria-hidden="true" />
+                    <span>
+                      {heroSpotlight.isRealDealershipShowcase ? 'موثقة من المعرض' : 'اختيار مميز'}
+                    </span>
                   </span>
-                  <h3 className="text-2xl sm:text-3xl font-bold text-[#F4F3EF]">
+                  <h3 className="text-2xl sm:text-3xl font-bold text-white">
                     {heroSpotlight.brand} {heroSpotlight.model} {heroSpotlight.year}
                   </h3>
-                  <p className="text-sm text-[#B8B4AA]">
+                  <p className="text-sm text-[#D4D4D8]">
                     {heroSpotlight.trim} • {heroSpotlight.conditionSummaryAr}
                   </p>
                   <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-                    <span className="text-xl font-bold text-[#D4BD82]">
+                    <span className="text-xl font-bold text-white tabular-nums">
                       {formatPriceEGP(heroSpotlight.priceEGP)}
                     </span>
-                    <Button to={`/vehicles/${heroSpotlight.id}`} variant="primary">
+                    <Button to={`/vehicles/${heroSpotlight.id}`} variant="primary-light">
                       <span>استعراض السيارة</span>
                       <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                     </Button>
@@ -282,9 +299,9 @@ export function HomePage() {
                 {secondarySpotlights.map((vehicle) => (
                   <article
                     key={vehicle.id}
-                    className="grid grid-cols-1 sm:grid-cols-5 rounded-2xl overflow-hidden border border-white/10 bg-[#16161B] hover:border-[#D4BD82]/40 transition-colors"
+                    className="grid grid-cols-1 sm:grid-cols-5 rounded-xl overflow-hidden border border-white/15 bg-[#111113] hover:border-[#C5A059]/60 transition-colors"
                   >
-                    <div className="sm:col-span-2 aspect-[16/10] sm:aspect-auto bg-[#101014]">
+                    <div className="sm:col-span-2 aspect-[16/10] sm:aspect-auto bg-black">
                       <img
                         src={vehicle.images[0]?.src}
                         alt={vehicle.images[0]?.alt}
@@ -294,24 +311,24 @@ export function HomePage() {
                     </div>
                     <div className="sm:col-span-3 p-5 flex flex-col justify-between gap-3">
                       <div>
-                        <span className="text-xs font-semibold text-[#D4BD82]">
+                        <span className="text-xs font-semibold text-[#C5A059] tabular-nums">
                           {vehicle.condition === 'new' ? 'زيرو' : 'مستعملة'} • {vehicle.year}
                         </span>
-                        <h3 className="mt-1 text-lg font-bold text-[#F4F3EF]">
+                        <h3 className="mt-1 text-lg font-bold text-white">
                           {vehicle.brand} {vehicle.model}
                         </h3>
-                        <p className="text-xs text-[#B8B4AA] mt-1">{vehicle.trim}</p>
+                        <p className="text-xs text-[#A1A1AA] mt-1">{vehicle.trim}</p>
                       </div>
                       <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/10">
-                        <span className="text-sm font-bold text-[#F4F3EF]">
+                        <span className="text-sm font-bold text-white tabular-nums">
                           {formatPriceEGP(vehicle.priceEGP)}
                         </span>
                         <Link
                           to={`/vehicles/${vehicle.id}`}
-                          className="text-xs font-semibold text-[#D4BD82] hover:underline inline-flex items-center gap-1"
+                          className="text-xs font-semibold text-white hover:text-[#C5A059] inline-flex items-center gap-1"
                         >
                           <span>التفاصيل</span>
-                          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                          <ArrowLeft className="h-3.5 w-3.5 text-[#C5A059]" aria-hidden="true" />
                         </Link>
                       </div>
                     </div>
@@ -323,34 +340,38 @@ export function HomePage() {
         </motion.section>
       )}
 
-      {/* 6. BEST-SELLING VEHICLES (CALM, TRANSPARENT DEMO SELECTION) */}
-      <motion.section {...revealProps} className="py-16 sm:py-20 border-b border-white/10 bg-[#121216]">
+      {/* 6. BEST-SELLING VEHICLES (GALLERY ALABASTER) */}
+      <motion.section
+        {...revealProps}
+        className="bg-[#F7F7F5] py-16 sm:py-20 border-b border-[#E4E4E1]"
+      >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
           <SectionHeading
             eyebrow="نماذج عرض مختارة"
             title="السيارات الأكثر طلباً"
             subtitle="تشكيلة توضيحية هادئة لأبرز الطرازات التي تشهد اهتماماً متكرراً من زوار المعرض."
+            tone="light"
           />
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {bestSellingVehicles.map((vehicle, index) => (
               <Link
                 key={vehicle.id}
                 to={`/vehicles/${vehicle.id}`}
-                className="group rounded-2xl border border-white/10 bg-[#17171D] p-4 hover:border-[#D4BD82]/45 transition-colors flex flex-col justify-between gap-4"
+                className="group rounded-xl border border-[#E4E4E1] bg-white p-4 hover:border-[#0A0A0A]/45 hover:shadow-md transition-all flex flex-col justify-between gap-4"
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <span
-                      className="text-sm font-semibold text-[#D4BD82]"
+                      className="text-sm font-semibold text-[#C5A059] tabular-nums"
                       style={{ fontFamily: 'var(--font-display)' }}
                     >
                       0{index + 1}
                     </span>
-                    <span className="text-[11px] text-[#B8B4AA] rounded-full border border-white/10 px-2.5 py-0.5">
+                    <span className="text-[11px] text-[#52525B] rounded-md border border-[#E4E4E1] bg-[#F7F7F5] px-2.5 py-0.5">
                       {vehicle.condition === 'new' ? 'جديدة' : 'مستعملة'}
                     </span>
                   </div>
-                  <div className="aspect-[16/10] rounded-xl overflow-hidden bg-[#101014]">
+                  <div className="aspect-[16/10] rounded-lg overflow-hidden bg-[#111113]">
                     <img
                       src={vehicle.images[0]?.src}
                       alt={vehicle.images[0]?.alt}
@@ -359,17 +380,17 @@ export function HomePage() {
                     />
                   </div>
                   <div>
-                    <h3 className="font-bold text-[#F4F3EF] group-hover:text-[#D4BD82] transition-colors">
+                    <h3 className="font-bold text-[#0A0A0A] group-hover:text-[#9A7835] transition-colors">
                       {vehicle.brand} {vehicle.model}
                     </h3>
-                    <p className="text-xs text-[#B8B4AA] mt-0.5">موديل {vehicle.year}</p>
+                    <p className="text-xs text-[#71717A] mt-0.5 tabular-nums">موديل {vehicle.year}</p>
                   </div>
                 </div>
-                <div className="pt-2 border-t border-white/10 flex items-center justify-between text-xs">
-                  <span className="font-bold text-[#F4F3EF]">
+                <div className="pt-2 border-t border-[#EFEFED] flex items-center justify-between text-xs">
+                  <span className="font-bold text-[#0A0A0A] tabular-nums">
                     {formatPriceEGP(vehicle.priceEGP)}
                   </span>
-                  <span className="text-[#D4BD82]">عرض</span>
+                  <span className="text-[#0A0A0A] font-semibold">عرض</span>
                 </div>
               </Link>
             ))}
@@ -377,13 +398,14 @@ export function HomePage() {
         </div>
       </motion.section>
 
-      {/* 7. WHY CHOOSE LUXURY GB AUTO */}
-      <motion.section {...revealProps} className="py-16 sm:py-20 border-b border-white/10">
+      {/* 7. WHY CHOOSE LUXURY GB AUTO (PURE WHITE) */}
+      <motion.section {...revealProps} className="bg-white py-16 sm:py-20 border-b border-[#E4E4E1]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
           <SectionHeading
             eyebrow="لماذا Luxury GB Auto؟"
             title="تجربة اقتناء مبنية على الوضوح والاحترافية"
             align="center"
+            tone="light"
           />
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {WHY_CHOOSE_PILLARS.map((item) => {
@@ -391,13 +413,13 @@ export function HomePage() {
               return (
                 <div
                   key={item.title}
-                  className="rounded-2xl border border-white/10 bg-[#15151A] p-6 space-y-4 hover:border-[#D4BD82]/35 transition-colors"
+                  className="rounded-xl border border-[#E4E4E1] bg-[#F7F7F5] p-6 space-y-4 hover:border-[#0A0A0A]/40 transition-colors"
                 >
-                  <div className="h-12 w-12 rounded-xl bg-[#D4BD82]/12 border border-[#D4BD82]/30 flex items-center justify-center text-[#D4BD82]">
+                  <div className="h-12 w-12 rounded-lg bg-[#0A0A0A] border border-[#C5A059]/35 flex items-center justify-center text-[#C5A059]">
                     <Icon className="h-6 w-6" aria-hidden="true" />
                   </div>
-                  <h3 className="text-lg font-bold text-[#F4F3EF]">{item.title}</h3>
-                  <p className="text-sm text-[#B8B4AA] leading-relaxed">{item.description}</p>
+                  <h3 className="text-lg font-bold text-[#0A0A0A]">{item.title}</h3>
+                  <p className="text-sm text-[#52525B] leading-relaxed">{item.description}</p>
                 </div>
               );
             })}
@@ -405,34 +427,38 @@ export function HomePage() {
         </div>
       </motion.section>
 
-      {/* 8. VEHICLE INSPECTION / PURCHASE JOURNEY */}
-      <motion.section {...revealProps} className="py-16 sm:py-20 border-b border-white/10 bg-[#121216]">
+      {/* 8. VEHICLE INSPECTION / PURCHASE JOURNEY (GALLERY ALABASTER) */}
+      <motion.section
+        {...revealProps}
+        className="bg-[#F7F7F5] py-16 sm:py-20 border-b border-[#E4E4E1]"
+      >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
           <SectionHeading
             eyebrow="رحلتك معنا"
             title="من الاكتشاف الرقمي إلى المعاينة والتعاقد"
             subtitle="خطوات عملية مصممة لتوفير وقتك وتجهيز كل تفاصيل السيارة قبل زيارتك للمعرض."
+            tone="light"
           />
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {JOURNEY_STEPS.map((item) => (
               <div
                 key={item.step}
-                className="rounded-2xl border border-white/10 bg-[#18181E] p-6 space-y-3 relative overflow-hidden"
+                className="rounded-xl border border-[#E4E4E1] bg-white p-6 space-y-3 shadow-[0_2px_12px_rgba(0,0,0,0.02)]"
               >
                 <span
-                  className="text-3xl font-bold text-[#D4BD82]/35 block"
+                  className="text-3xl font-bold text-[#C5A059] block tabular-nums"
                   style={{ fontFamily: 'var(--font-display)' }}
                 >
                   {item.step}
                 </span>
-                <h3 className="text-base font-bold text-[#F4F3EF]">{item.title}</h3>
-                <p className="text-sm text-[#B8B4AA] leading-relaxed">{item.description}</p>
+                <h3 className="text-base font-bold text-[#0A0A0A]">{item.title}</h3>
+                <p className="text-sm text-[#52525B] leading-relaxed">{item.description}</p>
               </div>
             ))}
           </div>
           <div className="flex flex-wrap gap-3">
             <Button to="/booking/inspection" variant="primary">
-              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+              <ShieldCheck className="h-4 w-4 text-[#C5A059]" aria-hidden="true" />
               <span>احجز معاينة سيارة</span>
             </Button>
             <Button to="/booking/contract" variant="secondary">
@@ -443,16 +469,17 @@ export function HomePage() {
         </div>
       </motion.section>
 
-      {/* 9. SHOWROOM EXPERIENCE */}
-      <motion.section {...revealProps} className="py-16 sm:py-20 border-b border-white/10">
+      {/* 9. SHOWROOM EXPERIENCE (PURE WHITE) */}
+      <motion.section {...revealProps} className="bg-white py-16 sm:py-20 border-b border-[#E4E4E1]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
           <SectionHeading
             eyebrow="تجربة المعرض"
             title="صالة عرض Luxury GB Auto على أرض الواقع"
             subtitle="استوديو إضاءة مخصص لإبراز أدق تفاصيل السيارات قبل معاينتها فعلياً في فروعنا."
+            tone="light"
           />
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-            <div className="lg:col-span-4 rounded-2xl overflow-hidden border border-white/10 bg-[#15151A]">
+            <div className="lg:col-span-4 rounded-xl overflow-hidden border border-[#E4E4E1] bg-[#0A0A0A]">
               <img
                 src="/images/dealership/showroom-exterior-real.jpg"
                 alt="الواجهة الخارجية لمعرض Luxury GB Auto مع شعار GB المضاء"
@@ -460,7 +487,7 @@ export function HomePage() {
                 className="h-72 lg:h-full w-full object-cover"
               />
             </div>
-            <div className="lg:col-span-4 rounded-2xl overflow-hidden border border-white/10 bg-[#15151A]">
+            <div className="lg:col-span-4 rounded-xl overflow-hidden border border-[#E4E4E1] bg-[#0A0A0A]">
               <img
                 src="/images/dealership/showroom-bay-real.jpg"
                 alt="صالة العرض الداخلية لمعرض Luxury GB Auto بإضاءة الحلقات الدائرية"
@@ -468,19 +495,19 @@ export function HomePage() {
                 className="h-72 lg:h-full w-full object-cover"
               />
             </div>
-            <div className="lg:col-span-4 rounded-2xl border border-[#D4BD82]/25 bg-[#15151A] p-6 flex flex-col justify-between gap-6">
+            <div className="lg:col-span-4 rounded-xl border border-[#E4E4E1] bg-[#F7F7F5] p-6 flex flex-col justify-between gap-6">
               <div className="space-y-4">
-                <h3 className="text-xl font-bold text-[#F4F3EF]">فروعنا الرسمية</h3>
+                <h3 className="text-xl font-bold text-[#0A0A0A]">فروعنا الرسمية</h3>
                 {DEALERSHIP_CONFIG.branches.map((branch) => (
                   <div
                     key={branch.id}
-                    className="rounded-xl border border-white/10 bg-[#101014] p-4 space-y-1"
+                    className="rounded-lg border border-[#E4E4E1] bg-white p-4 space-y-1"
                   >
-                    <p className="font-semibold text-[#D4BD82] flex items-center gap-2">
-                      <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <p className="font-semibold text-[#0A0A0A] flex items-center gap-2">
+                      <MapPin className="h-4 w-4 text-[#C5A059] shrink-0" aria-hidden="true" />
                       <span>{branch.nameAr}</span>
                     </p>
-                    <p className="text-xs text-[#B8B4AA]">{branch.addressNoteAr}</p>
+                    <p className="text-xs text-[#52525B]">{branch.addressNoteAr}</p>
                   </div>
                 ))}
               </div>
@@ -488,7 +515,7 @@ export function HomePage() {
                 href={DEALERSHIP_CONFIG.googleMapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                variant="secondary"
+                variant="primary"
                 className="w-full"
               >
                 <span>فتح الموقع على خرائط جوجل</span>
@@ -498,17 +525,17 @@ export function HomePage() {
         </div>
       </motion.section>
 
-      {/* 10. CONTACT / WHATSAPP CTA */}
-      <section className="py-16 sm:py-20 bg-[radial-gradient(circle_at_center,rgba(212,189,130,0.14),transparent_65%)]">
+      {/* 10. CONTACT / WHATSAPP CTA (JET BLACK BAND) */}
+      <section className="bg-[#080808] text-white py-16 sm:py-20 border-t border-[#C5A059]/30">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <div className="rounded-3xl border border-[#D4BD82]/35 bg-[#141418] p-8 sm:p-12 text-center space-y-6 shadow-2xl">
-            <p className="text-xs font-semibold tracking-wider text-[#D4BD82] uppercase">
+          <div className="rounded-xl border border-white/15 bg-[#101012] p-8 sm:p-12 text-center space-y-6 shadow-2xl">
+            <p className="text-xs font-semibold tracking-[0.14em] text-[#C5A059] uppercase">
               خدمة العملاء المباشرة
             </p>
-            <h2 className="text-2xl sm:text-4xl font-bold text-[#F4F3EF]">
+            <h2 className="text-2xl sm:text-4xl font-bold text-white">
               هل لديك سيارة محددة في ذهنك؟ تواصل معنا مباشرة
             </h2>
-            <p className="text-sm sm:text-base text-[#B8B4AA] max-w-2xl mx-auto leading-relaxed">
+            <p className="text-sm sm:text-base text-[#A1A1AA] max-w-2xl mx-auto leading-relaxed">
               فريق المبيعات جاهز للرد على استفساراتك حول التوافر والأسعار اليومية أو ترتيب موعد
               معاينة في فرع الإسماعيلية أو مدينة نصر.
             </p>
@@ -523,15 +550,21 @@ export function HomePage() {
                 <MessageCircle className="h-5 w-5" aria-hidden="true" />
                 <span>تواصل عبر واتساب</span>
               </Button>
-              <Button href={`tel:${DEALERSHIP_CONFIG.phones[0]}`} variant="secondary" size="lg">
-                <Phone className="h-5 w-5 text-[#D4BD82]" aria-hidden="true" />
-                <span dir="ltr">{DEALERSHIP_CONFIG.phones[0]}</span>
+              <Button
+                href={`tel:${DEALERSHIP_CONFIG.phones[0]}`}
+                variant="primary-light"
+                size="lg"
+              >
+                <Phone className="h-5 w-5 text-[#0A0A0A]" aria-hidden="true" />
+                <span dir="ltr" className="tabular-nums">
+                  {DEALERSHIP_CONFIG.phones[0]}
+                </span>
               </Button>
-              <Button to="/contact" variant="ghost" size="lg">
+              <Button to="/contact" variant="secondary-light" size="lg">
                 <span>جميع أرقام التواصل والفروع</span>
               </Button>
             </div>
-            <p className="text-[11px] text-[#B8B4AA]/75">{DEALERSHIP_CONFIG.whatsapp.noteAr}</p>
+            <p className="text-[11px] text-[#A1A1AA]/75">{DEALERSHIP_CONFIG.whatsapp.noteAr}</p>
           </div>
         </div>
       </section>

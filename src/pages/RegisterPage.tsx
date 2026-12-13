@@ -66,25 +66,26 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="bg-[#0E0E10] text-[#F4F3EF] py-12 sm:py-16">
+    <div className="bg-[#F7F7F5] text-[#0A0A0A] py-12 sm:py-16">
       <div className="mx-auto max-w-lg px-4 sm:px-6 space-y-6">
         <div className="text-center space-y-2">
-          <span className="text-xs font-semibold tracking-wider text-[#D4BD82] uppercase">
-            حساب العميل التجريبي
+          <span className="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.14em] text-[#9A7835] uppercase">
+            <span className="h-[1.5px] w-5 bg-[#C5A059]" aria-hidden="true" />
+            <span>حساب العميل التجريبي</span>
           </span>
-          <h1 id={headingId} className="text-3xl font-bold text-[#F4F3EF]">
+          <h1 id={headingId} className="text-3xl font-bold text-[#0A0A0A]">
             إنشاء حساب جديد
           </h1>
-          <p className="text-sm text-[#B8B4AA]">
+          <p className="text-sm text-[#52525B]">
             أنشئ حساباً محاكى لتعبئة بيانات الحجوزات تلقائياً ومتابعة طلباتك محلياً.
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[#D4BD82]/30 bg-[#18171C] p-4 flex items-start gap-3 text-xs text-[#B8B4AA]">
-          <Info className="h-4 w-4 text-[#D4BD82] shrink-0 mt-0.5" aria-hidden="true" />
+        <div className="rounded-xl border border-[#E4E4E1] bg-white p-4 flex items-start gap-3 text-xs text-[#52525B]">
+          <Info className="h-4 w-4 text-[#C5A059] shrink-0 mt-0.5" aria-hidden="true" />
           <p className="leading-relaxed">
-            ملاحظة: يتم حفظ بيانات الحساب التجريبي محلياً في المتصفح (Simulated Auth) لأغراض
-            العرض والتجربة فقط.
+            ملاحظة: يتم حفظ بيانات الحساب التجريبي محلياً في المتصفح (Simulated Auth) لأغراض العرض
+            والتجربة فقط.
           </p>
         </div>
 
@@ -92,12 +93,12 @@ export function RegisterPage() {
           aria-labelledby={headingId}
           onSubmit={handleSubmit}
           noValidate
-          className="rounded-3xl border border-white/10 bg-[#141418] p-6 sm:p-8 space-y-5"
+          className="rounded-xl border border-[#E4E4E1] bg-white p-6 sm:p-8 space-y-5 shadow-[0_4px_20px_rgba(0,0,0,0.03)]"
         >
           {submitError && (
             <div
               role="alert"
-              className="rounded-xl border border-[#8C1D24] bg-[#8C1D24]/20 px-4 py-3 text-sm text-[#FF9BA3]"
+              className="rounded-lg border border-[#FCA5A5] bg-[#FEF2F2] px-4 py-3 text-sm text-[#B91C1C]"
             >
               {submitError}
             </div>
@@ -174,7 +175,7 @@ export function RegisterPage() {
                 aria-pressed={showPassword}
                 aria-label={showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
                 onClick={() => setShowPassword((prev) => !prev)}
-                className="p-2 text-[#B8B4AA] hover:text-[#D4BD82] cursor-pointer"
+                className="p-2 text-[#71717A] hover:text-[#0A0A0A] cursor-pointer"
               >
                 {showPassword ? (
                   <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -212,13 +213,13 @@ export function RegisterPage() {
           />
 
           <Button type="submit" variant="primary" size="lg" className="w-full">
-            <UserPlus className="h-5 w-5" aria-hidden="true" />
+            <UserPlus className="h-5 w-5 text-[#C5A059]" aria-hidden="true" />
             <span>إنشاء الحساب</span>
           </Button>
 
-          <p className="text-center text-sm text-[#B8B4AA] pt-2">
+          <p className="text-center text-sm text-[#52525B] pt-2">
             لديك حساب بالفعل؟{' '}
-            <Link to="/auth/login" className="text-[#D4BD82] font-semibold hover:underline">
+            <Link to="/auth/login" className="text-[#0A0A0A] font-semibold hover:underline">
               تسجيل الدخول
             </Link>
           </p>

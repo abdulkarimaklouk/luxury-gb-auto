@@ -46,17 +46,17 @@ export function VehicleGallery({ vehicle }: VehicleGalleryProps) {
         <div
           role="tablist"
           aria-label="طريقة عرض السيارة"
-          className="inline-flex rounded-xl border border-white/15 bg-[#141418] p-1 gap-1"
+          className="inline-flex rounded-lg border border-[#E4E4E1] bg-white p-1 gap-1 shadow-xs"
         >
           <button
             type="button"
             role="tab"
             aria-selected={viewMode === 'photos'}
             onClick={() => setViewMode('photos')}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-md text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
               viewMode === 'photos'
-                ? 'bg-[#D4BD82] text-[#111111]'
-                : 'text-[#B8B4AA] hover:text-[#F4F3EF]'
+                ? 'bg-[#0A0A0A] text-white'
+                : 'text-[#52525B] hover:text-[#0A0A0A]'
             }`}
           >
             <Images className="h-4 w-4" aria-hidden="true" />
@@ -67,13 +67,13 @@ export function VehicleGallery({ vehicle }: VehicleGalleryProps) {
             role="tab"
             aria-selected={viewMode === '3d'}
             onClick={() => setViewMode('3d')}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-md text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
               viewMode === '3d'
-                ? 'bg-[#D4BD82] text-[#111111]'
-                : 'text-[#B8B4AA] hover:text-[#F4F3EF]'
+                ? 'bg-[#0A0A0A] text-white'
+                : 'text-[#52525B] hover:text-[#0A0A0A]'
             }`}
           >
-            <Rotate3D className="h-4 w-4" aria-hidden="true" />
+            <Rotate3D className="h-4 w-4 text-[#C5A059]" aria-hidden="true" />
             <span>معاينة ثلاثية الأبعاد (3D)</span>
           </button>
         </div>
@@ -81,7 +81,7 @@ export function VehicleGallery({ vehicle }: VehicleGalleryProps) {
 
       {viewMode === 'photos' && activeImage ? (
         <div className="space-y-3">
-          <div className="relative aspect-[16/10] w-full rounded-3xl overflow-hidden border border-white/10 bg-[#101014]">
+          <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden border border-[#E4E4E1] bg-[#0A0A0A] shadow-sm">
             <img
               src={activeImage.src}
               alt={activeImage.alt}
@@ -94,7 +94,7 @@ export function VehicleGallery({ vehicle }: VehicleGalleryProps) {
             />
 
             {activeImage.isDemoAsset && (
-              <span className="absolute top-4 right-4 rounded-full bg-black/75 border border-white/15 px-3 py-1 text-[11px] text-[#B8B4AA] backdrop-blur-sm">
+              <span className="absolute top-4 right-4 rounded-md bg-black/75 border border-white/15 px-3 py-1 text-[11px] text-white/90 backdrop-blur-sm">
                 صورة عرض توضيحية
               </span>
             )}
@@ -103,7 +103,7 @@ export function VehicleGallery({ vehicle }: VehicleGalleryProps) {
               type="button"
               onClick={() => setLightboxOpen(true)}
               aria-label="عرض الصورة بملء الشاشة"
-              className="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-xl bg-black/70 border border-white/15 px-3 py-2 text-xs text-[#F4F3EF] hover:border-[#D4BD82] hover:text-[#D4BD82] backdrop-blur-sm transition-colors cursor-pointer"
+              className="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-lg bg-black/75 border border-white/20 px-3 py-2 text-xs text-white hover:border-[#C5A059] backdrop-blur-sm transition-colors cursor-pointer"
             >
               <Expand className="h-4 w-4" aria-hidden="true" />
               <span className="hidden sm:inline">ملء الشاشة</span>
@@ -115,7 +115,7 @@ export function VehicleGallery({ vehicle }: VehicleGalleryProps) {
                   type="button"
                   onClick={handlePrev}
                   aria-label="الصورة السابقة"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-black/65 border border-white/15 flex items-center justify-center text-[#F4F3EF] hover:border-[#D4BD82] hover:text-[#D4BD82] cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-black/70 border border-white/20 flex items-center justify-center text-white hover:border-[#C5A059] cursor-pointer"
                 >
                   <ChevronRight className="h-5 w-5" aria-hidden="true" />
                 </button>
@@ -123,16 +123,16 @@ export function VehicleGallery({ vehicle }: VehicleGalleryProps) {
                   type="button"
                   onClick={handleNext}
                   aria-label="الصورة التالية"
-                  className="absolute left-3 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-black/65 border border-white/15 flex items-center justify-center text-[#F4F3EF] hover:border-[#D4BD82] hover:text-[#D4BD82] cursor-pointer"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-black/70 border border-white/20 flex items-center justify-center text-white hover:border-[#C5A059] cursor-pointer"
                 >
                   <ChevronLeft className="h-5 w-5" aria-hidden="true" />
                 </button>
               </>
             )}
 
-            <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-xs text-[#F4F3EF]">
+            <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-xs text-white">
               <span className="truncate">{activeImage.alt}</span>
-              <span className="shrink-0 rounded-full bg-black/65 px-2.5 py-1 border border-white/10">
+              <span className="shrink-0 rounded-md bg-black/70 px-2.5 py-1 border border-white/15 tabular-nums">
                 {activeIndex + 1} / {images.length}
               </span>
             </div>
@@ -147,10 +147,10 @@ export function VehicleGallery({ vehicle }: VehicleGalleryProps) {
                   onClick={() => setActiveIndex(idx)}
                   aria-label={`عرض الصورة رقم ${idx + 1}`}
                   aria-current={activeIndex === idx ? 'true' : undefined}
-                  className={`aspect-[16/10] rounded-xl overflow-hidden border-2 transition-all cursor-pointer ${
+                  className={`aspect-[16/10] rounded-lg overflow-hidden border-2 transition-all cursor-pointer bg-[#0A0A0A] ${
                     activeIndex === idx
-                      ? 'border-[#D4BD82] ring-1 ring-[#D4BD82]/50'
-                      : 'border-white/10 opacity-70 hover:opacity-100'
+                      ? 'border-[#0A0A0A] ring-2 ring-[#C5A059]'
+                      : 'border-[#E4E4E1] opacity-75 hover:opacity-100'
                   }`}
                 >
                   <img
@@ -169,12 +169,12 @@ export function VehicleGallery({ vehicle }: VehicleGalleryProps) {
         <div className="space-y-2.5">
           <ShowroomHero3D
             bodyType={vehicle.bodyType}
-            initialColor={vehicle.exteriorColorHex ?? '#141518'}
+            initialColor={vehicle.exteriorColorHex ?? '#F0F0EC'}
             fallbackImageSrc={vehicle.images[0]?.src}
             fallbackImageAlt={vehicle.images[0]?.alt}
             heightClass="h-[380px] sm:h-[460px]"
           />
-          <p className="text-xs text-[#B8B4AA]">
+          <p className="text-xs text-[#52525B]">
             معاينة ثلاثية الأبعاد تفاعلية داخل استوديو Luxury GB — مجسم توضيحي يعرض نمط الهيكل (
             {vehicle.bodyType}) واللون الخارجي للسيارة.
           </p>
@@ -190,7 +190,7 @@ export function VehicleGallery({ vehicle }: VehicleGalleryProps) {
       >
         {activeImage && (
           <div className="space-y-4">
-            <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-black">
+            <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-black">
               <img
                 src={activeImage.src}
                 alt={activeImage.alt}
@@ -202,7 +202,7 @@ export function VehicleGallery({ vehicle }: VehicleGalleryProps) {
                     type="button"
                     onClick={handlePrev}
                     aria-label="الصورة السابقة"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 h-11 w-11 rounded-full bg-black/75 border border-white/20 flex items-center justify-center text-[#F4F3EF] hover:border-[#D4BD82] cursor-pointer"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 h-11 w-11 rounded-full bg-black/75 border border-white/20 flex items-center justify-center text-white hover:border-[#C5A059] cursor-pointer"
                   >
                     <ChevronRight className="h-5 w-5" aria-hidden="true" />
                   </button>
@@ -210,14 +210,14 @@ export function VehicleGallery({ vehicle }: VehicleGalleryProps) {
                     type="button"
                     onClick={handleNext}
                     aria-label="الصورة التالية"
-                    className="absolute left-3 top-1/2 -translate-y-1/2 h-11 w-11 rounded-full bg-black/75 border border-white/20 flex items-center justify-center text-[#F4F3EF] hover:border-[#D4BD82] cursor-pointer"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 h-11 w-11 rounded-full bg-black/75 border border-white/20 flex items-center justify-center text-white hover:border-[#C5A059] cursor-pointer"
                   >
                     <ChevronLeft className="h-5 w-5" aria-hidden="true" />
                   </button>
                 </>
               )}
             </div>
-            <p className="text-sm text-[#B8B4AA] text-center">{activeImage.alt}</p>
+            <p className="text-sm text-[#A1A1AA] text-center">{activeImage.alt}</p>
           </div>
         )}
       </ModalDialog>

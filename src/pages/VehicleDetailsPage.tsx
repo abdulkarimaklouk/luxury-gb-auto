@@ -39,7 +39,6 @@ export function VehicleDetailsPage() {
   const listRoute = vehicle.condition === 'new' ? '/new-cars' : '/used-cars';
   const listLabel = vehicle.condition === 'new' ? 'السيارات الجديدة' : 'السيارات المستعملة';
 
-  // Render ONLY verified/existing fields dynamically — never invent missing specs
   const specRows: { label: string; value: string; colorHex?: string }[] = [
     { label: 'الماركة', value: vehicle.brand },
     { label: 'الموديل', value: vehicle.model },
@@ -88,19 +87,22 @@ export function VehicleDetailsPage() {
   ];
 
   return (
-    <div className="bg-[#0E0E10] text-[#F4F3EF]">
+    <div className="bg-[#F7F7F5] text-[#0A0A0A]">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-14">
         {/* Breadcrumb */}
-        <nav aria-label="مسار التصفح" className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[#B8B4AA]">
-          <Link to="/" className="hover:text-[#D4BD82] transition-colors">
+        <nav
+          aria-label="مسار التصفح"
+          className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[#71717A]"
+        >
+          <Link to="/" className="hover:text-[#0A0A0A] transition-colors">
             الرئيسية
           </Link>
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-          <Link to={listRoute} className="hover:text-[#D4BD82] transition-colors">
+          <Link to={listRoute} className="hover:text-[#0A0A0A] transition-colors">
             {listLabel}
           </Link>
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-          <span className="text-[#D4BD82] font-medium">
+          <span className="text-[#0A0A0A] font-semibold">
             {vehicle.brand} {vehicle.model} {vehicle.year}
           </span>
         </nav>
@@ -116,25 +118,26 @@ export function VehicleDetailsPage() {
         </div>
 
         {/* Specifications Grid */}
-        <section className="space-y-6 pt-6 border-t border-white/10">
+        <section className="space-y-6 pt-8 border-t border-[#E4E4E1]">
           <div>
-            <span className="text-xs font-semibold tracking-wider text-[#D4BD82] uppercase">
-              البيانات الفنية المتاحة
+            <span className="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.14em] text-[#9A7835] uppercase">
+              <span className="h-[1.5px] w-6 bg-[#C5A059]" aria-hidden="true" />
+              <span>البيانات الفنية المتاحة</span>
             </span>
-            <h2 className="text-2xl font-bold text-[#F4F3EF] mt-1">مواصفات السيارة</h2>
+            <h2 className="text-2xl font-bold text-[#0A0A0A] mt-1">مواصفات السيارة</h2>
           </div>
 
           <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {specRows.map((spec, idx) => (
               <div
                 key={`${spec.label}-${idx}`}
-                className="rounded-2xl border border-white/10 bg-[#15151A] p-4 flex items-center justify-between gap-4"
+                className="rounded-xl border border-[#E4E4E1] bg-white p-4 flex items-center justify-between gap-4 shadow-[0_1px_6px_rgba(0,0,0,0.02)]"
               >
-                <dt className="text-xs sm:text-sm text-[#B8B4AA]">{spec.label}</dt>
-                <dd className="text-xs sm:text-sm font-semibold text-[#F4F3EF] flex items-center gap-2 text-left">
+                <dt className="text-xs sm:text-sm text-[#71717A]">{spec.label}</dt>
+                <dd className="text-xs sm:text-sm font-semibold text-[#0A0A0A] flex items-center gap-2 text-left">
                   {spec.colorHex && (
                     <span
-                      className="h-3.5 w-3.5 rounded-full border border-white/30 shrink-0"
+                      className="h-3.5 w-3.5 rounded-full border border-black/25 shrink-0"
                       style={{ backgroundColor: spec.colorHex }}
                       aria-hidden="true"
                     />
@@ -148,7 +151,7 @@ export function VehicleDetailsPage() {
 
         {/* Multi-Variant Comparison Table */}
         {vehicle.variants && vehicle.variants.length > 0 && (
-          <div className="pt-6 border-t border-white/10">
+          <div className="pt-8 border-t border-[#E4E4E1]">
             <VariantComparisonTable
               vehicleTitle={`${vehicle.brand} ${vehicle.model} ${vehicle.year}`}
               variants={vehicle.variants}

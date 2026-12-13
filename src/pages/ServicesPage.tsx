@@ -64,17 +64,17 @@ const OFFERINGS = [
 
 export function ServicesPage() {
   return (
-    <div className="bg-[#0E0E10] text-[#F4F3EF]">
-      <section className="border-b border-[#D4BD82]/15 bg-[radial-gradient(circle_at_top_left,rgba(212,189,130,0.12),transparent_50%),linear-gradient(180deg,#0E0E10_0%,#141418_100%)]">
+    <div className="bg-[#F7F7F5] text-[#0A0A0A]">
+      <section className="border-b border-white/10 bg-[#080808] text-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-14 sm:py-20 space-y-5">
-          <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-[#D4BD82] uppercase">
-            <span className="h-[1px] w-7 bg-[#D4BD82]" aria-hidden="true" />
+          <div className="inline-flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.14em] text-[#C5A059] uppercase">
+            <span className="h-[1.5px] w-6 bg-[#C5A059]" aria-hidden="true" />
             <span>ماذا نقدم — Luxury GB Auto</span>
           </div>
-          <h1 className="text-3xl sm:text-5xl font-bold text-[#F4F3EF] max-w-3xl leading-tight">
+          <h1 className="text-3xl sm:text-5xl font-bold text-white max-w-3xl leading-tight">
             خدمات متكاملة لاقتناء سيارتك بثقة ووضوح
           </h1>
-          <p className="text-base sm:text-lg text-[#B8B4AA] max-w-2xl leading-relaxed">
+          <p className="text-base sm:text-lg text-[#A1A1AA] max-w-2xl leading-relaxed">
             نركز في Luxury GB Auto على تقديم تجربة شراء منظمة تشمل السيارات الجديدة والمستعملة،
             والمعاينة المسبقة، ومواعيد التعاقد، والاستشارة المباشرة.
           </p>
@@ -83,10 +83,7 @@ export function ServicesPage() {
 
       <section className="py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
-          <SectionHeading
-            eyebrow="مجالات عمل المعرض"
-            title="كيف نساعدك في كل مرحلة"
-          />
+          <SectionHeading eyebrow="مجالات عمل المعرض" title="كيف نساعدك في كل مرحلة" tone="light" />
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {OFFERINGS.map((service) => {
@@ -94,14 +91,14 @@ export function ServicesPage() {
               return (
                 <article
                   key={service.title}
-                  className="rounded-3xl border border-white/10 bg-[#15151A] p-7 flex flex-col justify-between gap-6 hover:border-[#D4BD82]/40 transition-colors"
+                  className="rounded-xl border border-[#E4E4E1] bg-white p-7 flex flex-col justify-between gap-6 hover:border-[#0A0A0A]/45 hover:shadow-md transition-all"
                 >
                   <div className="space-y-4">
-                    <div className="h-12 w-12 rounded-2xl bg-[#D4BD82]/12 border border-[#D4BD82]/30 flex items-center justify-center text-[#D4BD82]">
+                    <div className="h-12 w-12 rounded-lg bg-[#0A0A0A] border border-[#C5A059]/40 flex items-center justify-center text-[#C5A059]">
                       <Icon className="h-6 w-6" aria-hidden="true" />
                     </div>
-                    <h2 className="text-xl font-bold text-[#F4F3EF]">{service.title}</h2>
-                    <p className="text-sm text-[#B8B4AA] leading-relaxed">{service.description}</p>
+                    <h2 className="text-xl font-bold text-[#0A0A0A]">{service.title}</h2>
+                    <p className="text-sm text-[#52525B] leading-relaxed">{service.description}</p>
                   </div>
 
                   {'ctaHref' in service ? (
@@ -115,9 +112,9 @@ export function ServicesPage() {
                       <span>{service.ctaLabel}</span>
                     </Button>
                   ) : (
-                    <Button to={service.ctaTo} variant="secondary" className="w-full">
+                    <Button to={service.ctaTo} variant="primary" className="w-full">
                       <span>{service.ctaLabel}</span>
-                      <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                      <ArrowLeft className="h-4 w-4 text-[#C5A059]" aria-hidden="true" />
                     </Button>
                   )}
                 </article>

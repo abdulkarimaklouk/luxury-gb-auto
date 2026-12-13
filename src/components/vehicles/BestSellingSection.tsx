@@ -18,31 +18,38 @@ export function BestSellingSection({
   if (vehicles.length === 0) return null;
 
   return (
-    <section className="py-12 border-t border-white/10">
+    <section className="py-12 border-t border-[#E4E4E1]">
       <div className="space-y-8">
-        <SectionHeading eyebrow="اختيارات العرض التوضيحي" title={title} subtitle={subtitle} />
+        <SectionHeading
+          eyebrow="اختيارات العرض التوضيحي"
+          title={title}
+          subtitle={subtitle}
+          tone="light"
+        />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {vehicles.map((vehicle, index) => (
             <Link
               key={vehicle.id}
               to={`/vehicles/${vehicle.id}`}
-              className="group rounded-2xl border border-white/10 bg-[#15151A] p-4 hover:border-[#D4BD82]/45 transition-colors flex flex-col justify-between gap-4"
+              className="group rounded-xl border border-[#E4E4E1] bg-white p-4 hover:border-[#0A0A0A]/45 hover:shadow-md transition-all flex flex-col justify-between gap-4"
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between text-xs">
                   <span
-                    className="font-semibold text-[#D4BD82]"
+                    className="font-semibold text-[#C5A059] tabular-nums"
                     style={{ fontFamily: 'var(--font-display)' }}
                   >
                     0{index + 1}
                   </span>
-                  <span className="text-[#B8B4AA]">
-                    {vehicle.condition === 'used' ? formatMileage(vehicle.mileageKm) : `موديل ${vehicle.year}`}
+                  <span className="text-[#71717A] tabular-nums">
+                    {vehicle.condition === 'used'
+                      ? formatMileage(vehicle.mileageKm)
+                      : `موديل ${vehicle.year}`}
                   </span>
                 </div>
 
-                <div className="aspect-[16/10] rounded-xl overflow-hidden bg-[#0E0E10]">
+                <div className="aspect-[16/10] rounded-lg overflow-hidden bg-[#111113]">
                   <img
                     src={vehicle.images[0]?.src}
                     alt={vehicle.images[0]?.alt}
@@ -52,20 +59,22 @@ export function BestSellingSection({
                 </div>
 
                 <div>
-                  <h3 className="text-base font-bold text-[#F4F3EF] group-hover:text-[#D4BD82] transition-colors">
+                  <h3 className="text-base font-bold text-[#0A0A0A] group-hover:text-[#9A7835] transition-colors">
                     {vehicle.brand} {vehicle.model}
                   </h3>
-                  <p className="text-xs text-[#B8B4AA] mt-0.5 truncate">
+                  <p className="text-xs text-[#71717A] mt-0.5 truncate">
                     {vehicle.trim ?? `موديل ${vehicle.year}`}
                   </p>
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-white/10 flex items-center justify-between text-xs">
-                <span className="font-bold text-[#F4F3EF]">{formatPriceEGP(vehicle.priceEGP)}</span>
-                <span className="inline-flex items-center gap-1 text-[#D4BD82] font-medium">
+              <div className="pt-3 border-t border-[#EFEFED] flex items-center justify-between text-xs">
+                <span className="font-bold text-[#0A0A0A] tabular-nums">
+                  {formatPriceEGP(vehicle.priceEGP)}
+                </span>
+                <span className="inline-flex items-center gap-1 text-[#0A0A0A] font-semibold">
                   <span>عرض</span>
-                  <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                  <ArrowLeft className="h-3.5 w-3.5 text-[#C5A059]" aria-hidden="true" />
                 </span>
               </div>
             </Link>

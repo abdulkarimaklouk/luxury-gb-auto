@@ -25,27 +25,33 @@ export function UsedCarsPage() {
       />
 
       {/* Used-Specific Quality Assurance Strip */}
-      <section className="border-t border-white/10 bg-[#121216] py-12">
+      <section className="border-t border-[#E4E4E1] bg-white py-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="rounded-2xl border border-white/10 bg-[#16161B] p-6 space-y-2.5">
-              <ShieldCheck className="h-6 w-6 text-[#D4BD82]" aria-hidden="true" />
-              <h2 className="text-base font-bold text-[#F4F3EF]">وضوح حالة الهيكل والفابريكا</h2>
-              <p className="text-sm text-[#B8B4AA] leading-relaxed">
+            <div className="rounded-xl border border-[#E4E4E1] bg-[#F7F7F5] p-6 space-y-2.5">
+              <div className="h-10 w-10 rounded-lg bg-[#0A0A0A] text-[#C5A059] flex items-center justify-center">
+                <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <h2 className="text-base font-bold text-[#0A0A0A]">وضوح حالة الهيكل والفابريكا</h2>
+              <p className="text-sm text-[#52525B] leading-relaxed">
                 نوضح في بطاقة وتفاصيل كل سيارة مستعملة حالة الطلاء والفابريكا وتفاصيل العداد المتاحة.
               </p>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-[#16161B] p-6 space-y-2.5">
-              <Wrench className="h-6 w-6 text-[#D4BD82]" aria-hidden="true" />
-              <h2 className="text-base font-bold text-[#F4F3EF]">توثيق الصيانات والضمان</h2>
-              <p className="text-sm text-[#B8B4AA] leading-relaxed">
+            <div className="rounded-xl border border-[#E4E4E1] bg-[#F7F7F5] p-6 space-y-2.5">
+              <div className="h-10 w-10 rounded-lg bg-[#0A0A0A] text-[#C5A059] flex items-center justify-center">
+                <Wrench className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <h2 className="text-base font-bold text-[#0A0A0A]">توثيق الصيانات والضمان</h2>
+              <p className="text-sm text-[#52525B] leading-relaxed">
                 عند توفر سجل صيانة بالتوكيل أو باقي ضمان، يتم عرضه بشفافية كاملة ضمن مواصفات السيارة.
               </p>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-[#16161B] p-6 space-y-2.5">
-              <Sparkles className="h-6 w-6 text-[#D4BD82]" aria-hidden="true" />
-              <h2 className="text-base font-bold text-[#F4F3EF]">معاينة فعلية قبل الشراء</h2>
-              <p className="text-sm text-[#B8B4AA] leading-relaxed">
+            <div className="rounded-xl border border-[#E4E4E1] bg-[#F7F7F5] p-6 space-y-2.5">
+              <div className="h-10 w-10 rounded-lg bg-[#0A0A0A] text-[#C5A059] flex items-center justify-center">
+                <Sparkles className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <h2 className="text-base font-bold text-[#0A0A0A]">معاينة فعلية قبل الشراء</h2>
+              <p className="text-sm text-[#52525B] leading-relaxed">
                 احجز موعد معاينة من صفحة أي سيارة لفحصها ميدانياً في فرع الإسماعيلية أو مدينة نصر.
               </p>
             </div>

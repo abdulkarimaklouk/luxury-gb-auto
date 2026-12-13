@@ -31,7 +31,7 @@ export function WhatsAppButton({
         <span>{label}</span>
       </Button>
       {showConfirmationNote && DEALERSHIP_CONFIG.whatsapp.requiresConfirmation && (
-        <p className="mt-2 text-[11px] text-[#B8B4AA]/80 leading-relaxed">
+        <p className="mt-2 text-[11px] text-[#71717A] leading-relaxed">
           واتساب المعرض المضبوط: <span dir="ltr">{DEALERSHIP_CONFIG.whatsapp.displayNumber}</span>{' '}
           (قابل للتأكيد من الإعدادات).
         </p>

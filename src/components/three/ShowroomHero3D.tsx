@@ -5,11 +5,11 @@ import type { BodyType } from '../../types/vehicle';
 import { CAMERA_PRESETS, ShowroomStudioScene, type CameraPresetKey } from './ShowroomStudioScene';
 
 const PAINT_SWATCHES = [
-  { id: 'obsidian', nameAr: 'أسود أوبسيديان', hex: '#1F2129' },
-  { id: 'champagne', nameAr: 'ذهبي شامبين', hex: '#C7AF72' },
-  { id: 'silver', nameAr: 'فضي ميتاليك', hex: '#B9B8B4' },
-  { id: 'pearl', nameAr: 'أبيض لؤلؤي', hex: '#ECEAE4' },
-  { id: 'graphite', nameAr: 'رمادي جرافيت', hex: '#383A42' },
+  { id: 'pearl', nameAr: 'أبيض لؤلؤي', hex: '#F0F0EC' },
+  { id: 'obsidian', nameAr: 'أسود نقي', hex: '#141518' },
+  { id: 'silver', nameAr: 'فضي معدني', hex: '#C4C6CA' },
+  { id: 'graphite', nameAr: 'رمادي جرافيت', hex: '#43464E' },
+  { id: 'champagne', nameAr: 'ذهبي شامبين', hex: '#C5A059' },
 ] as const;
 
 function hasWebGLSupport(): boolean {
@@ -53,7 +53,7 @@ interface ShowroomHero3DProps {
 
 export function ShowroomHero3D({
   bodyType = 'Coupe',
-  initialColor = '#1F2129',
+  initialColor = '#F0F0EC',
   fallbackImageSrc = '/images/dealership/c180-2025-real.jpg',
   fallbackImageAlt = 'سيارة فاخرة داخل صالة عرض Luxury GB Auto',
   heightClass = 'h-[480px] sm:h-[560px] lg:h-[640px]',
@@ -102,7 +102,7 @@ export function ShowroomHero3D({
   }, []);
 
   const fallbackView = (
-    <div className="relative h-full w-full overflow-hidden bg-[#0B0B0E]">
+    <div className="relative h-full w-full overflow-hidden bg-[#070708]">
       <img
         src={fallbackImageSrc}
         alt={fallbackImageAlt}
@@ -110,7 +110,7 @@ export function ShowroomHero3D({
         className="h-full w-full object-cover object-center opacity-90"
       />
       <div
-        className="absolute inset-0 bg-gradient-to-t from-[#0E0E10] via-[#0E0E10]/30 to-transparent"
+        className="absolute inset-0 bg-gradient-to-t from-[#080808] via-[#080808]/30 to-transparent"
         aria-hidden="true"
       />
     </div>
@@ -119,7 +119,7 @@ export function ShowroomHero3D({
   return (
     <div
       ref={containerRef}
-      className={`canvas-content-visibility relative w-full ${heightClass} rounded-3xl overflow-hidden border border-[#D4BD82]/20 bg-[#0B0B0E] shadow-2xl`}
+      className={`canvas-content-visibility relative w-full ${heightClass} rounded-xl overflow-hidden border border-white/15 bg-[#070708] shadow-2xl`}
     >
       {webglSupported ? (
         <WebGLErrorBoundary fallback={fallbackView}>
@@ -145,17 +145,17 @@ export function ShowroomHero3D({
 
       {/* Top Interactive Badge */}
       <div className="pointer-events-none absolute top-4 right-4 left-4 flex items-center justify-between gap-3">
-        <span className="inline-flex items-center gap-2 rounded-full bg-black/65 backdrop-blur-md border border-[#D4BD82]/30 px-3.5 py-1.5 text-xs font-medium text-[#D4BD82]">
-          <Rotate3D className="h-3.5 w-3.5" aria-hidden="true" />
+        <span className="inline-flex items-center gap-2 rounded-lg bg-black/75 backdrop-blur-md border border-white/15 px-3.5 py-1.5 text-xs font-medium text-white">
+          <Rotate3D className="h-3.5 w-3.5 text-[#C5A059]" aria-hidden="true" />
           <span>استوديو Luxury GB التفاعلي (اسحب للدوران 360°)</span>
         </span>
       </div>
 
-      {/* Bottom Minimalist Architectural HUD */}
-      <div className="absolute bottom-4 right-4 left-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#111114]/82 backdrop-blur-md border border-white/10 px-3.5 py-2.5">
+      {/* Bottom Monochrome Glass HUD */}
+      <div className="absolute bottom-4 right-4 left-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-black/80 backdrop-blur-md border border-white/15 px-3.5 py-2.5">
         <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="زوايا الكاميرا">
-          <span className="hidden sm:inline-flex items-center gap-1 text-[11px] text-[#B8B4AA] ml-1.5">
-            <Camera className="h-3.5 w-3.5 text-[#D4BD82]" aria-hidden="true" />
+          <span className="hidden sm:inline-flex items-center gap-1 text-[11px] text-[#A1A1AA] ml-1.5">
+            <Camera className="h-3.5 w-3.5 text-[#C5A059]" aria-hidden="true" />
             <span>الزاوية:</span>
           </span>
           {(Object.keys(CAMERA_PRESETS) as CameraPresetKey[]).map((key) => (
@@ -166,8 +166,8 @@ export function ShowroomHero3D({
               aria-pressed={cameraPreset === key}
               className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                 cameraPreset === key
-                  ? 'bg-[#D4BD82] text-[#111111] font-semibold'
-                  : 'bg-white/5 text-[#F4F3EF]/85 hover:bg-white/10'
+                  ? 'bg-white text-[#0A0A0A] font-semibold'
+                  : 'bg-white/5 text-white/80 hover:bg-white/15 hover:text-white'
               }`}
             >
               {CAMERA_PRESETS[key].labelAr}
@@ -188,8 +188,8 @@ export function ShowroomHero3D({
                   title={swatch.nameAr}
                   className={`h-6 w-6 rounded-full border-2 transition-transform cursor-pointer ${
                     paintColor === swatch.hex
-                      ? 'border-[#D4BD82] scale-110'
-                      : 'border-white/25 hover:scale-105'
+                      ? 'border-[#C5A059] ring-1 ring-white/50 scale-110'
+                      : 'border-white/30 hover:scale-105'
                   }`}
                   style={{ backgroundColor: swatch.hex }}
                 />
@@ -200,16 +200,16 @@ export function ShowroomHero3D({
           <button
             type="button"
             onClick={() => setAutoRotate((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/15 bg-white/5 text-xs text-[#F4F3EF] hover:border-[#D4BD82]/50 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/20 bg-white/5 text-xs text-white hover:border-[#C5A059] cursor-pointer"
           >
             {autoRotate ? (
               <>
-                <Pause className="h-3.5 w-3.5 text-[#D4BD82]" aria-hidden="true" />
+                <Pause className="h-3.5 w-3.5 text-[#C5A059]" aria-hidden="true" />
                 <span>إيقاف الدوران</span>
               </>
             ) : (
               <>
-                <Play className="h-3.5 w-3.5 text-[#D4BD82]" aria-hidden="true" />
+                <Play className="h-3.5 w-3.5 text-[#C5A059]" aria-hidden="true" />
                 <span>تشغيل الدوران</span>
               </>
             )}

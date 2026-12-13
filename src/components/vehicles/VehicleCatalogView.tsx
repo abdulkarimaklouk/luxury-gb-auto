@@ -40,29 +40,27 @@ export function VehicleCatalogView({
   } = useVehicleFilters(vehicles);
 
   return (
-    <div className="bg-[#0E0E10] text-[#F4F3EF]">
-      {/* Editorial Listing Header */}
-      <section className="border-b border-[#D4BD82]/15 bg-[radial-gradient(circle_at_top_left,rgba(212,189,130,0.10),transparent_48%),linear-gradient(180deg,#0E0E10_0%,#141418_100%)]">
+    <div className="bg-[#F7F7F5] text-[#0A0A0A]">
+      {/* Jet-Black Editorial Listing Banner */}
+      <section className="border-b border-white/10 bg-[#080808] text-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-5">
-          <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-[#D4BD82] uppercase">
-            <span className="h-[1px] w-7 bg-[#D4BD82]" aria-hidden="true" />
+          <div className="inline-flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.14em] text-[#C5A059] uppercase">
+            <span className="h-[1.5px] w-6 bg-[#C5A059]" aria-hidden="true" />
             <span>{eyebrow}</span>
           </div>
           <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
             <div className="max-w-3xl space-y-3">
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#F4F3EF]">
-                {title}
-              </h1>
-              <p className="text-base text-[#B8B4AA] leading-relaxed">{subtitle}</p>
+              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white">{title}</h1>
+              <p className="text-base text-[#A1A1AA] leading-relaxed">{subtitle}</p>
             </div>
-            <div className="rounded-2xl border border-[#D4BD82]/25 bg-[#15151A] px-5 py-3 text-sm shrink-0">
-              <span className="text-[#B8B4AA]">المتاح في القائمة: </span>
-              <strong className="text-[#D4BD82]">{vehicles.length} سيارة</strong>
+            <div className="rounded-lg border border-white/20 bg-white/5 px-5 py-3 text-sm shrink-0">
+              <span className="text-[#A1A1AA]">المتاح في القائمة: </span>
+              <strong className="text-white tabular-nums">{vehicles.length} سيارة</strong>
             </div>
           </div>
 
-          <div className="flex items-start gap-2.5 rounded-xl border border-white/10 bg-[#16161C]/80 px-4 py-3 text-xs text-[#B8B4AA]">
-            <Info className="h-4 w-4 text-[#D4BD82] shrink-0 mt-0.5" aria-hidden="true" />
+          <div className="flex items-start gap-2.5 rounded-lg border border-white/15 bg-white/[0.04] px-4 py-3 text-xs text-[#D4D4D8]">
+            <Info className="h-4 w-4 text-[#C5A059] shrink-0 mt-0.5" aria-hidden="true" />
             <p>{disclaimerText}</p>
           </div>
         </div>

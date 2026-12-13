@@ -42,7 +42,9 @@ export function VariantComparisonTable({
       key: 'lowestInstallment',
       label: 'أقل قسط شهري',
       renderValue: (v) =>
-        v.lowestInstallmentEGP ? `${formatPriceEGP(v.lowestInstallmentEGP)} / شهرياً` : 'غير متاح حالياً',
+        v.lowestInstallmentEGP
+          ? `${formatPriceEGP(v.lowestInstallmentEGP)} / شهرياً`
+          : 'غير متاح حالياً',
     },
     {
       key: 'engine',
@@ -68,13 +70,14 @@ export function VariantComparisonTable({
     <section className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <span className="text-xs font-semibold tracking-wider text-[#D4BD82] uppercase">
-            مقارنة الفئات والأسعار
+          <span className="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.14em] text-[#9A7835] uppercase">
+            <span className="h-[1.5px] w-6 bg-[#C5A059]" aria-hidden="true" />
+            <span>مقارنة الفئات والأسعار</span>
           </span>
-          <h2 className="text-2xl font-bold text-[#F4F3EF] mt-1">
+          <h2 className="text-2xl font-bold text-[#0A0A0A] mt-1">
             اختر الفئة المناسبة من {vehicleTitle}
           </h2>
-          <p className="text-xs sm:text-sm text-[#B8B4AA] mt-1">
+          <p className="text-xs sm:text-sm text-[#52525B] mt-1">
             يتم عرض القيم المتاحة فقط في بيانات العرض التوضيحي — وتُؤكد العروض التمويلية عند التواصل.
           </p>
         </div>
@@ -88,10 +91,10 @@ export function VariantComparisonTable({
                 type="button"
                 onClick={() => onSelectVariant(variant.id)}
                 aria-pressed={active}
-                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-colors cursor-pointer ${
+                className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold border transition-colors cursor-pointer ${
                   active
-                    ? 'bg-[#D4BD82] text-[#111111] border-[#D4BD82]'
-                    : 'bg-[#16161B] text-[#F4F3EF] border-white/15 hover:border-[#D4BD82]/45'
+                    ? 'bg-[#0A0A0A] text-white border-[#0A0A0A] border-b-2 border-b-[#C5A059]'
+                    : 'bg-white text-[#52525B] border-[#D4D4D0] hover:border-[#0A0A0A] hover:text-[#0A0A0A]'
                 }`}
               >
                 {variant.nameEn}
@@ -101,12 +104,7 @@ export function VariantComparisonTable({
         </div>
       </div>
 
-      <div
-        tabIndex={0}
-        role="region"
-        aria-labelledby={captionId}
-        className="table-wrapper"
-      >
+      <div tabIndex={0} role="region" aria-labelledby={captionId} className="table-wrapper">
         <table className="comparison-table">
           <caption id={captionId} className="visually-hidden">
             جدول مقارنة الفئات والأسعار لـ {vehicleTitle}
@@ -115,7 +113,7 @@ export function VariantComparisonTable({
             <tr>
               <th
                 scope="col"
-                className="p-4 text-xs sm:text-sm font-bold text-[#D4BD82] border-b border-white/10 min-w-[160px]"
+                className="p-4 text-xs sm:text-sm font-bold text-[#0A0A0A] border-b border-[#E4E4E1] min-w-[160px]"
               >
                 المواصفة / القيمة
               </th>
@@ -127,12 +125,16 @@ export function VariantComparisonTable({
                     scope="col"
                     className={`p-4 text-xs sm:text-sm font-bold border-b min-w-[180px] ${
                       isSelected
-                        ? 'text-[#D4BD82] border-[#D4BD82] bg-[#24232A]'
-                        : 'text-[#F4F3EF] border-white/10'
+                        ? 'text-white bg-[#0A0A0A] border-[#C5A059] border-t-2 border-t-[#C5A059]'
+                        : 'text-[#0A0A0A] border-[#E4E4E1]'
                     }`}
                   >
                     <span className="block">{variant.nameAr}</span>
-                    <span className="block text-[11px] font-normal text-[#B8B4AA] mt-0.5">
+                    <span
+                      className={`block text-[11px] font-normal mt-0.5 ${
+                        isSelected ? 'text-[#C5A059]' : 'text-[#71717A]'
+                      }`}
+                    >
                       {variant.nameEn}
                     </span>
                   </th>
@@ -142,10 +144,10 @@ export function VariantComparisonTable({
           </thead>
           <tbody>
             {rows.map((row) => (
-              <tr key={row.key} className="hover:bg-white/[0.02]">
+              <tr key={row.key} className="hover:bg-[#FAFAFA]">
                 <th
                   scope="row"
-                  className="p-4 text-xs sm:text-sm font-semibold text-[#F4F3EF] border-b border-white/10"
+                  className="p-4 text-xs sm:text-sm font-semibold text-[#0A0A0A] border-b border-[#EFEFED]"
                 >
                   {row.label}
                 </th>
@@ -157,9 +159,9 @@ export function VariantComparisonTable({
                     <td
                       key={`${row.key}-${variant.id}`}
                       data-label={`${variant.nameEn}:`}
-                      className={`p-4 text-xs sm:text-sm border-b border-white/10 ${
-                        isSelected ? 'bg-[#D4BD82]/[0.05]' : ''
-                      } ${isUnavailable ? 'text-[#B8B4AA]/70 italic' : 'text-[#F4F3EF] font-medium'}`}
+                      className={`p-4 text-xs sm:text-sm border-b border-[#EFEFED] tabular-nums ${
+                        isSelected ? 'bg-[#FAF8F2]' : ''
+                      } ${isUnavailable ? 'text-[#71717A] italic' : 'text-[#0A0A0A] font-medium'}`}
                     >
                       {val}
                     </td>

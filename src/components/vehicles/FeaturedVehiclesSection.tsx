@@ -18,15 +18,15 @@ export function FeaturedVehiclesSection({
   if (vehicles.length === 0) return null;
 
   return (
-    <section className="py-12 border-t border-white/10">
+    <section className="py-12 border-t border-[#E4E4E1]">
       <div className="space-y-8">
-        <SectionHeading eyebrow="إصدارات بارزة" title={title} subtitle={subtitle} />
+        <SectionHeading eyebrow="إصدارات بارزة" title={title} subtitle={subtitle} tone="light" />
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {vehicles.slice(0, 2).map((vehicle) => (
             <article
               key={vehicle.id}
-              className="group relative rounded-3xl overflow-hidden border border-[#D4BD82]/25 bg-[#15151A] min-h-[320px] flex flex-col justify-end"
+              className="group relative rounded-xl overflow-hidden border border-black/15 bg-[#0A0A0A] min-h-[340px] flex flex-col justify-end shadow-md"
             >
               <img
                 src={vehicle.images[0]?.src}
@@ -35,37 +35,38 @@ export function FeaturedVehiclesSection({
                 className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
               />
               <div
-                className="absolute inset-0 bg-gradient-to-t from-[#0B0B0E] via-[#0B0B0E]/65 to-transparent"
+                className="absolute inset-0 bg-gradient-to-t from-[#080808] via-[#080808]/60 to-black/10"
                 aria-hidden="true"
               />
               <div className="relative p-6 sm:p-8 space-y-3">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full bg-[#D4BD82] px-3 py-1 text-xs font-semibold text-[#111111]">
-                    {vehicle.isRealDealershipShowcase ? 'موثقة من المعرض' : 'سيارة مميزة'}
+                  <span className="inline-flex items-center gap-1.5 rounded-md bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0A0A0A]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#C5A059]" aria-hidden="true" />
+                    <span>{vehicle.isRealDealershipShowcase ? 'موثقة من المعرض' : 'سيارة مميزة'}</span>
                   </span>
-                  <span className="rounded-full bg-black/65 border border-white/15 px-3 py-1 text-xs text-[#F4F3EF]">
+                  <span className="rounded-md bg-black/75 border border-white/20 px-2.5 py-1 text-[11px] text-white">
                     {vehicle.bodyType} • {vehicle.year}
                   </span>
                   {vehicle.condition === 'used' && typeof vehicle.mileageKm === 'number' && (
-                    <span className="rounded-full bg-black/65 border border-white/15 px-3 py-1 text-xs text-[#D4BD82]">
+                    <span className="rounded-md bg-black/75 border border-[#C5A059]/45 px-2.5 py-1 text-[11px] text-[#D9B872] tabular-nums">
                       {formatMileage(vehicle.mileageKm)}
                     </span>
                   )}
                 </div>
 
-                <h3 className="text-2xl font-bold text-[#F4F3EF]">
+                <h3 className="text-2xl font-bold text-white">
                   {vehicle.brand} {vehicle.model}
                 </h3>
-                <p className="text-sm text-[#B8B4AA]">
+                <p className="text-sm text-[#D4D4D8]">
                   {vehicle.trim}
                   {vehicle.conditionSummaryAr ? ` — ${vehicle.conditionSummaryAr}` : ''}
                 </p>
 
                 <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-                  <span className="text-lg font-bold text-[#D4BD82]">
+                  <span className="text-lg font-bold text-white tabular-nums">
                     {formatPriceEGP(vehicle.priceEGP)}
                   </span>
-                  <Button to={`/vehicles/${vehicle.id}`} variant="primary">
+                  <Button to={`/vehicles/${vehicle.id}`} variant="primary-light">
                     <span>معاينة التفاصيل</span>
                     <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                   </Button>

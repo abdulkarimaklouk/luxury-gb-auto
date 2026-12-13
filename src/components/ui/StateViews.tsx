@@ -12,14 +12,14 @@ export function LoadingSkeleton({ count = 6 }: { count?: number }) {
       {Array.from({ length: count }).map((_, idx) => (
         <div
           key={idx}
-          className="rounded-2xl border border-white/10 bg-[#18181D] overflow-hidden animate-pulse"
+          className="rounded-xl border border-[#E4E4E1] bg-white overflow-hidden animate-pulse"
         >
-          <div className="aspect-[16/10] bg-[#24242B]" />
+          <div className="aspect-[16/10] bg-[#ECECE8]" />
           <div className="p-5 space-y-3">
-            <div className="h-4 w-24 rounded bg-[#2B2A30]" />
-            <div className="h-6 w-3/4 rounded bg-[#2B2A30]" />
-            <div className="h-5 w-1/2 rounded bg-[#2B2A30]" />
-            <div className="h-10 w-full rounded-xl bg-[#24242B] mt-4" />
+            <div className="h-4 w-24 rounded bg-[#E4E4E1]" />
+            <div className="h-6 w-3/4 rounded bg-[#E4E4E1]" />
+            <div className="h-5 w-1/2 rounded bg-[#E4E4E1]" />
+            <div className="h-10 w-full rounded-lg bg-[#ECECE8] mt-4" />
           </div>
         </div>
       ))}
@@ -45,21 +45,21 @@ export function EmptyState({
   icon,
 }: StateViewProps) {
   return (
-    <div className="rounded-2xl border border-[#D4BD82]/20 bg-[#16161A] px-6 py-14 text-center flex flex-col items-center max-w-2xl mx-auto">
-      <div className="h-14 w-14 rounded-2xl bg-[#D4BD82]/10 border border-[#D4BD82]/25 flex items-center justify-center text-[#D4BD82] mb-4">
+    <div className="rounded-xl border border-[#E4E4E1] bg-white px-6 py-14 text-center flex flex-col items-center max-w-2xl mx-auto shadow-[0_2px_18px_rgba(0,0,0,0.03)]">
+      <div className="h-14 w-14 rounded-xl bg-[#0A0A0A] border border-[#C5A059]/40 flex items-center justify-center text-[#C5A059] mb-4">
         {icon ?? <CarFront className="h-7 w-7" aria-hidden="true" />}
       </div>
-      <h3 className="text-xl font-bold text-[#F4F3EF]">{title}</h3>
-      <p className="mt-2 text-sm sm:text-base text-[#B8B4AA] leading-relaxed max-w-md">
+      <h3 className="text-xl font-bold text-[#0A0A0A]">{title}</h3>
+      <p className="mt-2 text-sm sm:text-base text-[#52525B] leading-relaxed max-w-md">
         {description}
       </p>
       {actionLabel && onAction && (
-        <Button onClick={onAction} variant="secondary" className="mt-6">
+        <Button onClick={onAction} variant="primary" className="mt-6">
           {actionLabel}
         </Button>
       )}
       {actionLabel && actionTo && !onAction && (
-        <Button to={actionTo} variant="secondary" className="mt-6">
+        <Button to={actionTo} variant="primary" className="mt-6">
           {actionLabel}
         </Button>
       )}
@@ -77,20 +77,20 @@ export function ErrorState({
   return (
     <div
       role="alert"
-      className="rounded-2xl border border-[#8C1D24]/60 bg-[#1A1214] px-6 py-12 text-center flex flex-col items-center max-w-2xl mx-auto"
+      className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-6 py-12 text-center flex flex-col items-center max-w-2xl mx-auto"
     >
-      <div className="h-14 w-14 rounded-2xl bg-[#8C1D24]/25 border border-[#8C1D24]/60 flex items-center justify-center text-[#FF8A94] mb-4">
+      <div className="h-14 w-14 rounded-xl bg-[#FEE2E2] border border-[#FCA5A5] flex items-center justify-center text-[#B91C1C] mb-4">
         <AlertTriangle className="h-7 w-7" aria-hidden="true" />
       </div>
-      <h3 className="text-xl font-bold text-[#F4F3EF]">{title}</h3>
-      <p className="mt-2 text-sm text-[#B8B4AA] max-w-md">{description}</p>
+      <h3 className="text-xl font-bold text-[#0A0A0A]">{title}</h3>
+      <p className="mt-2 text-sm text-[#52525B] max-w-md">{description}</p>
       {actionLabel && onAction && (
-        <Button onClick={onAction} variant="secondary" className="mt-6">
+        <Button onClick={onAction} variant="primary" className="mt-6">
           {actionLabel}
         </Button>
       )}
       {actionLabel && actionTo && !onAction && (
-        <Button to={actionTo} variant="secondary" className="mt-6">
+        <Button to={actionTo} variant="primary" className="mt-6">
           {actionLabel}
         </Button>
       )}

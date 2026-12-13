@@ -6,6 +6,7 @@ interface SectionHeadingProps {
   subtitle?: string;
   action?: ReactNode;
   align?: 'start' | 'center';
+  tone?: 'light' | 'dark';
   className?: string;
 }
 
@@ -15,9 +16,11 @@ export function SectionHeading({
   subtitle,
   action,
   align = 'start',
+  tone = 'light',
   className = '',
 }: SectionHeadingProps) {
   const isCentered = align === 'center';
+  const isDark = tone === 'dark';
 
   return (
     <div
@@ -28,15 +31,27 @@ export function SectionHeading({
       } ${className}`}
     >
       <div className={isCentered ? 'flex flex-col items-center' : 'max-w-2xl'}>
-        <div className="inline-flex items-center gap-2.5 text-xs font-semibold tracking-wider text-[#D4BD82] uppercase mb-2.5">
-          <span className="h-[1px] w-7 bg-[#D4BD82]/70" aria-hidden="true" />
+        <div
+          className={`inline-flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.14em] uppercase mb-2.5 ${
+            isDark ? 'text-[#C5A059]' : 'text-[#9A7835]'
+          }`}
+        >
+          <span className="h-[1.5px] w-6 bg-[#C5A059]" aria-hidden="true" />
           <span>{eyebrow}</span>
         </div>
-        <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#F4F3EF] tracking-tight leading-snug">
+        <h2
+          className={`text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight leading-snug ${
+            isDark ? 'text-white' : 'text-[#0A0A0A]'
+          }`}
+        >
           {title}
         </h2>
         {subtitle && (
-          <p className="mt-3 text-sm sm:text-base text-[#B8B4AA] leading-relaxed">
+          <p
+            className={`mt-3 text-sm sm:text-base leading-relaxed ${
+              isDark ? 'text-[#A1A1AA]' : 'text-[#52525B]'
+            }`}
+          >
             {subtitle}
           </p>
         )}

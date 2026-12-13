@@ -45,17 +45,17 @@ export function Header({ customerName }: HeaderProps) {
     <header
       className={`sticky top-0 z-40 transition-colors duration-300 border-b ${
         scrolled
-          ? 'bg-[#0E0E10]/95 backdrop-blur-md border-[#D4BD82]/25 shadow-lg'
-          : 'bg-[#0E0E10]/80 backdrop-blur-sm border-white/10'
+          ? 'bg-[#080808]/95 backdrop-blur-md border-white/15 shadow-lg'
+          : 'bg-[#080808]/92 backdrop-blur-sm border-white/10'
       }`}
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
         <Link
           to="/"
           aria-label="Luxury GB Auto — الصفحة الرئيسية"
-          className="shrink-0 rounded-lg focus-visible:outline-[#D4BD82]"
+          className="shrink-0 rounded-lg focus-visible:outline-[#C5A059]"
         >
-          <BrandLogo variant="gold" size="md" showText />
+          <BrandLogo theme="on-dark" size="md" showText />
         </Link>
 
         <nav
@@ -70,8 +70,8 @@ export function Header({ customerName }: HeaderProps) {
                   className={({ isActive }) =>
                     `relative inline-flex items-center px-3.5 py-2.5 text-sm rounded-lg transition-colors whitespace-nowrap ${
                       isActive
-                        ? 'text-[#D4BD82] font-semibold bg-[#D4BD82]/10'
-                        : 'text-[#F4F3EF]/85 hover:text-[#D4BD82] hover:bg-white/5 font-medium'
+                        ? 'text-white font-semibold'
+                        : 'text-white/75 hover:text-white hover:bg-white/5 font-medium'
                     }`
                   }
                 >
@@ -81,7 +81,7 @@ export function Header({ customerName }: HeaderProps) {
                       {isActive && (
                         <span
                           aria-hidden="true"
-                          className="absolute inset-x-3 bottom-1 h-[2px] rounded-full bg-[#D4BD82]"
+                          className="absolute inset-x-3 bottom-1 h-[2px] rounded-full bg-[#C5A059]"
                         />
                       )}
                     </>
@@ -95,15 +95,17 @@ export function Header({ customerName }: HeaderProps) {
         <div className="hidden lg:flex items-center gap-3 shrink-0">
           <a
             href={`tel:${DEALERSHIP_CONFIG.phones[0]}`}
-            className="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-white/15 text-xs text-[#B8B4AA] hover:text-[#D4BD82] hover:border-[#D4BD82]/40 transition-colors"
+            className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-white/15 text-xs text-white/85 hover:text-white hover:border-white/40 transition-colors"
           >
-            <Phone className="h-3.5 w-3.5 text-[#D4BD82]" aria-hidden="true" />
-            <span dir="ltr">{DEALERSHIP_CONFIG.phones[0]}</span>
+            <Phone className="h-3.5 w-3.5 text-[#C5A059]" aria-hidden="true" />
+            <span dir="ltr" className="tabular-nums">
+              {DEALERSHIP_CONFIG.phones[0]}
+            </span>
           </a>
 
           <Link
             to={customerName ? '/account' : '/auth/login'}
-            className="inline-flex items-center gap-2 min-h-[42px] px-4 py-2 rounded-xl border border-[#D4BD82]/40 bg-[#D4BD82]/10 text-xs font-semibold text-[#D4BD82] hover:bg-[#D4BD82] hover:text-[#111111] transition-colors"
+            className="inline-flex items-center gap-2 min-h-[42px] px-4 py-2 rounded-lg bg-white text-[#0A0A0A] text-xs font-semibold hover:bg-neutral-200 transition-colors"
           >
             <User className="h-4 w-4" aria-hidden="true" />
             <span>{customerName ? customerName : 'حسابي'}</span>
@@ -116,7 +118,7 @@ export function Header({ customerName }: HeaderProps) {
           aria-expanded={mobileOpen}
           aria-controls="mobile-site-menu"
           aria-label={mobileOpen ? 'إغلاق القائمة' : 'فتح القائمة الرئيسية'}
-          className="lg:hidden inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 text-[#F4F3EF] hover:border-[#D4BD82]/50 cursor-pointer"
+          className="lg:hidden inline-flex h-11 w-11 items-center justify-center rounded-lg border border-white/20 text-white hover:border-[#C5A059] cursor-pointer"
         >
           {mobileOpen ? (
             <X className="h-5 w-5" aria-hidden="true" />
@@ -129,7 +131,7 @@ export function Header({ customerName }: HeaderProps) {
       {mobileOpen && (
         <div
           id="mobile-site-menu"
-          className="lg:hidden border-t border-white/10 bg-[#141418] px-4 py-5 space-y-4"
+          className="lg:hidden border-t border-white/10 bg-[#0A0A0A] px-4 py-5 space-y-4"
         >
           <nav aria-label="التنقل على الهاتف">
             <ul className="space-y-1.5 list-none m-0 p-0">
@@ -138,10 +140,10 @@ export function Header({ customerName }: HeaderProps) {
                   <NavLink
                     to={item.to}
                     className={({ isActive }) =>
-                      `flex items-center justify-between px-4 py-3 rounded-xl text-base transition-colors ${
+                      `flex items-center justify-between px-4 py-3 rounded-lg text-base transition-colors ${
                         isActive
-                          ? 'bg-[#D4BD82]/15 text-[#D4BD82] font-semibold border border-[#D4BD82]/35'
-                          : 'text-[#F4F3EF] hover:bg-white/5 font-medium'
+                          ? 'bg-white/10 text-white font-semibold border-r-2 border-[#C5A059]'
+                          : 'text-white/80 hover:bg-white/5 hover:text-white font-medium'
                       }`
                     }
                   >
@@ -155,16 +157,16 @@ export function Header({ customerName }: HeaderProps) {
           <div className="pt-3 border-t border-white/10 flex flex-col gap-2.5">
             <Link
               to={customerName ? '/account' : '/auth/login'}
-              className="flex items-center justify-center gap-2 min-h-[48px] rounded-xl bg-[#D4BD82] text-[#111111] font-semibold text-sm"
+              className="flex items-center justify-center gap-2 min-h-[48px] rounded-lg bg-white text-[#0A0A0A] font-semibold text-sm"
             >
               <User className="h-4 w-4" aria-hidden="true" />
               <span>{customerName ? `حسابي (${customerName})` : 'تسجيل الدخول / حسابي'}</span>
             </Link>
             <a
               href={`tel:${DEALERSHIP_CONFIG.phones[0]}`}
-              className="flex items-center justify-center gap-2 min-h-[48px] rounded-xl border border-white/15 text-[#F4F3EF] text-sm"
+              className="flex items-center justify-center gap-2 min-h-[48px] rounded-lg border border-white/20 text-white text-sm"
             >
-              <Phone className="h-4 w-4 text-[#D4BD82]" aria-hidden="true" />
+              <Phone className="h-4 w-4 text-[#C5A059]" aria-hidden="true" />
               <span dir="ltr">{DEALERSHIP_CONFIG.phones[0]}</span>
             </a>
           </div>

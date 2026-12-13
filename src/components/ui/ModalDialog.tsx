@@ -38,7 +38,6 @@ export function ModalDialog({
       onClose();
     };
 
-    // Fallback for browsers without native `closedby="any"` (Safari)
     let pressedOutside = false;
     const isOutside = (e: PointerEvent) => {
       const r = dialog.getBoundingClientRect();
@@ -78,24 +77,22 @@ export function ModalDialog({
       ref={dialogRef}
       aria-labelledby={titleId}
       {...({ closedby: 'any' } as Record<string, string>)}
-      className={`${maxWidthClass} rounded-2xl bg-[#16161A] border border-[#D4BD82]/25 text-[#F4F3EF] shadow-2xl overflow-hidden`}
+      className={`${maxWidthClass} rounded-xl bg-[#0A0A0A] border border-white/15 text-white shadow-2xl overflow-hidden`}
     >
-      <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-white/10 bg-[#1B1B20]">
-        <h1 id={titleId} className="text-base sm:text-lg font-semibold text-[#F4F3EF]">
+      <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-white/10 bg-[#121212]">
+        <h1 id={titleId} className="text-base sm:text-lg font-semibold text-white">
           {title}
         </h1>
         <button
           type="button"
           onClick={() => dialogRef.current?.close()}
           aria-label="إغلاق النافذة"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 text-[#B8B4AA] hover:text-[#F4F3EF] hover:border-[#D4BD82]/50 transition-colors cursor-pointer"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/15 text-[#A1A1AA] hover:text-white hover:border-[#C5A059] transition-colors cursor-pointer"
         >
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
       </div>
-      <div className="p-4 sm:p-6 overflow-y-auto max-h-[calc(90dvh-5rem)]">
-        {children}
-      </div>
+      <div className="p-4 sm:p-6 overflow-y-auto max-h-[calc(90dvh-5rem)]">{children}</div>
     </dialog>
   );
 }

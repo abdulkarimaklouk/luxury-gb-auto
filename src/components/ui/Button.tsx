@@ -1,7 +1,13 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 
-type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'whatsapp';
+type ButtonVariant =
+  | 'primary'
+  | 'primary-light'
+  | 'secondary'
+  | 'secondary-light'
+  | 'ghost'
+  | 'whatsapp';
 type ButtonSize = 'md' | 'lg';
 
 interface BaseProps {
@@ -13,13 +19,17 @@ interface BaseProps {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'bg-[#D4BD82] text-[#111111] hover:bg-[#E7D5A3] active:bg-[#A68E52] border border-[#D4BD82] font-semibold shadow-[0_8px_24px_rgba(212,189,130,0.18)]',
+    'bg-[#0A0A0A] text-white hover:bg-[#1E1E22] active:bg-black border border-[#0A0A0A] hover:border-[#C5A059] font-semibold shadow-sm',
+  'primary-light':
+    'bg-white text-[#0A0A0A] hover:bg-[#F2F2EF] active:bg-[#E5E5E0] border border-white font-semibold shadow-sm',
   secondary:
-    'bg-transparent text-[#F4F3EF] border border-[#D4BD82]/40 hover:border-[#D4BD82] hover:bg-[#D4BD82]/10 font-medium',
+    'bg-white text-[#0A0A0A] border border-[#0A0A0A]/20 hover:border-[#0A0A0A] hover:bg-[#F7F7F5] font-medium',
+  'secondary-light':
+    'bg-transparent text-white border border-white/25 hover:border-white hover:bg-white/10 font-medium',
   ghost:
-    'bg-transparent text-[#B8B4AA] hover:text-[#F4F3EF] hover:bg-white/5 border border-transparent font-medium',
+    'bg-transparent text-[#52525B] hover:text-[#0A0A0A] hover:bg-black/5 border border-transparent font-medium',
   whatsapp:
-    'bg-[#1B7F45] text-[#FFFFFF] hover:bg-[#219653] border border-[#25A25A]/50 font-semibold shadow-[0_8px_24px_rgba(27,127,69,0.24)]',
+    'bg-[#0F5132] text-white hover:bg-[#146C43] border border-[#146C43] font-semibold shadow-sm',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
@@ -28,7 +38,7 @@ const SIZE_CLASSES: Record<ButtonSize, string> = {
 };
 
 const BASE_CLASSES =
-  'inline-flex items-center justify-center gap-2.5 rounded-xl transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap';
+  'inline-flex items-center justify-center gap-2.5 rounded-lg transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap';
 
 type NativeButtonProps = BaseProps &
   ButtonHTMLAttributes<HTMLButtonElement> & {

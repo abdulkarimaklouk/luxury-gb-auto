@@ -18,8 +18,8 @@ export function BodyTypeSelector({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-3">
-        <h3 className="text-sm font-semibold text-[#F4F3EF]">
-          البحث بنمط الهيكل <span className="text-[#B8B4AA] font-normal">(اختر الفئة)</span>
+        <h3 className="text-sm font-semibold text-[#0A0A0A]">
+          البحث بنمط الهيكل <span className="text-[#71717A] font-normal">(اختر الفئة)</span>
         </h3>
         <button
           type="button"
@@ -27,12 +27,12 @@ export function BodyTypeSelector({
           aria-pressed={selected === ''}
           className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
             selected === ''
-              ? 'bg-[#D4BD82] text-[#111111] border-[#D4BD82] font-semibold'
-              : 'bg-[#141418] text-[#B8B4AA] border-white/15 hover:border-[#D4BD82]/40 hover:text-[#F4F3EF]'
+              ? 'bg-[#0A0A0A] text-white border-[#0A0A0A] font-semibold'
+              : 'bg-white text-[#52525B] border-[#D4D4D0] hover:border-[#0A0A0A] hover:text-[#0A0A0A]'
           }`}
         >
           <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>الكل ({totalAvailable})</span>
+          <span className="tabular-nums">الكل ({totalAvailable})</span>
         </button>
       </div>
 
@@ -47,13 +47,13 @@ export function BodyTypeSelector({
               type="button"
               onClick={() => onSelect(isSelected ? '' : item.type)}
               aria-pressed={isSelected}
-              className={`group text-start rounded-2xl border overflow-hidden transition-all duration-200 cursor-pointer flex flex-col justify-between ${
+              className={`group text-start rounded-xl border overflow-hidden transition-all duration-200 cursor-pointer flex flex-col justify-between bg-white ${
                 isSelected
-                  ? 'border-[#D4BD82] bg-[#1F1E24] ring-1 ring-[#D4BD82]/60 shadow-[0_8px_24px_rgba(212,189,130,0.16)]'
-                  : 'border-white/10 bg-[#141419] hover:border-[#D4BD82]/45'
+                  ? 'border-[#0A0A0A] ring-2 ring-[#C5A059] shadow-md'
+                  : 'border-[#E4E4E1] hover:border-[#0A0A0A]/45'
               }`}
             >
-              <div className="aspect-[16/10] w-full overflow-hidden bg-[#0E0E11] relative">
+              <div className="aspect-[16/10] w-full overflow-hidden bg-[#111113] relative">
                 <img
                   src={item.imageSrc}
                   alt={item.labelAr}
@@ -61,14 +61,14 @@ export function BodyTypeSelector({
                   className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                 />
                 <div
-                  className="absolute inset-0 bg-gradient-to-t from-[#141419]/80 via-transparent to-transparent"
+                  className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent"
                   aria-hidden="true"
                 />
                 <span
-                  className={`absolute top-2 left-2 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                  className={`absolute top-2 left-2 rounded-md px-2 py-0.5 text-[11px] font-semibold tabular-nums ${
                     isSelected
-                      ? 'bg-[#D4BD82] text-[#111111]'
-                      : 'bg-black/75 text-[#D4BD82] border border-[#D4BD82]/30'
+                      ? 'bg-[#0A0A0A] text-[#D9B872] border border-[#C5A059]/60'
+                      : 'bg-white/95 text-[#0A0A0A] border border-black/10'
                   }`}
                 >
                   {count}
@@ -76,10 +76,10 @@ export function BodyTypeSelector({
               </div>
 
               <div className="p-3">
-                <span className="block text-sm font-bold text-[#F4F3EF] leading-tight">
+                <span className="block text-sm font-bold text-[#0A0A0A] leading-tight">
                   {item.labelEn}
                 </span>
-                <span className="block text-xs text-[#B8B4AA] mt-0.5">{item.labelAr}</span>
+                <span className="block text-xs text-[#71717A] mt-0.5">{item.labelAr}</span>
               </div>
             </button>
           );

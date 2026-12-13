@@ -2,17 +2,15 @@
 @import "./styles/tokens.css";
 
 @theme {
-  --color-obsidian: #0e0e10;
-  --color-ink: #111111;
-  --color-charcoal: #1b1b20;
-  --color-slate-dark: #2b2a30;
-  --color-gold: #d4bd82;
-  --color-gold-light: #e7d5a3;
-  --color-gold-dark: #a68e52;
-  --color-silver: #b8b4aa;
-  --color-porcelain: #f4f3ef;
+  --color-jet: #080808;
+  --color-ink: #0a0a0a;
+  --color-alabaster: #f7f7f5;
   --color-pure: #ffffff;
-  --color-showroom-crimson: #8c1d24;
+  --color-gold: #c5a059;
+  --color-gold-dark: #9a7835;
+  --color-gold-light: #d9b872;
+  --color-graphite: #52525b;
+  --color-silver: #a1a1aa;
   --font-arabic: "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
   --font-display: "Cinzel", "Plus Jakarta Sans", serif;
   --font-latin: "Plus Jakarta Sans", system-ui, sans-serif;
@@ -21,9 +19,9 @@
 @layer base {
   html {
     font-family: var(--font-arabic);
-    background-color: var(--bg-obsidian);
-    color: var(--text-porcelain);
-    color-scheme: dark;
+    background-color: var(--bg-alabaster);
+    color: var(--text-ink);
+    color-scheme: light;
     overflow-x: clip;
   }
 
@@ -36,8 +34,8 @@
   body {
     margin: 0;
     min-height: 100dvh;
-    background-color: var(--bg-obsidian);
-    color: var(--text-porcelain);
+    background-color: var(--bg-alabaster);
+    color: var(--text-ink);
     overflow-x: clip;
   }
 
@@ -59,30 +57,30 @@
   }
 
   dialog::backdrop {
-    background: rgba(8, 8, 10, 0.86);
+    background: rgba(8, 8, 8, 0.88);
     backdrop-filter: blur(8px);
     overflow: hidden;
     overscroll-behavior: contain;
   }
 }
 
-/* Custom architectural scrollbar */
+/* Monochrome editorial scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #111111;
+  background: #f0f0ee;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #333238;
+  background: #c4c4c0;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #d4bd82;
+  background: #0a0a0a;
 }
 
 /* Visually hidden accessible helper */
@@ -104,14 +102,15 @@
   contain-intrinsic-size: auto none auto 620px;
 }
 
-/* Responsive Variant Comparison Table (@container query pattern) */
+/* Responsive Variant Comparison Table — Gallery White Edition (@container query pattern) */
 .table-wrapper {
   overflow: auto;
   max-inline-size: 100%;
   container-type: inline-size;
-  border: 1px solid rgba(212, 189, 130, 0.18);
-  border-radius: 1rem;
-  background-color: #16161a;
+  border: 1px solid #e4e4e1;
+  border-radius: 0.75rem;
+  background-color: #ffffff;
+  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.03);
 }
 
 .comparison-table {
@@ -125,14 +124,14 @@
   position: sticky;
   inset-block-start: 0;
   z-index: 2;
-  background-color: #1f1f25;
+  background-color: #f7f7f5;
 }
 
 .comparison-table tbody th {
   position: sticky;
   inset-inline-start: 0;
   z-index: 1;
-  background-color: #18181d;
+  background-color: #fafafa;
 }
 
 @container (width < 620px) {
@@ -151,20 +150,20 @@
 
   .comparison-table tbody tr {
     margin-block-end: 1rem;
-    border: 1px solid rgba(212, 189, 130, 0.22);
+    border: 1px solid #e4e4e1;
     border-radius: 0.75rem;
     overflow: hidden;
-    background-color: #1b1b20;
+    background-color: #ffffff;
   }
 
   .comparison-table tbody th {
     position: sticky;
     inset-block-start: 0;
     z-index: 2;
-    background-color: #25242b;
-    color: #d4bd82;
+    background-color: #0a0a0a;
+    color: #ffffff;
     padding: 0.85rem 1rem;
-    border-block-end: 1px solid rgba(212, 189, 130, 0.16);
+    border-block-end: 2px solid #c5a059;
   }
 
   .comparison-table tbody td {
@@ -173,7 +172,7 @@
     align-items: center;
     gap: 1rem;
     padding: 0.75rem 1rem;
-    border-block-end: 1px solid rgba(255, 255, 255, 0.06);
+    border-block-end: 1px solid #f0f0ee;
   }
 
   .comparison-table tbody td:last-child {
@@ -182,7 +181,7 @@
 
   .comparison-table tbody td::before {
     content: attr(data-label) " ";
-    color: #b8b4aa;
+    color: #71717a;
     font-size: 0.875rem;
     font-weight: 500;
   }

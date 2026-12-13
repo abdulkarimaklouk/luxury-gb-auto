@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import { RotateCcw, SlidersHorizontal, X } from 'lucide-react';
-import type { VehicleCondition } from '../../types/vehicle';
 import type { ActiveFilterChip } from '../../hooks/useVehicleFilters';
+import type { BodyType, VehicleCondition } from '../../types/vehicle';
 import { formatPriceNumber } from '../../utils/formatters';
 import type { SortOption, VehicleFilterState } from '../../utils/vehicleFilters';
 import { SelectField, TextField } from '../ui/FormControls';
 import { BodyTypeSelector } from './BodyTypeSelector';
-import type { BodyType } from '../../types/vehicle';
 
 interface VehicleSearchPanelProps {
   mode: VehicleCondition;
@@ -55,15 +54,15 @@ export function VehicleSearchPanel({
 
   return (
     <search aria-label="البحث وتصفية السيارات" className="space-y-6">
-      <div className="rounded-3xl border border-[#D4BD82]/22 bg-[#141418] p-5 sm:p-7 space-y-6 shadow-xl">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+      <div className="rounded-xl border border-[#E4E4E1] bg-white p-5 sm:p-7 space-y-6 shadow-[0_4px_20px_rgba(0,0,0,0.03)]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFEFED] pb-4">
           <div className="flex items-center gap-2.5">
-            <SlidersHorizontal className="h-5 w-5 text-[#D4BD82]" aria-hidden="true" />
+            <SlidersHorizontal className="h-5 w-5 text-[#C5A059]" aria-hidden="true" />
             <div>
-              <h2 className="text-base sm:text-lg font-bold text-[#F4F3EF]">
+              <h2 className="text-base sm:text-lg font-bold text-[#0A0A0A]">
                 نظام البحث والتصفية الذكي
               </h2>
-              <p className="text-xs text-[#B8B4AA]">
+              <p className="text-xs text-[#71717A]">
                 ابحث بالمواصفات الأساسية أو السعر بالجنيه المصري أو نمط الهيكل — جميع الفلاتر
                 تعمل معاً.
               </p>
@@ -73,14 +72,13 @@ export function VehicleSearchPanel({
           <button
             type="button"
             onClick={() => setMobileExpanded((prev) => !prev)}
-            className="sm:hidden inline-flex items-center gap-1.5 rounded-xl border border-white/15 px-3 py-2 text-xs text-[#F4F3EF]"
+            className="sm:hidden inline-flex items-center gap-1.5 rounded-lg border border-[#D4D4D0] px-3 py-2 text-xs text-[#0A0A0A]"
           >
             <span>{mobileExpanded ? 'إخفاء الفلاتر' : 'إظهار الفلاتر'}</span>
           </button>
         </div>
 
         <div className={`${mobileExpanded ? 'block' : 'hidden sm:block'} space-y-6`}>
-          {/* Method 1 & Method 2 Unified Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
             <SelectField
               label="الماركة"
@@ -175,7 +173,6 @@ export function VehicleSearchPanel({
             )}
           </div>
 
-          {/* Method 3: Visual Body Type Cards */}
           <BodyTypeSelector
             selected={filters.bodyType}
             counts={bodyTypeCounts}
@@ -184,14 +181,13 @@ export function VehicleSearchPanel({
           />
         </div>
 
-        {/* Results Count + Active Filter Chips + Sort (for Used mode) */}
-        <div className="pt-4 border-t border-white/10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div className="pt-4 border-t border-[#EFEFED] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div className="flex flex-wrap items-center gap-2.5">
             <p
               aria-live="polite"
-              className="text-sm font-medium text-[#F4F3EF] bg-[#1D1D24] border border-white/10 rounded-xl px-3.5 py-2"
+              className="text-sm font-medium text-[#0A0A0A] bg-[#F7F7F5] border border-[#E4E4E1] rounded-lg px-3.5 py-2 tabular-nums"
             >
-              عرض <strong className="text-[#D4BD82]">{filteredCount}</strong> من أصل{' '}
+              عرض <strong className="text-[#0A0A0A]">{filteredCount}</strong> من أصل{' '}
               <strong>{totalCatalogCount}</strong> سيارة
             </p>
 
@@ -201,10 +197,10 @@ export function VehicleSearchPanel({
                 type="button"
                 onClick={() => onUpdateFilter(chip.key, '')}
                 aria-label={`إزالة فلتر ${chip.label}`}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#D4BD82]/15 border border-[#D4BD82]/40 px-3 py-1.5 text-xs font-medium text-[#D4BD82] hover:bg-[#D4BD82]/25 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A0A0A] border border-[#0A0A0A] px-3 py-1.5 text-xs font-medium text-white hover:border-[#C5A059] cursor-pointer"
               >
                 <span>{chip.label}</span>
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
+                <X className="h-3.5 w-3.5 text-[#C5A059]" aria-hidden="true" />
               </button>
             ))}
 
@@ -212,7 +208,7 @@ export function VehicleSearchPanel({
               <button
                 type="button"
                 onClick={onClearAll}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 px-3 py-1.5 text-xs font-medium text-[#B8B4AA] hover:text-[#F4F3EF] hover:border-white/30 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4D4D0] bg-white px-3 py-1.5 text-xs font-medium text-[#52525B] hover:text-[#0A0A0A] hover:border-[#0A0A0A] cursor-pointer"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>مسح جميع الفلاتر</span>

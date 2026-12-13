@@ -48,17 +48,17 @@ export function ContactPage() {
   };
 
   return (
-    <div className="bg-[#0E0E10] text-[#F4F3EF]">
-      <section className="border-b border-[#D4BD82]/15 bg-[radial-gradient(circle_at_top_right,rgba(212,189,130,0.12),transparent_50%),linear-gradient(180deg,#0E0E10_0%,#141418_100%)]">
+    <div className="bg-[#F7F7F5] text-[#0A0A0A]">
+      <section className="border-b border-white/10 bg-[#080808] text-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-14 sm:py-20 space-y-4">
-          <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-[#D4BD82] uppercase">
-            <span className="h-[1px] w-7 bg-[#D4BD82]" aria-hidden="true" />
+          <div className="inline-flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.14em] text-[#C5A059] uppercase">
+            <span className="h-[1.5px] w-6 bg-[#C5A059]" aria-hidden="true" />
             <span>تواصل معنا — Luxury GB Auto</span>
           </div>
-          <h1 className="text-3xl sm:text-5xl font-bold text-[#F4F3EF]">
+          <h1 className="text-3xl sm:text-5xl font-bold text-white">
             قنوات الاتصال الرسمية وفروع المعرض
           </h1>
-          <p className="text-base sm:text-lg text-[#B8B4AA] max-w-2xl">
+          <p className="text-base sm:text-lg text-[#A1A1AA] max-w-2xl">
             تواصل مع فريق مبيعات Luxury GB Auto مباشرة عبر الهاتف أو واتساب أو قم بزيارة أقرب فرع.
           </p>
         </div>
@@ -68,9 +68,9 @@ export function ContactPage() {
         {/* Official Contact Details */}
         <div className="lg:col-span-6 space-y-6">
           {/* Phones */}
-          <div className="rounded-3xl border border-white/10 bg-[#141418] p-6 sm:p-7 space-y-4">
-            <h2 className="text-xl font-bold text-[#F4F3EF] flex items-center gap-2">
-              <Phone className="h-5 w-5 text-[#D4BD82]" aria-hidden="true" />
+          <div className="rounded-xl border border-[#E4E4E1] bg-white p-6 sm:p-7 space-y-4 shadow-xs">
+            <h2 className="text-xl font-bold text-[#0A0A0A] flex items-center gap-2">
+              <Phone className="h-5 w-5 text-[#C5A059]" aria-hidden="true" />
               <span>أرقام الهاتف الرسمية</span>
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -78,22 +78,24 @@ export function ContactPage() {
                 <a
                   key={num}
                   href={`tel:${num}`}
-                  className="flex items-center justify-between rounded-2xl border border-white/10 bg-[#101014] px-4 py-3.5 text-sm font-semibold text-[#F4F3EF] hover:border-[#D4BD82] hover:text-[#D4BD82] transition-colors"
+                  className="flex items-center justify-between rounded-lg border border-[#E4E4E1] bg-[#F7F7F5] px-4 py-3.5 text-sm font-semibold text-[#0A0A0A] hover:border-[#0A0A0A] hover:bg-white transition-colors"
                 >
-                  <span dir="ltr">{num}</span>
-                  <Phone className="h-4 w-4 text-[#D4BD82]" aria-hidden="true" />
+                  <span dir="ltr" className="tabular-nums">
+                    {num}
+                  </span>
+                  <Phone className="h-4 w-4 text-[#C5A059]" aria-hidden="true" />
                 </a>
               ))}
             </div>
           </div>
 
           {/* WhatsApp */}
-          <div className="rounded-3xl border border-[#1B7F45]/40 bg-[#121A15] p-6 sm:p-7 space-y-4">
-            <h2 className="text-xl font-bold text-[#F4F3EF] flex items-center gap-2">
-              <MessageCircle className="h-5 w-5 text-[#6FE39B]" aria-hidden="true" />
+          <div className="rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] p-6 sm:p-7 space-y-4">
+            <h2 className="text-xl font-bold text-[#0A0A0A] flex items-center gap-2">
+              <MessageCircle className="h-5 w-5 text-[#0F5132]" aria-hidden="true" />
               <span>التواصل السريع عبر واتساب</span>
             </h2>
-            <p className="text-sm text-[#B8B4AA] leading-relaxed">
+            <p className="text-sm text-[#374151] leading-relaxed">
               تحدث مباشرة مع فريق المبيعات للاستفسار عن أي سيارة أو تأكيد موعد زيارة.
             </p>
             <Button
@@ -107,13 +109,13 @@ export function ContactPage() {
               <MessageCircle className="h-5 w-5" aria-hidden="true" />
               <span>ابدأ محادثة واتساب الآن</span>
             </Button>
-            <p className="text-[11px] text-[#B8B4AA]">{DEALERSHIP_CONFIG.whatsapp.noteAr}</p>
+            <p className="text-[11px] text-[#52525B]">{DEALERSHIP_CONFIG.whatsapp.noteAr}</p>
           </div>
 
           {/* Branches & Opening Hours Note */}
-          <div className="rounded-3xl border border-white/10 bg-[#141418] p-6 sm:p-7 space-y-4">
-            <h2 className="text-xl font-bold text-[#F4F3EF] flex items-center gap-2">
-              <MapPin className="h-5 w-5 text-[#D4BD82]" aria-hidden="true" />
+          <div className="rounded-xl border border-[#E4E4E1] bg-white p-6 sm:p-7 space-y-4 shadow-xs">
+            <h2 className="text-xl font-bold text-[#0A0A0A] flex items-center gap-2">
+              <MapPin className="h-5 w-5 text-[#C5A059]" aria-hidden="true" />
               <span>فروع المعرض ومواعيد العمل</span>
             </h2>
 
@@ -121,17 +123,17 @@ export function ContactPage() {
               {DEALERSHIP_CONFIG.branches.map((branch) => (
                 <div
                   key={branch.id}
-                  className="rounded-2xl border border-white/10 bg-[#101014] p-4 space-y-1.5"
+                  className="rounded-lg border border-[#E4E4E1] bg-[#F7F7F5] p-4 space-y-1.5"
                 >
-                  <p className="font-semibold text-sm text-[#D4BD82]">{branch.nameAr}</p>
-                  <p className="text-xs text-[#B8B4AA]">{branch.regionAr}</p>
-                  <p className="text-[11px] text-[#B8B4AA]/80">{branch.addressNoteAr}</p>
+                  <p className="font-semibold text-sm text-[#0A0A0A]">{branch.nameAr}</p>
+                  <p className="text-xs text-[#52525B]">{branch.regionAr}</p>
+                  <p className="text-[11px] text-[#71717A]">{branch.addressNoteAr}</p>
                 </div>
               ))}
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-[#101014] p-4 flex items-start gap-3 text-xs text-[#B8B4AA]">
-              <Clock className="h-4 w-4 text-[#D4BD82] shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="rounded-lg border border-[#E4E4E1] bg-[#F7F7F5] p-4 flex items-start gap-3 text-xs text-[#52525B]">
+              <Clock className="h-4 w-4 text-[#C5A059] shrink-0 mt-0.5" aria-hidden="true" />
               <p>{DEALERSHIP_CONFIG.openingHoursNoteAr}</p>
             </div>
 
@@ -140,27 +142,27 @@ export function ContactPage() {
                 href={DEALERSHIP_CONFIG.googleMapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                variant="secondary"
+                variant="primary"
               >
-                <MapPin className="h-4 w-4 text-[#D4BD82]" aria-hidden="true" />
+                <MapPin className="h-4 w-4 text-[#C5A059]" aria-hidden="true" />
                 <span>خرائط جوجل</span>
               </Button>
               <Button
                 href={DEALERSHIP_CONFIG.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                variant="ghost"
+                variant="secondary"
               >
-                <Instagram className="h-4 w-4 text-[#D4BD82]" aria-hidden="true" />
+                <Instagram className="h-4 w-4 text-[#0A0A0A]" aria-hidden="true" />
                 <span dir="ltr">{DEALERSHIP_CONFIG.instagramHandle}</span>
               </Button>
               <Button
                 href={DEALERSHIP_CONFIG.tiktokUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                variant="ghost"
+                variant="secondary"
               >
-                <ExternalLink className="h-4 w-4 text-[#D4BD82]" aria-hidden="true" />
+                <ExternalLink className="h-4 w-4 text-[#0A0A0A]" aria-hidden="true" />
                 <span>TikTok</span>
               </Button>
             </div>
@@ -170,12 +172,12 @@ export function ContactPage() {
         {/* Direct Inquiry Form */}
         <div className="lg:col-span-6">
           {submitted ? (
-            <div className="rounded-3xl border border-[#6FE39B]/40 bg-[#141A16] p-8 space-y-5">
-              <CheckCircle2 className="h-10 w-10 text-[#6FE39B]" aria-hidden="true" />
-              <h2 className="text-2xl font-bold text-[#F4F3EF]">
+            <div className="rounded-xl border border-[#E4E4E1] border-t-4 border-t-[#C5A059] bg-white p-8 space-y-5 shadow-sm">
+              <CheckCircle2 className="h-10 w-10 text-[#0F5132]" aria-hidden="true" />
+              <h2 className="text-2xl font-bold text-[#0A0A0A]">
                 تم تجهيز استفسارك بنجاح (نموذج تجريبي)
               </h2>
-              <p className="text-sm text-[#B8B4AA] leading-relaxed">
+              <p className="text-sm text-[#52525B] leading-relaxed">
                 لإرسال استفسارك مباشرة إلى فريق مبيعات Luxury GB Auto، اضغط على زر الإرسال عبر
                 واتساب أدناه أو اتصل بأحد الأرقام الرسمية.
               </p>
@@ -209,13 +211,13 @@ export function ContactPage() {
               aria-labelledby={formHeadingId}
               onSubmit={handleSubmit}
               noValidate
-              className="rounded-3xl border border-[#D4BD82]/25 bg-[#141418] p-6 sm:p-8 space-y-5"
+              className="rounded-xl border border-[#E4E4E1] bg-white p-6 sm:p-8 space-y-5 shadow-[0_4px_20px_rgba(0,0,0,0.03)]"
             >
               <div>
-                <h2 id={formHeadingId} className="text-2xl font-bold text-[#F4F3EF]">
+                <h2 id={formHeadingId} className="text-2xl font-bold text-[#0A0A0A]">
                   أرسل استفسارك
                 </h2>
-                <p className="text-xs sm:text-sm text-[#B8B4AA] mt-1">
+                <p className="text-xs sm:text-sm text-[#52525B] mt-1">
                   املأ البيانات التالية لتجهيز رسالتك وتوجيهها مباشرة لفريق المبيعات.
                 </p>
               </div>
@@ -270,7 +272,7 @@ export function ContactPage() {
               />
 
               <Button type="submit" variant="primary" size="lg" className="w-full">
-                <Send className="h-4 w-4" aria-hidden="true" />
+                <Send className="h-4 w-4 text-[#C5A059]" aria-hidden="true" />
                 <span>إرسال الاستفسار</span>
               </Button>
             </form>

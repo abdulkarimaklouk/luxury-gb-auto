@@ -19,40 +19,38 @@ export function AccountPage() {
   };
 
   return (
-    <div className="bg-[#0E0E10] text-[#F4F3EF] py-12 sm:py-16">
+    <div className="bg-[#F7F7F5] text-[#0A0A0A] py-12 sm:py-16">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-10">
-        {/* Profile Header */}
-        <div className="rounded-3xl border border-[#D4BD82]/30 bg-[#141418] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+        {/* Profile Header (Jet-Black Contrast Card) */}
+        <div className="rounded-xl border border-black bg-[#080808] text-white p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
           <div className="flex items-center gap-4">
-            <div className="h-16 w-16 rounded-2xl bg-[#D4BD82]/15 border border-[#D4BD82]/40 flex items-center justify-center text-[#D4BD82] shrink-0">
+            <div className="h-16 w-16 rounded-xl bg-white/10 border border-[#C5A059]/45 flex items-center justify-center text-[#C5A059] shrink-0">
               <User className="h-8 w-8" aria-hidden="true" />
             </div>
             <div>
-              <span className="text-xs font-semibold text-[#D4BD82]">حساب عميل (محاكى محلياً)</span>
-              <h1 className="text-2xl sm:text-3xl font-bold text-[#F4F3EF] mt-0.5">
-                {user.fullName}
-              </h1>
-              <div className="mt-2 flex flex-wrap gap-4 text-xs sm:text-sm text-[#B8B4AA]">
+              <span className="text-xs font-semibold text-[#C5A059]">حساب عميل (محاكى محلياً)</span>
+              <h1 className="text-2xl sm:text-3xl font-bold text-white mt-0.5">{user.fullName}</h1>
+              <div className="mt-2 flex flex-wrap gap-4 text-xs sm:text-sm text-[#A1A1AA]">
                 <span className="inline-flex items-center gap-1.5" dir="ltr">
-                  <Mail className="h-4 w-4 text-[#D4BD82]" aria-hidden="true" />
+                  <Mail className="h-4 w-4 text-[#C5A059]" aria-hidden="true" />
                   <span>{user.email}</span>
                 </span>
-                <span className="inline-flex items-center gap-1.5" dir="ltr">
-                  <Phone className="h-4 w-4 text-[#D4BD82]" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1.5 tabular-nums" dir="ltr">
+                  <Phone className="h-4 w-4 text-[#C5A059]" aria-hidden="true" />
                   <span>{user.phone}</span>
                 </span>
               </div>
             </div>
           </div>
 
-          <Button onClick={handleLogout} variant="secondary">
+          <Button onClick={handleLogout} variant="secondary-light">
             <LogOut className="h-4 w-4" aria-hidden="true" />
             <span>تسجيل الخروج</span>
           </Button>
         </div>
 
-        <div className="rounded-2xl border border-white/10 bg-[#16161B] p-4 flex items-start gap-3 text-xs text-[#B8B4AA]">
-          <Info className="h-4 w-4 text-[#D4BD82] shrink-0 mt-0.5" aria-hidden="true" />
+        <div className="rounded-xl border border-[#E4E4E1] bg-white p-4 flex items-start gap-3 text-xs text-[#52525B]">
+          <Info className="h-4 w-4 text-[#C5A059] shrink-0 mt-0.5" aria-hidden="true" />
           <p>
             هذه الصفحة تعرض جلسة مستخدم محاكاة وسجل الطلبات المسجلة محلياً على هذا المتصفح فقط دون
             اتصال بخادم خارجي.
@@ -63,10 +61,10 @@ export function AccountPage() {
         <section className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h2 className="text-xl sm:text-2xl font-bold text-[#F4F3EF]">
+              <h2 className="text-xl sm:text-2xl font-bold text-[#0A0A0A] tabular-nums">
                 طلبات المعاينة ومواعيد التعاقد ({appointments.length})
               </h2>
-              <p className="text-xs sm:text-sm text-[#B8B4AA] mt-1">
+              <p className="text-xs sm:text-sm text-[#52525B] mt-1">
                 الطلبات المسجلة عبر المتصفح ومرتبطة بسيارات المعرض.
               </p>
             </div>
@@ -89,56 +87,56 @@ export function AccountPage() {
               {appointments.map((apt) => (
                 <article
                   key={apt.referenceId}
-                  className="rounded-2xl border border-white/10 bg-[#15151A] p-5 space-y-4"
+                  className="rounded-xl border border-[#E4E4E1] bg-white p-5 space-y-4 shadow-xs"
                 >
                   <div className="flex items-center justify-between gap-3">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#D4BD82]/15 border border-[#D4BD82]/35 px-3 py-1 text-xs font-semibold text-[#D4BD82]">
+                    <span className="inline-flex items-center gap-1.5 rounded-md bg-[#0A0A0A] text-white border border-[#C5A059]/45 px-3 py-1 text-xs font-semibold">
                       {apt.purpose === 'inspection' ? (
-                        <CalendarCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                        <CalendarCheck className="h-3.5 w-3.5 text-[#C5A059]" aria-hidden="true" />
                       ) : (
-                        <FileSignature className="h-3.5 w-3.5" aria-hidden="true" />
+                        <FileSignature className="h-3.5 w-3.5 text-[#C5A059]" aria-hidden="true" />
                       )}
                       <span>
                         {apt.purpose === 'inspection' ? 'طلب معاينة' : 'موعد عقد وشراء'}
                       </span>
                     </span>
-                    <span className="text-xs text-[#B8B4AA]" dir="ltr">
+                    <span className="text-xs text-[#71717A] tabular-nums" dir="ltr">
                       {apt.referenceId}
                     </span>
                   </div>
 
                   <div>
-                    <h3 className="text-lg font-bold text-[#F4F3EF]">
+                    <h3 className="text-lg font-bold text-[#0A0A0A]">
                       <Link
                         to={`/vehicles/${apt.vehicleId}`}
-                        className="hover:text-[#D4BD82] transition-colors"
+                        className="hover:text-[#9A7835] transition-colors"
                       >
                         {apt.vehicleTitle}
                       </Link>
                     </h3>
                     {apt.variantName && (
-                      <p className="text-xs text-[#B8B4AA] mt-0.5">الفئة: {apt.variantName}</p>
+                      <p className="text-xs text-[#52525B] mt-0.5">الفئة: {apt.variantName}</p>
                     )}
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3 text-xs border-t border-white/10 pt-3 text-[#B8B4AA]">
+                  <div className="grid grid-cols-2 gap-3 text-xs border-t border-[#EFEFED] pt-3 text-[#71717A]">
                     <div>
                       <span className="block text-[11px]">الفرع</span>
-                      <span className="text-[#F4F3EF] font-medium">{apt.branchNameAr}</span>
+                      <span className="text-[#0A0A0A] font-medium">{apt.branchNameAr}</span>
                     </div>
                     <div>
                       <span className="block text-[11px]">الموعد المفضل</span>
-                      <span className="text-[#F4F3EF] font-medium">
+                      <span className="text-[#0A0A0A] font-medium tabular-nums">
                         {apt.preferredDate} ({apt.preferredTime})
                       </span>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between text-xs pt-2 border-t border-white/10">
-                    <span className="text-[#E7D5A3]">قيد التأكيد الهاتفي (محاكى)</span>
+                  <div className="flex items-center justify-between text-xs pt-2 border-t border-[#EFEFED]">
+                    <span className="text-[#9A7835] font-medium">قيد التأكيد الهاتفي (محاكى)</span>
                     <Link
                       to={`/vehicles/${apt.vehicleId}`}
-                      className="text-[#D4BD82] font-semibold hover:underline"
+                      className="text-[#0A0A0A] font-semibold hover:underline"
                     >
                       عرض السيارة
                     </Link>
