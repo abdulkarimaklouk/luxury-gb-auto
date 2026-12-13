@@ -1,0 +1,163 @@
+import { useEffect, useState } from 'react';
+import { ChevronLeft } from 'lucide-react';
+import { Link, useParams } from 'react-router-dom';
+import { EmptyState } from '../components/ui/StateViews';
+import { VariantComparisonTable } from '../components/vehicles/VariantComparisonTable';
+import { VehicleConversionPanel } from '../components/vehicles/VehicleConversionPanel';
+import { VehicleGallery } from '../components/vehicles/VehicleGallery';
+import { getVehicleById } from '../services/vehicleService';
+import { BODY_TYPE_LABELS_AR, formatMileage } from '../utils/formatters';
+
+export function VehicleDetailsPage() {
+  const { id = '' } = useParams<{ id: string }>();
+  const vehicle = getVehicleById(id);
+
+  const [selectedVariantId, setSelectedVariantId] = useState<string | null>(
+    vehicle?.variants?.[0]?.id ?? null
+  );
+
+  useEffect(() => {
+    setSelectedVariantId(vehicle?.variants?.[0]?.id ?? null);
+  }, [vehicle]);
+
+  if (!vehicle) {
+    return (
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-20">
+        <EmptyState
+          title="لم يتم العثور على السيارة المطلوبة"
+          description="ربما تم تحديث الرابط أو إزالة السيارة من القائمة التوضيحية."
+          actionLabel="تصفح السيارات المتاحة"
+          actionTo="/new-cars"
+        />
+      </section>
+    );
+  }
+
+  const selectedVariant =
+    vehicle.variants?.find((v) => v.id === selectedVariantId) ?? null;
+
+  const listRoute = vehicle.condition === 'new' ? '/new-cars' : '/used-cars';
+  const listLabel = vehicle.condition === 'new' ? 'السيارات الجديدة' : 'السيارات المستعملة';
+
+  // Render ONLY verified/existing fields dynamically — never invent missing specs
+  const specRows: { label: string; value: string; colorHex?: string }[] = [
+    { label: 'الماركة', value: vehicle.brand },
+    { label: 'الموديل', value: vehicle.model },
+    { label: 'سنة الصنع', value: String(vehicle.year) },
+    ...(selectedVariant?.nameAr || vehicle.trim
+      ? [{ label: 'الفئة', value: selectedVariant?.nameAr ?? vehicle.trim ?? '' }]
+      : []),
+    { label: 'نمط الهيكل', value: BODY_TYPE_LABELS_AR[vehicle.bodyType] },
+    {
+      label: 'الحالة',
+      value: vehicle.condition === 'new' ? 'جديدة (زيرو)' : 'مستعملة',
+    },
+    ...(vehicle.condition === 'used' && typeof vehicle.mileageKm === 'number'
+      ? [{ label: 'العداد', value: formatMileage(vehicle.mileageKm) }]
+      : []),
+    ...(selectedVariant?.engine || vehicle.engineCapacity
+      ? [{ label: 'سعة المحرك', value: selectedVariant?.engine ?? vehicle.engineCapacity ?? '' }]
+      : []),
+    ...(selectedVariant?.transmission || vehicle.transmission
+      ? [
+          {
+            label: 'ناقل الحركة',
+            value: selectedVariant?.transmission ?? vehicle.transmission ?? '',
+          },
+        ]
+      : []),
+    ...(vehicle.fuelType ? [{ label: 'نوع الوقود', value: vehicle.fuelType }] : []),
+    ...(vehicle.exteriorColor
+      ? [
+          {
+            label: 'اللون الخارجي',
+            value: vehicle.exteriorColor,
+            colorHex: vehicle.exteriorColorHex,
+          },
+        ]
+      : []),
+    ...(vehicle.interiorColor ? [{ label: 'المقصورة الداخلية', value: vehicle.interiorColor }] : []),
+    ...(vehicle.warranty ? [{ label: 'الضمان', value: vehicle.warranty }] : []),
+    ...(vehicle.conditionSummaryAr
+      ? [{ label: 'تقييم الحالة', value: vehicle.conditionSummaryAr }]
+      : []),
+    ...(vehicle.serviceHistoryAr
+      ? [{ label: 'سجل الصيانة', value: vehicle.serviceHistoryAr }]
+      : []),
+    ...vehicle.specs.map((s) => ({ label: s.labelAr, value: s.valueAr })),
+  ];
+
+  return (
+    <div className="bg-[#0E0E10] text-[#F4F3EF]">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-14">
+        {/* Breadcrumb */}
+        <nav aria-label="مسار التصفح" className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[#B8B4AA]">
+          <Link to="/" className="hover:text-[#D4BD82] transition-colors">
+            الرئيسية
+          </Link>
+          <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+          <Link to={listRoute} className="hover:text-[#D4BD82] transition-colors">
+            {listLabel}
+          </Link>
+          <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+          <span className="text-[#D4BD82] font-medium">
+            {vehicle.brand} {vehicle.model} {vehicle.year}
+          </span>
+        </nav>
+
+        {/* Top Grid: Gallery + Sticky Conversion Actions */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="lg:col-span-7">
+            <VehicleGallery vehicle={vehicle} />
+          </div>
+          <div className="lg:col-span-5">
+            <VehicleConversionPanel vehicle={vehicle} selectedVariant={selectedVariant} />
+          </div>
+        </div>
+
+        {/* Specifications Grid */}
+        <section className="space-y-6 pt-6 border-t border-white/10">
+          <div>
+            <span className="text-xs font-semibold tracking-wider text-[#D4BD82] uppercase">
+              البيانات الفنية المتاحة
+            </span>
+            <h2 className="text-2xl font-bold text-[#F4F3EF] mt-1">مواصفات السيارة</h2>
+          </div>
+
+          <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {specRows.map((spec, idx) => (
+              <div
+                key={`${spec.label}-${idx}`}
+                className="rounded-2xl border border-white/10 bg-[#15151A] p-4 flex items-center justify-between gap-4"
+              >
+                <dt className="text-xs sm:text-sm text-[#B8B4AA]">{spec.label}</dt>
+                <dd className="text-xs sm:text-sm font-semibold text-[#F4F3EF] flex items-center gap-2 text-left">
+                  {spec.colorHex && (
+                    <span
+                      className="h-3.5 w-3.5 rounded-full border border-white/30 shrink-0"
+                      style={{ backgroundColor: spec.colorHex }}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span>{spec.value}</span>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        {/* Multi-Variant Comparison Table */}
+        {vehicle.variants && vehicle.variants.length > 0 && (
+          <div className="pt-6 border-t border-white/10">
+            <VariantComparisonTable
+              vehicleTitle={`${vehicle.brand} ${vehicle.model} ${vehicle.year}`}
+              variants={vehicle.variants}
+              selectedVariantId={selectedVariantId}
+              onSelectVariant={setSelectedVariantId}
+            />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

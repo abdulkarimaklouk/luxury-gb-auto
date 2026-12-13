@@ -4,6 +4,7 @@ import { MainLayout } from './components/layout/MainLayout';
 import { HomePage } from './pages/HomePage';
 import { NewCarsPage } from './pages/NewCarsPage';
 import { UsedCarsPage } from './pages/UsedCarsPage';
+import { VehicleDetailsPage } from './pages/VehicleDetailsPage';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -30,7 +31,7 @@ export default function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/new-cars" element={<NewCarsPage />} />
           <Route path="/used-cars" element={<UsedCarsPage />} />
-          <Route path="/vehicles/:id" element={<PlaceholderPage title="تفاصيل السيارة" />} />
+          <Route path="/vehicles/:id" element={<VehicleDetailsPage />} />
           <Route
             path="/booking/inspection/:vehicleId?"
             element={<PlaceholderPage title="حجز معاينة" />}
