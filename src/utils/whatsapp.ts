@@ -1,4 +1,5 @@
 import { DEALERSHIP_CONFIG } from '../config/dealership';
+import type { AppointmentRecord } from '../types/booking';
 import type { VehicleRecord, VehicleVariant } from '../types/vehicle';
 import { formatPriceEGP } from './formatters';
 
@@ -43,4 +44,32 @@ export function buildGeneralInquiryMessage(topic?: string): string {
     return `مرحباً Luxury GB Auto،\nأرغب في الاستفسار عن: ${topic}`;
   }
   return 'مرحباً Luxury GB Auto،\nأرغب في التواصل مع فريق المبيعات للاستفسار عن السيارات المتاحة.';
+}
+
+export function buildBookingSummaryMessage(record: AppointmentRecord): string {
+  const purposeLabel =
+    record.purpose === 'inspection'
+      ? 'حجز معاينة سيارة'
+      : 'حجز موعد للعقد ومناقشة الشراء';
+
+  const lines = [
+    'مرحباً Luxury GB Auto،',
+    `أرسلت طلب (${purposeLabel}) عبر الموقع وأرغب في تأكيده:`,
+    `رقم المرجع التجريبي: ${record.referenceId}`,
+    `السيارة: ${record.vehicleTitle}`,
+    record.variantName ? `الفئة: ${record.variantName}` : null,
+    `الفرع المفضل: ${record.branchNameAr}`,
+    `التاريخ المفضل: ${record.preferredDate}`,
+    `الفترة المفضلة: ${record.preferredTime}`,
+    record.purpose === 'contract' && record.purchasePreference
+      ? `طريقة الشراء للمناقشة: ${
+          record.purchasePreference === 'cash' ? 'نقدي (كاش)' : 'مناقشة الخيارات المتاحة بالمعرض'
+        }`
+      : null,
+    `الاسم: ${record.customerName}`,
+    `الهاتف: ${record.customerPhone}`,
+    record.notes ? `ملاحظات: ${record.notes}` : null,
+  ].filter(Boolean);
+
+  return lines.join('\n');
 }

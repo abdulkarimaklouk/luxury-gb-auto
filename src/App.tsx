@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { MainLayout } from './components/layout/MainLayout';
 import { HomePage } from './pages/HomePage';
+import { InspectionBookingPage } from './pages/InspectionBookingPage';
 import { NewCarsPage } from './pages/NewCarsPage';
 import { UsedCarsPage } from './pages/UsedCarsPage';
 import { VehicleDetailsPage } from './pages/VehicleDetailsPage';
@@ -34,7 +35,7 @@ export default function App() {
           <Route path="/vehicles/:id" element={<VehicleDetailsPage />} />
           <Route
             path="/booking/inspection/:vehicleId?"
-            element={<PlaceholderPage title="حجز معاينة" />}
+            element={<InspectionBookingPage />}
           />
           <Route
             path="/booking/contract/:vehicleId?"
