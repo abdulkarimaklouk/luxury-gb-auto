@@ -1,0 +1,15 @@
+:root {
+  --bg-obsidian: #0e0e10;
+  --bg-ink: #111111;
+  --bg-charcoal: #1b1b20;
+  --bg-slate: #2b2a30;
+  --accent-gold: #d4bd82;
+  --accent-gold-light: #e7d5a3;
+  --accent-gold-dark: #a68e52;
+  --text-porcelain: #f4f3ef;
+  --text-silver: #b8b4aa;
+  --text-pure: #ffffff;
+  --accent-crimson: #8c1d24;
+  --border-subtle: rgba(212, 189, 130, 0.16);
+  --border-strong: rgba(212, 189, 130, 0.42);
+}
