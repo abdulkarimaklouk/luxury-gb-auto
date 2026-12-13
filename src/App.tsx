@@ -3,13 +3,17 @@ import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { MainLayout } from './components/layout/MainLayout';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { AboutPage } from './pages/AboutPage';
 import { AccountPage } from './pages/AccountPage';
+import { ContactPage } from './pages/ContactPage';
 import { ContractBookingPage } from './pages/ContractBookingPage';
 import { HomePage } from './pages/HomePage';
 import { InspectionBookingPage } from './pages/InspectionBookingPage';
 import { LoginPage } from './pages/LoginPage';
 import { NewCarsPage } from './pages/NewCarsPage';
+import { NotFoundPage } from './pages/NotFoundPage';
 import { RegisterPage } from './pages/RegisterPage';
+import { ServicesPage } from './pages/ServicesPage';
 import { UsedCarsPage } from './pages/UsedCarsPage';
 import { VehicleDetailsPage } from './pages/VehicleDetailsPage';
 
@@ -19,14 +23,6 @@ function ScrollToTop() {
     window.scrollTo(0, 0);
   }, [pathname]);
   return null;
-}
-
-function PlaceholderPage({ title }: { title: string }) {
-  return (
-    <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-24 text-center">
-      <h1 className="text-3xl font-bold text-[#D4BD82]">{title}</h1>
-    </section>
-  );
 }
 
 function AppShell() {
@@ -59,9 +55,9 @@ function AppShell() {
             />
           }
         />
-        <Route path="/about" element={<PlaceholderPage title="من نحن" />} />
-        <Route path="/services" element={<PlaceholderPage title="ماذا نقدم" />} />
-        <Route path="/contact" element={<PlaceholderPage title="تواصل معنا" />} />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="/services" element={<ServicesPage />} />
+        <Route path="/contact" element={<ContactPage />} />
         <Route path="/auth/login" element={<LoginPage />} />
         <Route path="/auth/register" element={<RegisterPage />} />
         <Route
@@ -72,7 +68,7 @@ function AppShell() {
             </ProtectedRoute>
           }
         />
-        <Route path="*" element={<PlaceholderPage title="الصفحة غير موجودة" />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </MainLayout>
   );
