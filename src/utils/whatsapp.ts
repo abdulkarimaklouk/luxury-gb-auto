@@ -39,6 +39,17 @@ export function buildVehicleInquiryMessage(
   return lines.join('\n');
 }
 
+export function buildVehicleWhatsAppUrl(
+  vehicle: VehicleRecord,
+  selectedVariant?: VehicleVariant | null,
+  phoneNumber: string = DEALERSHIP_CONFIG.whatsapp.number
+): string {
+  return buildWhatsAppUrl(
+    buildVehicleInquiryMessage(vehicle, selectedVariant),
+    phoneNumber
+  );
+}
+
 export function buildGeneralInquiryMessage(topic?: string): string {
   if (topic) {
     return `مرحباً Luxury GB Auto،\nأرغب في الاستفسار عن: ${topic}`;

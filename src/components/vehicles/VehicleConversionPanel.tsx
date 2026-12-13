@@ -1,9 +1,10 @@
-import { CalendarCheck, FileSignature, Info, MessageCircle, ShieldCheck } from 'lucide-react';
+import { CalendarCheck, FileSignature, Info, ShieldCheck } from 'lucide-react';
 import { DEALERSHIP_CONFIG } from '../../config/dealership';
 import type { VehicleRecord, VehicleVariant } from '../../types/vehicle';
 import { formatMileage, formatPriceEGP } from '../../utils/formatters';
-import { buildVehicleInquiryMessage, buildWhatsAppUrl } from '../../utils/whatsapp';
+import { buildVehicleWhatsAppUrl } from '../../utils/whatsapp';
 import { Button } from '../ui/Button';
+import { WhatsAppButton } from '../ui/WhatsAppButton';
 
 interface VehicleConversionPanelProps {
   vehicle: VehicleRecord;
@@ -144,17 +145,12 @@ export function VehicleConversionPanel({
           <span>حجز موعد للعقد</span>
         </Button>
 
-        <Button
-          href={buildWhatsAppUrl(buildVehicleInquiryMessage(vehicle, selectedVariant))}
-          target="_blank"
-          rel="noopener noreferrer"
-          variant="whatsapp"
+        <WhatsAppButton
+          href={buildVehicleWhatsAppUrl(vehicle, selectedVariant)}
+          label="الاستفسار عبر واتساب"
           size="lg"
           className="w-full"
-        >
-          <MessageCircle className="h-5 w-5" aria-hidden="true" />
-          <span>الاستفسار عبر واتساب</span>
-        </Button>
+        />
       </div>
 
       <div className="space-y-2 text-[11px] text-[#B8B4AA] leading-relaxed border-t border-white/10 pt-4">
