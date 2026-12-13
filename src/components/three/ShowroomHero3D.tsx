@@ -5,7 +5,7 @@ import type { BodyType } from '../../types/vehicle';
 import { CAMERA_PRESETS, ShowroomStudioScene, type CameraPresetKey } from './ShowroomStudioScene';
 
 const PAINT_SWATCHES = [
-  { id: 'obsidian', nameAr: 'أسود أوبسيديان', hex: '#141518' },
+  { id: 'obsidian', nameAr: 'أسود أوبسيديان', hex: '#1F2129' },
   { id: 'champagne', nameAr: 'ذهبي شامبين', hex: '#C7AF72' },
   { id: 'silver', nameAr: 'فضي ميتاليك', hex: '#B9B8B4' },
   { id: 'pearl', nameAr: 'أبيض لؤلؤي', hex: '#ECEAE4' },
@@ -53,7 +53,7 @@ interface ShowroomHero3DProps {
 
 export function ShowroomHero3D({
   bodyType = 'Coupe',
-  initialColor = '#141518',
+  initialColor = '#1F2129',
   fallbackImageSrc = '/images/dealership/c180-2025-real.jpg',
   fallbackImageAlt = 'سيارة فاخرة داخل صالة عرض Luxury GB Auto',
   heightClass = 'h-[480px] sm:h-[560px] lg:h-[640px]',
@@ -127,7 +127,7 @@ export function ShowroomHero3D({
             shadows
             dpr={[1, 1.5]}
             frameloop={isVisible ? 'always' : 'never'}
-            camera={{ position: CAMERA_PRESETS.main.position, fov: 36 }}
+            camera={{ position: CAMERA_PRESETS.main.position, fov: 40 }}
             gl={{ antialias: true, powerPreference: 'high-performance' }}
             aria-label="عرض تفاعلي ثلاثي الأبعاد داخل استوديو Luxury GB Auto"
           >

@@ -12,23 +12,23 @@ export const CAMERA_PRESETS: Record<
   CameraPresetKey,
   { labelAr: string; position: [number, number, number]; target: [number, number, number] }
 > = {
-  main: { labelAr: 'الزاوية الرئيسية', position: [4.6, 1.85, 5.4], target: [0, 0.65, 0] },
-  side: { labelAr: 'جانبي', position: [0.2, 1.35, 6.2], target: [0, 0.65, 0] },
-  front: { labelAr: 'أمامي', position: [5.8, 1.35, 0.5], target: [0, 0.62, 0] },
-  rear: { labelAr: 'خلفي', position: [-5.6, 1.5, 1.4], target: [0, 0.68, 0] },
+  main: { labelAr: 'الزاوية الرئيسية', position: [5.1, 1.75, 5.8], target: [0, 0.85, 0] },
+  side: { labelAr: 'جانبي', position: [0.3, 1.45, 6.9], target: [0, 0.72, 0] },
+  front: { labelAr: 'أمامي', position: [6.5, 1.45, 0.6], target: [0, 0.7, 0] },
+  rear: { labelAr: 'خلفي', position: [-6.3, 1.65, 1.6], target: [0, 0.75, 0] },
 };
 
 function ShowroomWallCrest() {
   const texture = useLoader(THREE.TextureLoader, '/images/brand/gb-logo-gold.png');
   return (
-    <mesh position={[0, 2.75, -5.85]}>
-      <planeGeometry args={[1.55, 1.55]} />
+    <mesh position={[0, 1.95, -4.12]}>
+      <planeGeometry args={[1.35, 1.35]} />
       <meshStandardMaterial
         map={texture}
         transparent
         emissive="#D4BD82"
         emissiveMap={texture}
-        emissiveIntensity={0.65}
+        emissiveIntensity={0.75}
         roughness={0.35}
       />
     </mesh>
@@ -38,25 +38,26 @@ function ShowroomWallCrest() {
 function CameraController({
   preset,
   controlsRef,
+  animatingRef,
 }: {
   preset: CameraPresetKey;
   controlsRef: React.RefObject<OrbitControlsImpl | null>;
+  animatingRef: React.MutableRefObject<boolean>;
 }) {
   const { camera } = useThree();
   const desiredPos = useRef(new THREE.Vector3(...CAMERA_PRESETS[preset].position));
   const desiredTarget = useRef(new THREE.Vector3(...CAMERA_PRESETS[preset].target));
   const lastPreset = useRef<CameraPresetKey>(preset);
-  const animating = useRef(false);
 
   if (lastPreset.current !== preset) {
     lastPreset.current = preset;
     desiredPos.current.set(...CAMERA_PRESETS[preset].position);
     desiredTarget.current.set(...CAMERA_PRESETS[preset].target);
-    animating.current = true;
+    animatingRef.current = true;
   }
 
   useFrame((_, delta) => {
-    if (!animating.current) return;
+    if (!animatingRef.current) return;
     const step = 1 - Math.exp(-5.5 * delta);
     camera.position.lerp(desiredPos.current, step);
     if (controlsRef.current) {
@@ -64,7 +65,7 @@ function CameraController({
       controlsRef.current.update();
     }
     if (camera.position.distanceTo(desiredPos.current) < 0.03) {
-      animating.current = false;
+      animatingRef.current = false;
     }
   });
 
@@ -85,6 +86,7 @@ export function ShowroomStudioScene({
   autoRotate,
 }: ShowroomStudioSceneProps) {
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
+  const animatingRef = useRef(false);
 
   return (
     <>
@@ -92,28 +94,30 @@ export function ShowroomStudioScene({
       <fog attach="fog" args={['#0B0B0E', 11, 24]} />
 
       {/* Studio Lighting matching Luxury GB Auto's LED-ring showroom */}
-      <ambientLight intensity={0.45} />
+      <ambientLight intensity={0.85} />
+      <directionalLight position={[4, 7, 5]} intensity={1.8} color="#FFF8EA" />
       <spotLight
         position={[3.5, 6.2, 4.2]}
-        angle={0.55}
+        angle={0.65}
         penumbra={0.85}
-        intensity={45}
+        intensity={3.2}
+        decay={0}
         color="#FFF8E8"
         castShadow
         shadow-mapSize={[1024, 1024]}
       />
-      <pointLight position={[-3.2, 2.2, -3.5]} intensity={12} color="#8C1D24" />
-      <pointLight position={[0, 3.8, -5.2]} intensity={8} color="#D4BD82" />
+      <pointLight position={[-3.2, 2.2, -3.5]} intensity={2.4} decay={0} color="#9E222A" />
+      <pointLight position={[0, 3.8, -4.6]} intensity={2.2} decay={0} color="#D4BD82" />
 
       {/* Matte Black Showroom Ceiling */}
-      <mesh position={[0, 4.85, 0]} rotation={[Math.PI / 2, 0, 0]}>
+      <mesh position={[0, 3.35, 0]} rotation={[Math.PI / 2, 0, 0]}>
         <planeGeometry args={[18, 16]} />
         <meshStandardMaterial color="#09090B" roughness={0.92} />
       </mesh>
 
       {/* Dual Suspended Circular LED Ceiling Rings (Signature @luxurygb1 Aesthetic) */}
-      <mesh position={[0.25, 4.45, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[2.15, 0.045, 16, 72]} />
+      <mesh position={[0.2, 2.85, -0.2]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[1.85, 0.04, 16, 72]} />
         <meshStandardMaterial
           color="#FFFFFF"
           emissive="#FFF6E5"
@@ -121,8 +125,8 @@ export function ShowroomStudioScene({
           toneMapped={false}
         />
       </mesh>
-      <mesh position={[-0.35, 4.35, -0.35]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[1.45, 0.038, 16, 64]} />
+      <mesh position={[-0.25, 2.75, -0.45]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[1.22, 0.034, 16, 64]} />
         <meshStandardMaterial
           color="#FFFFFF"
           emissive="#FFF6E5"
@@ -132,10 +136,10 @@ export function ShowroomStudioScene({
       </mesh>
 
       {/* Diagonal Linear White LED Ceiling Strips */}
-      {[-3.4, 3.4].map((xPos, idx) => (
+      {[-3.1, 3.1].map((xPos, idx) => (
         <mesh
           key={`led-strip-${idx}`}
-          position={[xPos, 4.65, -0.5]}
+          position={[xPos, 3.0, -0.5]}
           rotation={[0, idx === 0 ? 0.16 : -0.16, 0]}
         >
           <boxGeometry args={[0.06, 0.04, 10.5]} />
@@ -149,9 +153,9 @@ export function ShowroomStudioScene({
       ))}
 
       {/* Warm Stone-Grey Architectural Back Wall */}
-      <mesh position={[0, 2.4, -6]} receiveShadow>
-        <planeGeometry args={[18, 5.2]} />
-        <meshStandardMaterial color="#272624" roughness={0.82} metalness={0.12} />
+      <mesh position={[0, 1.8, -4.2]} receiveShadow>
+        <planeGeometry args={[18, 4.4]} />
+        <meshStandardMaterial color="#2F2D2A" roughness={0.82} metalness={0.12} />
       </mesh>
 
       {/* Original GB Crest Illuminated on Back Wall */}
@@ -210,10 +214,13 @@ export function ShowroomStudioScene({
       {/* Interactive Luxury Car */}
       <LuxuryCarModel bodyType={bodyType} paintColor={paintColor} />
 
-      <CameraController preset={cameraPreset} controlsRef={controlsRef} />
+      <CameraController preset={cameraPreset} controlsRef={controlsRef} animatingRef={animatingRef} />
       <OrbitControls
         ref={controlsRef}
         makeDefault
+        onStart={() => {
+          animatingRef.current = false;
+        }}
         enablePan={false}
         enableDamping
         dampingFactor={0.06}
