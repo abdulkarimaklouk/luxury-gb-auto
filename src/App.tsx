@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { MainLayout } from './components/layout/MainLayout';
 import { HomePage } from './pages/HomePage';
 import { NewCarsPage } from './pages/NewCarsPage';
+import { UsedCarsPage } from './pages/UsedCarsPage';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -28,7 +29,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/new-cars" element={<NewCarsPage />} />
-          <Route path="/used-cars" element={<PlaceholderPage title="السيارات المستعملة" />} />
+          <Route path="/used-cars" element={<UsedCarsPage />} />
           <Route path="/vehicles/:id" element={<PlaceholderPage title="تفاصيل السيارة" />} />
           <Route
             path="/booking/inspection/:vehicleId?"
