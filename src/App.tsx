@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { MainLayout } from './components/layout/MainLayout';
+import { ContractBookingPage } from './pages/ContractBookingPage';
 import { HomePage } from './pages/HomePage';
 import { InspectionBookingPage } from './pages/InspectionBookingPage';
 import { NewCarsPage } from './pages/NewCarsPage';
@@ -39,7 +40,7 @@ export default function App() {
           />
           <Route
             path="/booking/contract/:vehicleId?"
-            element={<PlaceholderPage title="حجز موعد للعقد" />}
+            element={<ContractBookingPage />}
           />
           <Route path="/about" element={<PlaceholderPage title="من نحن" />} />
           <Route path="/services" element={<PlaceholderPage title="ماذا نقدم" />} />

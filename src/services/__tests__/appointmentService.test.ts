@@ -56,4 +56,29 @@ describe('appointmentService', () => {
     expect(stored).toHaveLength(1);
     expect(stored[0].vehicleId).toBe('mb-c180-amg-2025');
   });
+
+  it('submits and persists a contract appointment with purchase preference', () => {
+    const record = submitAppointment({
+      purpose: 'contract',
+      vehicleId: 'toyota-corolla-2027-new',
+      vehicleTitle: 'Toyota Corolla 2027',
+      vehiclePriceDisplay: '1,350,000 ج.م',
+      variantName: 'الفئة الثانية — Comfort',
+      branchId: 'nasr-city',
+      branchNameAr: 'فرع مدينة نصر',
+      preferredDate: '2026-12-22',
+      preferredTime: '04:00 م – 07:00 م',
+      customerName: 'أحمد حسن',
+      customerPhone: '01000377523',
+      purchasePreference: 'cash',
+    });
+
+    expect(record.referenceId.startsWith('GB-CONT-')).toBe(true);
+    expect(record.purpose).toBe('contract');
+    expect(record.purchasePreference).toBe('cash');
+
+    const stored = getStoredAppointments();
+    expect(stored).toHaveLength(1);
+    expect(stored[0].variantName).toBe('الفئة الثانية — Comfort');
+  });
 });
