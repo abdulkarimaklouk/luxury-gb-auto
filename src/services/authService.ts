@@ -1,0 +1,138 @@
+import type { LoginInput, RegisterInput, SimulatedUser } from '../types/auth';
+import { isValidEgyptianPhone } from './appointmentService';
+
+/**
+ * FRONTEND-ONLY SIMULATED AUTHENTICATION SERVICE
+ * ----------------------------------------------
+ * Notice: This module stores simulated accounts and sessions in browser localStorage
+ * for demonstration purposes only. It is NOT production-grade security and does NOT
+ * replace server-side authentication or password hashing.
+ */
+
+const USERS_KEY = 'luxury_gb_users_v1';
+const SESSION_KEY = 'luxury_gb_session_v1';
+
+interface StoredSimulatedAccount extends SimulatedUser {
+  password: string;
+}
+
+export function isValidEmail(email: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+}
+
+function readAccounts(): StoredSimulatedAccount[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.localStorage.getItem(USERS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveAccounts(accounts: StoredSimulatedAccount[]) {
+  if (typeof window === 'undefined') return;
+  window.localStorage.setItem(USERS_KEY, JSON.stringify(accounts));
+}
+
+function toPublicUser(account: StoredSimulatedAccount): SimulatedUser {
+  const { password: _omitted, ...user } = account;
+  return user;
+}
+
+function writeSession(user: SimulatedUser | null) {
+  if (typeof window === 'undefined') return;
+  if (!user) {
+    window.localStorage.removeItem(SESSION_KEY);
+  } else {
+    window.localStorage.setItem(SESSION_KEY, JSON.stringify(user));
+  }
+}
+
+export function getCurrentSimulatedUser(): SimulatedUser | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem(SESSION_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw) as SimulatedUser;
+  } catch {
+    return null;
+  }
+}
+
+export function registerSimulatedUser(input: RegisterInput): {
+  user?: SimulatedUser;
+  error?: string;
+} {
+  const fullName = input.fullName.trim();
+  const email = input.email.trim().toLowerCase();
+  const phone = input.phone.trim();
+  const password = input.password;
+
+  if (fullName.length < 3) {
+    return { error: 'يُرجى إدخال الاسم الكامل (3 أحرف على الأقل).' };
+  }
+  if (!isValidEmail(email)) {
+    return { error: 'يُرجى إدخال بريد إلكتروني صحيح.' };
+  }
+  if (!isValidEgyptianPhone(phone)) {
+    return { error: 'يُرجى إدخال رقم هاتف مصري صحيح.' };
+  }
+  if (password.length < 6) {
+    return { error: 'كلمة المرور يجب أن لا تقل عن 6 أحرف.' };
+  }
+
+  const accounts = readAccounts();
+  if (accounts.some((acc) => acc.email.toLowerCase() === email)) {
+    return { error: 'هذا البريد الإلكتروني مسجل مسبقاً في الحسابات التجريبية.' };
+  }
+
+  const created: StoredSimulatedAccount = {
+    id: `usr_${Date.now()}`,
+    fullName,
+    email,
+    phone,
+    password,
+    createdAt: new Date().toISOString(),
+    isSimulated: true,
+  };
+
+  saveAccounts([created, ...accounts]);
+  const publicUser = toPublicUser(created);
+  writeSession(publicUser);
+  return { user: publicUser };
+}
+
+export function loginSimulatedUser(input: LoginInput): {
+  user?: SimulatedUser;
+  error?: string;
+} {
+  const email = input.email.trim().toLowerCase();
+  const password = input.password;
+
+  if (!isValidEmail(email)) {
+    return { error: 'يُرجى إدخال بريد إلكتروني صحيح.' };
+  }
+  if (!password) {
+    return { error: 'يُرجى إدخال كلمة المرور.' };
+  }
+
+  const accounts = readAccounts();
+  const matched = accounts.find(
+    (acc) => acc.email.toLowerCase() === email && acc.password === password
+  );
+
+  if (!matched) {
+    return { error: 'بيانات الدخول غير صحيحة أو الحساب غير مسجل على هذا المتصفح.' };
+  }
+
+  const publicUser = toPublicUser(matched);
+  writeSession(publicUser);
+  return { user: publicUser };
+}
+
+export function logoutSimulatedUser() {
+  writeSession(null);
+}
