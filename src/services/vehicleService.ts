@@ -1,0 +1,26 @@
+import { VEHICLES_CATALOG } from '../data/vehicles';
+import type { VehicleCondition, VehicleRecord } from '../types/vehicle';
+
+export function getAllVehicles(): VehicleRecord[] {
+  return VEHICLES_CATALOG;
+}
+
+export function getVehiclesByCondition(condition: VehicleCondition): VehicleRecord[] {
+  return VEHICLES_CATALOG.filter((vehicle) => vehicle.condition === condition);
+}
+
+export function getVehicleById(id: string): VehicleRecord | undefined {
+  return VEHICLES_CATALOG.find((vehicle) => vehicle.id === id || vehicle.slug === id);
+}
+
+export function getFeaturedVehicles(condition?: VehicleCondition): VehicleRecord[] {
+  return VEHICLES_CATALOG.filter(
+    (vehicle) => vehicle.featured && (!condition || vehicle.condition === condition)
+  );
+}
+
+export function getBestSellingVehicles(condition?: VehicleCondition): VehicleRecord[] {
+  return VEHICLES_CATALOG.filter(
+    (vehicle) => vehicle.bestSellerDemo && (!condition || vehicle.condition === condition)
+  );
+}
