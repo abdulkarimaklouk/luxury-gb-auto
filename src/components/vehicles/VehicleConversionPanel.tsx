@@ -1,7 +1,8 @@
-import { CalendarCheck, FileSignature, Info, ShieldCheck } from 'lucide-react';
+import { Calculator, CalendarCheck, FileSignature, Info, ShieldCheck } from 'lucide-react';
 import { DEALERSHIP_CONFIG } from '../../config/dealership';
 import type { VehicleRecord, VehicleVariant } from '../../types/vehicle';
 import { formatMileage, formatPriceEGP } from '../../utils/formatters';
+import { getVehicleQuickInstallmentSummary } from '../../utils/installmentCalculator';
 import { buildVehicleWhatsAppUrl } from '../../utils/whatsapp';
 import { Button } from '../ui/Button';
 import { WhatsAppButton } from '../ui/WhatsAppButton';
@@ -9,6 +10,7 @@ import { WhatsAppButton } from '../ui/WhatsAppButton';
 interface VehicleConversionPanelProps {
   vehicle: VehicleRecord;
   selectedVariant?: VehicleVariant | null;
+  onJumpToCalculator?: () => void;
 }
 
 const AVAILABILITY_LABEL = {
@@ -29,6 +31,7 @@ const AVAILABILITY_LABEL = {
 export function VehicleConversionPanel({
   vehicle,
   selectedVariant,
+  onJumpToCalculator,
 }: VehicleConversionPanelProps) {
   const variantQuery = selectedVariant
     ? `?variant=${encodeURIComponent(selectedVariant.nameAr)}`
@@ -37,6 +40,7 @@ export function VehicleConversionPanel({
   const officialPrice = selectedVariant?.officialPriceEGP ?? vehicle.priceEGP;
   const marketPrice = selectedVariant?.marketPriceEGP ?? vehicle.marketPriceEGP;
   const availabilityInfo = AVAILABILITY_LABEL[vehicle.availability];
+  const quickInstallment = getVehicleQuickInstallmentSummary(vehicle, selectedVariant);
 
   return (
     <aside className="lg:sticky lg:top-24 rounded-xl border border-[#E4E4E1] bg-white p-6 sm:p-7 space-y-6 shadow-[0_8px_30px_rgba(0,0,0,0.05)]">
@@ -74,7 +78,7 @@ export function VehicleConversionPanel({
         </div>
       </div>
 
-      {/* Pricing Presentation */}
+      {/* Pricing & Quick Installment Snapshot */}
       <div className="rounded-xl border border-[#E4E4E1] bg-[#F7F7F5] p-4 space-y-3">
         <div className="flex items-baseline justify-between gap-2">
           <span className="text-xs text-[#52525B]">
@@ -91,14 +95,33 @@ export function VehicleConversionPanel({
           </span>
         </div>
 
-        {vehicle.officialPriceRangeEGP && !selectedVariant && (
-          <div className="flex items-center justify-between text-xs text-[#52525B] pt-2 border-t border-[#E4E4E1]">
-            <span>النطاق الرسمي للفئات</span>
-            <span className="text-[#0A0A0A] font-medium tabular-nums">
-              {formatPriceEGP(vehicle.officialPriceRangeEGP[0])} —{' '}
-              {formatPriceEGP(vehicle.officialPriceRangeEGP[1])}
+        {/* Highlighted Quick Installment Row */}
+        <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#E4E4E1]">
+          <div className="rounded-lg bg-white border border-[#E4E4E1] px-3 py-2">
+            <span className="block text-[11px] text-[#71717A]">
+              أقل مُقدم ({quickInstallment.minDownPaymentPercent}%)
+            </span>
+            <span className="block text-xs sm:text-sm font-bold text-[#9A7835] tabular-nums mt-0.5">
+              {formatPriceEGP(quickInstallment.minDownPaymentEGP)}
             </span>
           </div>
+          <div className="rounded-lg bg-white border border-[#E4E4E1] px-3 py-2">
+            <span className="block text-[11px] text-[#71717A]">أقل قسط شهري</span>
+            <span className="block text-xs sm:text-sm font-bold text-[#0A0A0A] tabular-nums mt-0.5">
+              {formatPriceEGP(quickInstallment.lowestMonthlyEGP)}
+            </span>
+          </div>
+        </div>
+
+        {onJumpToCalculator && (
+          <button
+            type="button"
+            onClick={onJumpToCalculator}
+            className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#FAF6EC] border border-[#C5A059]/60 px-3 py-2 text-xs font-bold text-[#0A0A0A] hover:bg-[#C5A059]/25 transition-colors cursor-pointer"
+          >
+            <Calculator className="h-3.5 w-3.5 text-[#9A7835]" aria-hidden="true" />
+            <span>احسب مقدمك وخيارات التقسيط المتاحة ↓</span>
+          </button>
         )}
 
         {marketPrice && (
@@ -127,12 +150,6 @@ export function VehicleConversionPanel({
             </span>
             <span className="text-[#0A0A0A] font-medium">{vehicle.warranty}</span>
           </div>
-        )}
-
-        {vehicle.showroomOfferNoteAr && (
-          <p className="text-xs text-[#0A0A0A] font-medium bg-white rounded-lg border border-[#C5A059]/45 px-3 py-2 leading-relaxed">
-            {vehicle.showroomOfferNoteAr}
-          </p>
         )}
       </div>
 

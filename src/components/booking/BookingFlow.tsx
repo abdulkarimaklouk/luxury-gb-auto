@@ -53,6 +53,21 @@ export function BookingFlow({
   const { vehicleId: routeVehicleId } = useParams<{ vehicleId?: string }>();
   const [searchParams] = useSearchParams();
   const variantParam = searchParams.get('variant') ?? '';
+  const paymentParam = searchParams.get('payment') ?? '';
+  const downPaymentParam = searchParams.get('downPayment');
+  const downPercentParam = searchParams.get('downPercent');
+  const monthsParam = searchParams.get('months');
+  const monthlyParam = searchParams.get('monthly');
+  const programParam = searchParams.get('program');
+
+  const prefilledInstallmentNote =
+    paymentParam === 'installment' && downPaymentParam && monthsParam && monthlyParam
+      ? `خطة التقسيط المختارة: مقدم ${formatPriceEGP(Number(downPaymentParam))} (${
+          downPercentParam ?? ''
+        }%) — مدة ${monthsParam} شهراً — قسط شهري تقديري ${formatPriceEGP(
+          Number(monthlyParam)
+        )}${programParam ? ` — البرنامج: ${programParam}` : ''}`
+      : '';
 
   const allVehicles = getAllVehicles();
   const headingId = useId();
@@ -67,8 +82,10 @@ export function BookingFlow({
   );
   const [customerName, setCustomerName] = useState(defaultCustomerName);
   const [customerPhone, setCustomerPhone] = useState(defaultCustomerPhone);
-  const [purchasePreference, setPurchasePreference] = useState<'cash' | 'discuss'>('cash');
-  const [notes, setNotes] = useState('');
+  const [purchasePreference, setPurchasePreference] = useState<'cash' | 'installment' | 'discuss'>(
+    paymentParam === 'installment' ? 'installment' : 'cash'
+  );
+  const [notes, setNotes] = useState(prefilledInstallmentNote);
 
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [errors, setErrors] = useState<AppointmentFormErrors>({});
@@ -87,8 +104,12 @@ export function BookingFlow({
   const vehicleTitle = selectedVehicle
     ? `${selectedVehicle.brand} ${selectedVehicle.model} ${selectedVehicle.year}`
     : 'سيارة مختارة';
-  const vehiclePriceDisplay = selectedVehicle?.priceEGP
-    ? formatPriceEGP(selectedVehicle.priceEGP)
+  const matchedVariant =
+    selectedVehicle?.variants?.find((v) => v.nameAr === variantParam) ?? null;
+  const effectivePriceEGP =
+    matchedVariant?.officialPriceEGP ?? selectedVehicle?.priceEGP ?? null;
+  const vehiclePriceDisplay = effectivePriceEGP
+    ? formatPriceEGP(effectivePriceEGP)
     : 'السعر عند الاستفسار';
 
   const externalUrl = getExternalBookingDestination();
@@ -436,7 +457,15 @@ export function BookingFlow({
                       <legend className="text-sm font-medium text-[#0A0A0A]">
                         موضوع مناقشة الشراء المفضل
                       </legend>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {prefilledInstallmentNote && (
+                        <div className="rounded-xl border border-[#C5A059]/60 bg-[#FAF6EC] px-4 py-3 text-xs text-[#0A0A0A] leading-relaxed">
+                          <strong className="text-[#9A7835] block mb-0.5">
+                            تم إرفاق خطة التقسيط المحسوبة بالموعد:
+                          </strong>
+                          <span>{prefilledInstallmentNote}</span>
+                        </div>
+                      )}
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <label
                           className={`flex items-center gap-3 rounded-xl border p-3.5 text-sm cursor-pointer ${
                             purchasePreference === 'cash'
@@ -455,6 +484,22 @@ export function BookingFlow({
                         </label>
                         <label
                           className={`flex items-center gap-3 rounded-xl border p-3.5 text-sm cursor-pointer ${
+                            purchasePreference === 'installment'
+                              ? 'border-[#0A0A0A] bg-[#FAF8F2] ring-1 ring-[#C5A059] text-[#0A0A0A] font-medium'
+                              : 'border-[#E4E4E1] bg-white text-[#52525B]'
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name="purchasePreference"
+                            checked={purchasePreference === 'installment'}
+                            onChange={() => setPurchasePreference('installment')}
+                            className="accent-[#0A0A0A]"
+                          />
+                          <span>تقسيط وتمويل</span>
+                        </label>
+                        <label
+                          className={`flex items-center gap-3 rounded-xl border p-3.5 text-sm cursor-pointer ${
                             purchasePreference === 'discuss'
                               ? 'border-[#0A0A0A] bg-[#FAF8F2] ring-1 ring-[#C5A059] text-[#0A0A0A] font-medium'
                               : 'border-[#E4E4E1] bg-white text-[#52525B]'
@@ -467,7 +512,7 @@ export function BookingFlow({
                             onChange={() => setPurchasePreference('discuss')}
                             className="accent-[#0A0A0A]"
                           />
-                          <span>مناقشة خيارات السداد المتاحة بالمعرض</span>
+                          <span>مناقشة الخيارات بالمعرض</span>
                         </label>
                       </div>
                     </fieldset>

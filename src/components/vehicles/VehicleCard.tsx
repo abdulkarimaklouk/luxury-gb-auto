@@ -1,7 +1,8 @@
-import { ArrowLeft, Fuel, Gauge, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Calculator, Fuel, Gauge, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { VehicleRecord } from '../../types/vehicle';
 import { BODY_TYPE_SHORT_AR, formatMileage, formatPriceEGP } from '../../utils/formatters';
+import { getVehicleQuickInstallmentSummary } from '../../utils/installmentCalculator';
 
 interface VehicleCardProps {
   vehicle: VehicleRecord;
@@ -10,6 +11,7 @@ interface VehicleCardProps {
 export function VehicleCard({ vehicle }: VehicleCardProps) {
   const primaryImage = vehicle.images[0];
   const isNew = vehicle.condition === 'new';
+  const quickInstallment = getVehicleQuickInstallmentSummary(vehicle);
 
   const priceDisplay = vehicle.priceEGP
     ? formatPriceEGP(vehicle.priceEGP)
@@ -80,11 +82,6 @@ export function VehicleCard({ vehicle }: VehicleCardProps) {
               {vehicle.trim ? ` — ${vehicle.trim}` : ''}
             </Link>
           </h3>
-          {vehicle.showroomOfferNoteAr && (
-            <p className="mt-1.5 text-xs text-[#52525B] line-clamp-1">
-              {vehicle.showroomOfferNoteAr}
-            </p>
-          )}
         </div>
 
         <div className="grid grid-cols-3 gap-2 py-3 border-y border-[#EFEFED] text-xs text-[#52525B]">
@@ -106,7 +103,18 @@ export function VehicleCard({ vehicle }: VehicleCardProps) {
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-3 pt-1">
+        {/* Quick Installment Strip on Every Card */}
+        <div className="rounded-lg bg-[#FAF8F2] border border-[#E6D4A7]/70 px-3 py-2 flex items-center justify-between gap-2 text-[11px]">
+          <span className="inline-flex items-center gap-1.5 font-semibold text-[#0A0A0A] tabular-nums">
+            <Calculator className="h-3.5 w-3.5 text-[#9A7835] shrink-0" aria-hidden="true" />
+            <span>مقدم من {formatPriceEGP(quickInstallment.minDownPaymentEGP)}</span>
+          </span>
+          <span className="font-bold text-[#9A7835] tabular-nums">
+            {formatPriceEGP(quickInstallment.lowestMonthlyEGP)} / شهر
+          </span>
+        </div>
+
+        <div className="flex items-center justify-between gap-3 pt-0.5">
           <div>
             <span className="block text-[11px] text-[#71717A]">السعر الاسترشادي</span>
             <span className="text-base sm:text-lg font-bold text-[#0A0A0A] tabular-nums">
@@ -117,7 +125,7 @@ export function VehicleCard({ vehicle }: VehicleCardProps) {
             to={`/vehicles/${vehicle.id}`}
             className="inline-flex items-center gap-1.5 min-h-[42px] px-4 py-2 rounded-lg bg-[#0A0A0A] text-white border border-[#0A0A0A] text-xs sm:text-sm font-semibold hover:bg-[#1E1E22] hover:border-[#C5A059] transition-colors"
           >
-            <span>التفاصيل</span>
+            <span>التفاصيل والتقسيط</span>
             <ArrowLeft className="h-4 w-4 text-[#C5A059]" aria-hidden="true" />
           </Link>
         </div>

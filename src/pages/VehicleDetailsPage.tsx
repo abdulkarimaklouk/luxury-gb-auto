@@ -1,16 +1,21 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { EmptyState } from '../components/ui/StateViews';
 import { VariantComparisonTable } from '../components/vehicles/VariantComparisonTable';
 import { VehicleConversionPanel } from '../components/vehicles/VehicleConversionPanel';
 import { VehicleGallery } from '../components/vehicles/VehicleGallery';
+import { VehicleInstallmentCalculator } from '../components/vehicles/VehicleInstallmentCalculator';
+import { VehicleInstallmentFaq } from '../components/vehicles/VehicleInstallmentFaq';
+import { VehiclePriceHistoryTable } from '../components/vehicles/VehiclePriceHistoryTable';
+import { VehiclePricingOverviewCard } from '../components/vehicles/VehiclePricingOverviewCard';
 import { getVehicleById } from '../services/vehicleService';
 import { BODY_TYPE_LABELS_AR, formatMileage } from '../utils/formatters';
 
 export function VehicleDetailsPage() {
   const { id = '' } = useParams<{ id: string }>();
   const vehicle = getVehicleById(id);
+  const calculatorSectionRef = useRef<HTMLDivElement>(null);
 
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(
     vehicle?.variants?.[0]?.id ?? null
@@ -34,7 +39,18 @@ export function VehicleDetailsPage() {
   }
 
   const selectedVariant =
-    vehicle.variants?.find((v) => v.id === selectedVariantId) ?? null;
+    vehicle.variants?.find((v) => v.id === selectedVariantId) ??
+    vehicle.variants?.[0] ??
+    null;
+
+  const scrollToCalculator = () => {
+    calculatorSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const handleSelectVariantAndScroll = (variantId: string) => {
+    setSelectedVariantId(variantId);
+    scrollToCalculator();
+  };
 
   const listRoute = vehicle.condition === 'new' ? '/new-cars' : '/used-cars';
   const listLabel = vehicle.condition === 'new' ? 'السيارات الجديدة' : 'السيارات المستعملة';
@@ -113,11 +129,50 @@ export function VehicleDetailsPage() {
             <VehicleGallery vehicle={vehicle} />
           </div>
           <div className="lg:col-span-5">
-            <VehicleConversionPanel vehicle={vehicle} selectedVariant={selectedVariant} />
+            <VehicleConversionPanel
+              vehicle={vehicle}
+              selectedVariant={selectedVariant}
+              onJumpToCalculator={scrollToCalculator}
+            />
           </div>
         </div>
 
-        {/* Specifications Grid */}
+        {/* 1. Pricing & Variants Installment Summary Card (Reference Screenshot 1) */}
+        <div className="pt-8 border-t border-[#E4E4E1]">
+          <VehiclePricingOverviewCard
+            vehicle={vehicle}
+            selectedVariantId={selectedVariant?.id ?? null}
+            onSelectVariantForCalculator={handleSelectVariantAndScroll}
+            onJumpToCalculator={scrollToCalculator}
+          />
+        </div>
+
+        {/* 2. Interactive Down-Payment & Available Installment Options Calculator */}
+        <div
+          id="installment-calculator"
+          ref={calculatorSectionRef}
+          className="pt-8 border-t border-[#E4E4E1] scroll-mt-24"
+        >
+          <VehicleInstallmentCalculator
+            vehicle={vehicle}
+            selectedVariant={selectedVariant}
+            onSelectVariant={setSelectedVariantId}
+          />
+        </div>
+
+        {/* 3. Latest Price Changes History Table (Reference Screenshot 2) */}
+        {vehicle.priceHistory && vehicle.priceHistory.length > 0 && (
+          <div className="pt-8 border-t border-[#E4E4E1]">
+            <VehiclePriceHistoryTable vehicle={vehicle} />
+          </div>
+        )}
+
+        {/* 4. Customer Installment FAQ & Q&A */}
+        <div className="pt-8 border-t border-[#E4E4E1]">
+          <VehicleInstallmentFaq vehicle={vehicle} selectedVariant={selectedVariant} />
+        </div>
+
+        {/* 5. Technical Specifications Grid */}
         <section className="space-y-6 pt-8 border-t border-[#E4E4E1]">
           <div>
             <span className="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.14em] text-[#9A7835] uppercase">
@@ -149,13 +204,13 @@ export function VehicleDetailsPage() {
           </dl>
         </section>
 
-        {/* Multi-Variant Comparison Table */}
-        {vehicle.variants && vehicle.variants.length > 0 && (
+        {/* 6. Detailed Side-by-Side Variant Comparison Table */}
+        {vehicle.variants && vehicle.variants.length > 1 && (
           <div className="pt-8 border-t border-[#E4E4E1]">
             <VariantComparisonTable
               vehicleTitle={`${vehicle.brand} ${vehicle.model} ${vehicle.year}`}
               variants={vehicle.variants}
-              selectedVariantId={selectedVariantId}
+              selectedVariantId={selectedVariant?.id ?? null}
               onSelectVariant={setSelectedVariantId}
             />
           </div>

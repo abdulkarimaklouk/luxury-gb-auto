@@ -29,6 +29,10 @@ export function formatPriceNumber(amount: number): string {
   return new Intl.NumberFormat('en-US').format(Math.round(amount));
 }
 
+export function formatNumberAr(amount: number): string {
+  return formatPriceNumber(amount);
+}
+
 export function formatMileage(km?: number | null): string {
   if (km === null || km === undefined) {
     return 'غير محدد';

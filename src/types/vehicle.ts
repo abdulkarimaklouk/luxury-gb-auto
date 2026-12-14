@@ -25,11 +25,22 @@ export interface VehicleVariant {
   nameEn: string;
   officialPriceEGP?: number | null;
   marketPriceEGP?: number | null;
+  marketPriceRangeEGP?: [number, number] | null;
   downPaymentEGP?: number | null;
   lowestInstallmentEGP?: number | null;
   transmission?: string;
   engine?: string;
   highlightsAr?: string[];
+}
+
+export interface VehiclePriceChangeRecord {
+  id: string;
+  variantNameAr: string;
+  previousPriceEGP: number;
+  newPriceEGP: number;
+  /** Positive for price increase (+15,000), negative for price reduction (-50,000) */
+  changeAmountEGP: number;
+  dateIso: string;
 }
 
 export interface VehicleRecord {
@@ -45,6 +56,7 @@ export interface VehicleRecord {
   priceEGP?: number | null;
   officialPriceRangeEGP?: [number, number] | null;
   marketPriceEGP?: number | null;
+  marketPriceRangeEGP?: [number, number] | null;
   bodyType: BodyType;
   mileageKm?: number | null;
   engineCapacity?: string;
@@ -65,4 +77,5 @@ export interface VehicleRecord {
   images: VehicleImage[];
   specs: VehicleSpecItem[];
   variants?: VehicleVariant[];
+  priceHistory?: VehiclePriceChangeRecord[];
 }

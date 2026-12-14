@@ -22,7 +22,7 @@ export interface AppointmentRequest {
   customerName: string;
   customerPhone: string;
   customerEmail?: string;
-  purchasePreference?: 'cash' | 'discuss';
+  purchasePreference?: 'cash' | 'installment' | 'discuss';
   notes?: string;
 }
 

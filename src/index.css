@@ -186,3 +186,191 @@
     font-weight: 500;
   }
 }
+
+/* Responsive Pricing & Price-History Data Tables (@container query pattern) */
+.pricing-data-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: start;
+}
+
+.pricing-data-table thead {
+  background-color: #f7f7f5;
+}
+
+@container (width < 640px) {
+  .pricing-data-table,
+  .pricing-data-table thead,
+  .pricing-data-table tbody,
+  .pricing-data-table tr,
+  .pricing-data-table th,
+  .pricing-data-table td {
+    display: block;
+  }
+
+  .pricing-data-table thead {
+    display: none;
+  }
+
+  .pricing-data-table tbody tr {
+    margin: 0.75rem;
+    border: 1px solid #e4e4e1;
+    border-radius: 0.75rem;
+    overflow: hidden;
+    background-color: #ffffff;
+  }
+
+  .pricing-data-table tbody td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-block-end: 1px solid #f0f0ee;
+  }
+
+  .pricing-data-table tbody td:first-child {
+    display: block;
+    background-color: #fafafa;
+    border-block-end: 1px solid #e4e4e1;
+  }
+
+  .pricing-data-table tbody td:first-child::before {
+    display: none;
+  }
+
+  .pricing-data-table tbody td:last-child {
+    border-block-end: 0;
+  }
+
+  .pricing-data-table tbody td::before {
+    content: attr(data-label);
+    color: #71717a;
+    font-size: 0.75rem;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+}
+
+/* Brand-Consistent Native Range Slider (Modern Web Guidance) */
+input[type="range"].luxury-range-slider {
+  --slider-track-size: 0.5rem;
+  --slider-thumb-size: 1.375rem;
+  --slider-track-radius: 999px;
+  --slider-thumb-radius: 50%;
+  --slider-track-color: #e4e4e1;
+  --slider-fill-color: #0a0a0a;
+  --slider-thumb-color: #c5a059;
+  --slider-direction: to left;
+  --attr-min: 0;
+  --attr-max: 100;
+  --control-value: 50;
+  --slider-progress: calc(
+    (var(--control-value) - var(--attr-min)) /
+    max(1, (var(--attr-max) - var(--attr-min))) * 100%
+  );
+
+  appearance: none;
+  -webkit-appearance: none;
+  inline-size: 100%;
+  block-size: 2.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"].luxury-range-slider:dir(ltr) {
+  --slider-direction: to right;
+}
+
+input[type="range"].luxury-range-slider::-webkit-slider-runnable-track {
+  block-size: var(--slider-track-size);
+  border: 0;
+  border-radius: var(--slider-track-radius);
+  background: linear-gradient(
+    var(--slider-direction),
+    var(--slider-fill-color) var(--slider-progress),
+    var(--slider-track-color) var(--slider-progress)
+  );
+}
+
+input[type="range"].luxury-range-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  inline-size: var(--slider-thumb-size);
+  block-size: var(--slider-thumb-size);
+  margin-block-start: calc(
+    (var(--slider-track-size) - var(--slider-thumb-size)) / 2
+  );
+  border: 2.5px solid #0a0a0a;
+  border-radius: var(--slider-thumb-radius);
+  background: var(--slider-thumb-color);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+}
+
+input[type="range"].luxury-range-slider::-moz-range-track {
+  block-size: var(--slider-track-size);
+  border: 0;
+  border-radius: var(--slider-track-radius);
+  background: var(--slider-track-color);
+}
+
+input[type="range"].luxury-range-slider::-moz-range-progress {
+  block-size: var(--slider-track-size);
+  border-radius: var(--slider-track-radius);
+  background: var(--slider-fill-color);
+}
+
+input[type="range"].luxury-range-slider::-moz-range-thumb {
+  inline-size: var(--slider-thumb-size);
+  block-size: var(--slider-thumb-size);
+  border: 2.5px solid #0a0a0a;
+  border-radius: var(--slider-thumb-radius);
+  background: var(--slider-thumb-color);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+}
+
+input[type="range"].luxury-range-slider:focus-visible {
+  outline: 2px solid #c5a059;
+  outline-offset: 4px;
+  border-radius: 0.375rem;
+}
+
+/* Native <details> FAQ Accordion (Modern Web Guidance) */
+.installment-faq details > summary {
+  list-style: none;
+}
+
+.installment-faq details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.installment-faq details::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+.installment-faq details:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .installment-faq details::details-content {
+    transition: block-size, content-visibility, display;
+    transition-duration: 0.26s;
+    transition-timing-function: ease-in-out;
+    transition-behavior: allow-discrete;
+  }
+
+  .installment-faq .faq-chevron {
+    transition: transform 0.2s ease;
+  }
+}
+
+.installment-faq details[open] .faq-chevron {
+  transform: rotate(180deg);
+}
