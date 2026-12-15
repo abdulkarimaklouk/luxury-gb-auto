@@ -1,6 +1,7 @@
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
+import type { DatabaseSync } from 'node:sqlite';
 import bcrypt from 'bcryptjs';
 import { VEHICLES_CATALOG } from '../src/data/vehicles';
 import type {
@@ -10,12 +11,15 @@ import type {
 } from '../src/types/vehicle';
 import { env } from './config';
 
+const nodeRequire = createRequire(import.meta.url);
+const { DatabaseSync: SqliteDatabaseSync } = nodeRequire('node:sqlite') as typeof import('node:sqlite');
+
 export function createDatabase(dbPath: string = env.dbPath): DatabaseSync {
   if (dbPath !== ':memory:') {
     fs.mkdirSync(path.dirname(dbPath), { recursive: true });
   }
 
-  const db = new DatabaseSync(dbPath);
+  const db = new SqliteDatabaseSync(dbPath);
   db.exec('PRAGMA foreign_keys = ON;');
   if (dbPath !== ':memory:') {
     db.exec('PRAGMA journal_mode = WAL;');

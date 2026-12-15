@@ -2,9 +2,14 @@ import type { DatabaseSync } from 'node:sqlite';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express, { type NextFunction, type Request, type Response } from 'express';
+import rateLimit from 'express-rate-limit';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import { env } from './config';
+import { createAppointmentsRouter } from './routes/appointments';
+import { createAuthRouter } from './routes/auth';
+import { createFavoritesRouter } from './routes/favorites';
+import { createInquiriesRouter } from './routes/inquiries';
 import { createInstallmentsRouter } from './routes/installments';
 import { createVehiclesRouter } from './routes/vehicles';
 
@@ -64,8 +69,26 @@ export function createApp(db: DatabaseSync) {
   });
 
   // Core API routes
+  const authRateLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: env.isTest ? 1000 : 40,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+      ok: false,
+      error: {
+        code: 'RATE_LIMITED',
+        message: 'تم تجاوز عدد المحاولات المسموح به مؤقتاً، يُرجى المحاولة لاحقاً.',
+      },
+    },
+  });
+
+  app.use('/api/v1/auth', authRateLimiter, createAuthRouter(db));
   app.use('/api/v1/vehicles', createVehiclesRouter(db));
   app.use('/api/v1/installments', createInstallmentsRouter(db));
+  app.use('/api/v1/appointments', createAppointmentsRouter(db));
+  app.use('/api/v1/inquiries', createInquiriesRouter(db));
+  app.use('/api/v1/favorites', createFavoritesRouter(db));
 
   // 404 handler for unknown API routes
   app.use('/api', (_req, _res, next) => {

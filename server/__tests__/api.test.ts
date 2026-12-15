@@ -1,0 +1,204 @@
+// @vitest-environment node
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import type { DatabaseSync } from 'node:sqlite';
+import request from 'supertest';
+import { createApp } from '../app';
+import { env } from '../config';
+import { createDatabase, seedDatabase } from '../db';
+
+describe('Luxury GB Auto Express.js Backend API', () => {
+  let db: DatabaseSync;
+  let app: ReturnType<typeof createApp>;
+  let customerToken = '';
+  let adminToken = '';
+
+  beforeAll(() => {
+    db = createDatabase(':memory:');
+    seedDatabase(db);
+    app = createApp(db);
+  });
+
+  afterAll(() => {
+    db.close();
+  });
+
+  it('GET /api/v1/health returns healthy status and 20 seeded vehicles', async () => {
+    const res = await request(app).get('/api/v1/health').expect(200);
+    expect(res.body.ok).toBe(true);
+    expect(res.body.data.status).toBe('healthy');
+    expect(res.body.data.vehiclesCount).toBe(20);
+  });
+
+  it('GET /api/v1/vehicles filters by condition, brand, bodyType, and price range', async () => {
+    const allRes = await request(app).get('/api/v1/vehicles').expect(200);
+    expect(allRes.body.data.total).toBe(20);
+
+    const filteredRes = await request(app)
+      .get('/api/v1/vehicles?condition=new&brand=Toyota&bodyType=Sedan&minPrice=1000000&maxPrice=1500000')
+      .expect(200);
+
+    expect(filteredRes.body.data.total).toBe(1);
+    expect(filteredRes.body.data.items[0].id).toBe('toyota-corolla-2027-new');
+    expect(filteredRes.body.data.bodyTypeCounts.Sedan).toBe(1);
+
+    const detailRes = await request(app)
+      .get('/api/v1/vehicles/toyota-corolla-2027-new')
+      .expect(200);
+    expect(detailRes.body.data.variants.length).toBe(3);
+    expect(detailRes.body.data.priceHistory.length).toBeGreaterThanOrEqual(4);
+  });
+
+  it('POST /api/v1/installments/calculate computes real monthly plans and privilege tiers', async () => {
+    const res = await request(app)
+      .post('/api/v1/installments/calculate')
+      .send({
+        vehicleId: 'toyota-corolla-2027-new',
+        variantId: 'corolla-2027-elegance',
+        downPaymentEGP: 648000,
+        programId: 'standard',
+      })
+      .expect(200);
+
+    expect(res.body.ok).toBe(true);
+    expect(res.body.data.vehiclePriceEGP).toBe(1620000);
+    expect(res.body.data.effectiveDownPaymentPercent).toBe(40);
+    expect(res.body.data.activeTier.id).toBe('fast_track');
+    expect(res.body.data.plans.length).toBe(6);
+  });
+
+  it('handles customer registration, login, /me profile, and JWT guard', async () => {
+    await request(app).get('/api/v1/auth/me').expect(401);
+
+    const regRes = await request(app)
+      .post('/api/v1/auth/register')
+      .send({
+        fullName: 'أحمد محمود',
+        email: 'ahmed.customer@example.com',
+        phone: '01273872335',
+        password: 'Password123',
+      })
+      .expect(201);
+
+    expect(regRes.body.ok).toBe(true);
+    expect(regRes.body.data.user.email).toBe('ahmed.customer@example.com');
+    expect(regRes.body.data.token).toBeTruthy();
+
+    // Duplicate email rejected with 409
+    await request(app)
+      .post('/api/v1/auth/register')
+      .send({
+        fullName: 'أحمد محمود',
+        email: 'ahmed.customer@example.com',
+        phone: '01273872335',
+        password: 'Password123',
+      })
+      .expect(409);
+
+    const loginRes = await request(app)
+      .post('/api/v1/auth/login')
+      .send({
+        email: 'ahmed.customer@example.com',
+        password: 'Password123',
+      })
+      .expect(200);
+
+    customerToken = loginRes.body.data.token;
+
+    const meRes = await request(app)
+      .get('/api/v1/auth/me')
+      .set('Authorization', `Bearer ${customerToken}`)
+      .expect(200);
+
+    expect(meRes.body.data.user.fullName).toBe('أحمد محمود');
+  });
+
+  it('creates persisted inspection/contract appointments and lists them for the customer', async () => {
+    const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+
+    const createRes = await request(app)
+      .post('/api/v1/appointments')
+      .set('Authorization', `Bearer ${customerToken}`)
+      .send({
+        purpose: 'contract',
+        vehicleId: 'mb-c180-amg-2025',
+        variantName: 'C180 AMG Line — استيراد لم ترخص',
+        branchId: 'ismailia',
+        preferredDate: tomorrow,
+        preferredTime: '01:00 م – 04:00 م',
+        customerName: 'أحمد محمود',
+        customerPhone: '01273872335',
+        purchasePreference: 'installment',
+        notes: 'خطة تقسيط 36 شهراً بمقدم 40%',
+      })
+      .expect(201);
+
+    expect(createRes.body.data.referenceId).toMatch(/^GB-CONT-\d{6}$/);
+    expect(createRes.body.data.isSimulated).toBe(false);
+
+    const myRes = await request(app)
+      .get('/api/v1/appointments/my')
+      .set('Authorization', `Bearer ${customerToken}`)
+      .expect(200);
+
+    expect(myRes.body.data.length).toBe(1);
+    expect(myRes.body.data[0].vehicleId).toBe('mb-c180-amg-2025');
+  });
+
+  it('persists contact inquiries and supports customer favorites', async () => {
+    const inqRes = await request(app)
+      .post('/api/v1/inquiries')
+      .send({
+        customerName: 'كريم علي',
+        customerPhone: '01000377523',
+        message: 'أرغب في الاستفسار عن عروض التقسيط لسيارة مرسيدس C180',
+      })
+      .expect(201);
+
+    expect(inqRes.body.data.referenceId).toMatch(/^GB-INQ-\d{6}$/);
+
+    await request(app)
+      .post('/api/v1/favorites/mb-c180-amg-2025')
+      .set('Authorization', `Bearer ${customerToken}`)
+      .expect(201);
+
+    const favRes = await request(app)
+      .get('/api/v1/favorites')
+      .set('Authorization', `Bearer ${customerToken}`)
+      .expect(200);
+    expect(favRes.body.data.map((f: { vehicleId: string }) => f.vehicleId)).toContain(
+      'mb-c180-amg-2025'
+    );
+
+    await request(app)
+      .delete('/api/v1/favorites/mb-c180-amg-2025')
+      .set('Authorization', `Bearer ${customerToken}`)
+      .expect(200);
+  });
+
+  it('enforces admin role guard and records price history automatically on admin price update', async () => {
+    // Regular customer gets 403 on admin endpoints
+    await request(app)
+      .get('/api/v1/appointments')
+      .set('Authorization', `Bearer ${customerToken}`)
+      .expect(403);
+
+    const adminLogin = await request(app)
+      .post('/api/v1/auth/login')
+      .send({
+        email: env.adminEmail,
+        password: env.adminPassword,
+      })
+      .expect(200);
+
+    adminToken = adminLogin.body.data.token;
+
+    const patchRes = await request(app)
+      .patch('/api/v1/vehicles/mb-c180-amg-2025')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ priceEGP: 3700000 })
+      .expect(200);
+
+    expect(patchRes.body.data.priceEGP).toBe(3700000);
+    expect(patchRes.body.data.priceHistory[0].changeAmountEGP).toBe(50000);
+  });
+});
