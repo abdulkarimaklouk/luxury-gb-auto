@@ -1,18 +1,19 @@
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import {
+  fetchCurrentUserWithApi,
   getCurrentSimulatedUser,
-  loginSimulatedUser,
-  logoutSimulatedUser,
-  registerSimulatedUser,
+  loginUserWithApi,
+  logoutUserWithApi,
+  registerUserWithApi,
 } from '../services/authService';
 import type { LoginInput, RegisterInput, SimulatedUser } from '../types/auth';
 
 interface AuthContextValue {
   user: SimulatedUser | null;
   isAuthenticated: boolean;
-  login: (input: LoginInput) => { ok: boolean; error?: string };
-  register: (input: RegisterInput) => { ok: boolean; error?: string };
-  logout: () => void;
+  login: (input: LoginInput) => Promise<{ ok: boolean; error?: string }>;
+  register: (input: RegisterInput) => Promise<{ ok: boolean; error?: string }>;
+  logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -20,8 +21,18 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<SimulatedUser | null>(() => getCurrentSimulatedUser());
 
-  const login = (input: LoginInput) => {
-    const res = loginSimulatedUser(input);
+  useEffect(() => {
+    let active = true;
+    fetchCurrentUserWithApi().then((freshUser) => {
+      if (active) setUser(freshUser);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const login = async (input: LoginInput) => {
+    const res = await loginUserWithApi(input);
     if (res.user) {
       setUser(res.user);
       return { ok: true };
@@ -29,8 +40,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { ok: false, error: res.error };
   };
 
-  const register = (input: RegisterInput) => {
-    const res = registerSimulatedUser(input);
+  const register = async (input: RegisterInput) => {
+    const res = await registerUserWithApi(input);
     if (res.user) {
       setUser(res.user);
       return { ok: true };
@@ -38,8 +49,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { ok: false, error: res.error };
   };
 
-  const logout = () => {
-    logoutSimulatedUser();
+  const logout = async () => {
+    await logoutUserWithApi();
     setUser(null);
   };
 

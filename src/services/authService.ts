@@ -1,4 +1,5 @@
 import type { LoginInput, RegisterInput, SimulatedUser } from '../types/auth';
+import { ApiError, ApiNetworkError, apiRequest, setStoredAuthToken } from './apiClient';
 import { isValidEgyptianPhone } from './appointmentService';
 
 /**
@@ -135,4 +136,82 @@ export function loginSimulatedUser(input: LoginInput): {
 
 export function logoutSimulatedUser() {
   writeSession(null);
+  setStoredAuthToken(null);
+}
+
+/**
+ * Real Express.js JWT authentication helpers (with graceful local fallback if API is offline).
+ */
+export async function registerUserWithApi(input: RegisterInput): Promise<{
+  user?: SimulatedUser;
+  error?: string;
+}> {
+  try {
+    const res = await apiRequest<{ user: SimulatedUser; token: string }>('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
+    const user: SimulatedUser = { ...res.user, isSimulated: false };
+    setStoredAuthToken(res.token);
+    writeSession(user);
+    return { user };
+  } catch (err) {
+    if (err instanceof ApiError) {
+      return { error: err.message };
+    }
+    if (err instanceof ApiNetworkError) {
+      return registerSimulatedUser(input);
+    }
+    return { error: 'تعذر إنشاء الحساب حالياً.' };
+  }
+}
+
+export async function loginUserWithApi(input: LoginInput): Promise<{
+  user?: SimulatedUser;
+  error?: string;
+}> {
+  try {
+    const res = await apiRequest<{ user: SimulatedUser; token: string }>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
+    const user: SimulatedUser = { ...res.user, isSimulated: false };
+    setStoredAuthToken(res.token);
+    writeSession(user);
+    return { user };
+  } catch (err) {
+    if (err instanceof ApiError) {
+      return { error: err.message };
+    }
+    if (err instanceof ApiNetworkError) {
+      return loginSimulatedUser(input);
+    }
+    return { error: 'تعذر تسجيل الدخول حالياً.' };
+  }
+}
+
+export async function fetchCurrentUserWithApi(): Promise<SimulatedUser | null> {
+  try {
+    const res = await apiRequest<{ user: SimulatedUser }>('/auth/me');
+    const user: SimulatedUser = { ...res.user, isSimulated: false };
+    writeSession(user);
+    return user;
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 401) {
+      const cached = getCurrentSimulatedUser();
+      if (cached?.isSimulated) return cached;
+      logoutSimulatedUser();
+      return null;
+    }
+    return getCurrentSimulatedUser();
+  }
+}
+
+export async function logoutUserWithApi(): Promise<void> {
+  try {
+    await apiRequest('/auth/logout', { method: 'POST' });
+  } catch {
+    // Always clear local session even if API is unreachable
+  }
+  logoutSimulatedUser();
 }

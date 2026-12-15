@@ -18,6 +18,7 @@ export function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
@@ -29,7 +30,7 @@ export function LoginPage() {
     return value.length > 0 ? undefined : 'يُرجى إدخال كلمة المرور.';
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitError(null);
 
@@ -48,7 +49,9 @@ export function LoginPage() {
       return;
     }
 
-    const res = login({ email, password });
+    setSubmitting(true);
+    const res = await login({ email, password });
+    setSubmitting(false);
     if (res.ok) {
       navigate(redirectTarget, { replace: true });
     } else {
@@ -75,8 +78,8 @@ export function LoginPage() {
         <div className="rounded-xl border border-[#E4E4E1] bg-white p-4 flex items-start gap-3 text-xs text-[#52525B]">
           <Info className="h-4 w-4 text-[#C5A059] shrink-0 mt-0.5" aria-hidden="true" />
           <p className="leading-relaxed">
-            تنبيه: هذا نظام دخول <strong className="text-[#0A0A0A]">محاكى على الواجهة الأمامية</strong>{' '}
-            (بدون خادم خلفي أو حماية إنتاجية) لعرض تجربة حساب العميل محلياً.
+            تسجيل الدخول مرتبط بخادم <strong className="text-[#0A0A0A]">Luxury GB Auto API</strong>{' '}
+            بمصادقة JWT آمنة لحفظ حسابك ومتابعة حجوزات المعاينة والتعاقد.
           </p>
         </div>
 
@@ -157,9 +160,9 @@ export function LoginPage() {
             }}
           />
 
-          <Button type="submit" variant="primary" size="lg" className="w-full">
+          <Button type="submit" variant="primary" size="lg" className="w-full" disabled={submitting}>
             <LogIn className="h-5 w-5 text-[#C5A059]" aria-hidden="true" />
-            <span>دخول إلى الحساب</span>
+            <span>{submitting ? 'جاري تسجيل الدخول...' : 'دخول إلى الحساب'}</span>
           </Button>
 
           <p className="text-center text-sm text-[#52525B] pt-2">

@@ -12,7 +12,7 @@ import {
 import { Button } from '../components/ui/Button';
 import { TextareaField, TextField } from '../components/ui/FormControls';
 import { DEALERSHIP_CONFIG } from '../config/dealership';
-import { isValidEgyptianPhone } from '../services/appointmentService';
+import { isValidEgyptianPhone, submitInquiryWithApi } from '../services/appointmentService';
 import { buildGeneralInquiryMessage, buildWhatsAppUrl } from '../utils/whatsapp';
 
 export function ContactPage() {
@@ -21,7 +21,8 @@ export function ContactPage() {
   const [phone, setPhone] = useState('');
   const [message, setMessage] = useState('');
   const [errors, setErrors] = useState<{ name?: string; phone?: string; message?: string }>({});
-  const [submitted, setSubmitted] = useState(false);
+  const [submittedRef, setSubmittedRef] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   const nameRef = useRef<HTMLInputElement>(null);
   const phoneRef = useRef<HTMLInputElement>(null);
@@ -35,7 +36,7 @@ export function ContactPage() {
     return next;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const nextErrors = validate();
     setErrors(nextErrors);
@@ -44,7 +45,17 @@ export function ContactPage() {
     if (nextErrors.phone) return phoneRef.current?.focus();
     if (nextErrors.message) return msgRef.current?.focus();
 
-    setSubmitted(true);
+    setSubmitting(true);
+    try {
+      const res = await submitInquiryWithApi({
+        customerName: name.trim(),
+        customerPhone: phone.trim(),
+        message: message.trim(),
+      });
+      setSubmittedRef(res.referenceId);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -171,12 +182,15 @@ export function ContactPage() {
 
         {/* Direct Inquiry Form */}
         <div className="lg:col-span-6">
-          {submitted ? (
+          {submittedRef ? (
             <div className="rounded-xl border border-[#E4E4E1] border-t-4 border-t-[#C5A059] bg-white p-8 space-y-5 shadow-sm">
               <CheckCircle2 className="h-10 w-10 text-[#0F5132]" aria-hidden="true" />
               <h2 className="text-2xl font-bold text-[#0A0A0A]">
-                تم تجهيز استفسارك بنجاح (نموذج تجريبي)
+                تم تسجيل استفسارك بنجاح
               </h2>
+              <p className="text-xs font-semibold text-[#9A7835] tabular-nums" dir="ltr">
+                Reference: {submittedRef}
+              </p>
               <p className="text-sm text-[#52525B] leading-relaxed">
                 لإرسال استفسارك مباشرة إلى فريق مبيعات Luxury GB Auto، اضغط على زر الإرسال عبر
                 واتساب أدناه أو اتصل بأحد الأرقام الرسمية.
@@ -196,7 +210,7 @@ export function ContactPage() {
                 </Button>
                 <Button
                   onClick={() => {
-                    setSubmitted(false);
+                    setSubmittedRef(null);
                     setMessage('');
                   }}
                   variant="secondary"
@@ -271,9 +285,9 @@ export function ContactPage() {
                 }}
               />
 
-              <Button type="submit" variant="primary" size="lg" className="w-full">
+              <Button type="submit" variant="primary" size="lg" className="w-full" disabled={submitting}>
                 <Send className="h-4 w-4 text-[#C5A059]" aria-hidden="true" />
-                <span>إرسال الاستفسار</span>
+                <span>{submitting ? 'جاري إرسال الاستفسار...' : 'إرسال الاستفسار'}</span>
               </Button>
             </form>
           )}

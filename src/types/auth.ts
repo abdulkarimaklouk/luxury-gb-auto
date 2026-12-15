@@ -3,8 +3,9 @@ export interface SimulatedUser {
   fullName: string;
   email: string;
   phone: string;
+  role?: 'customer' | 'admin';
   createdAt: string;
-  isSimulated: true;
+  isSimulated?: boolean;
 }
 
 export interface RegisterInput {

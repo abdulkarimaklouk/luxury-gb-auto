@@ -28,6 +28,7 @@ export function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<RegisterErrors>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   const nameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
@@ -45,7 +46,7 @@ export function RegisterPage() {
     return next;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitError(null);
     const nextErrors = validateAll();
@@ -57,7 +58,9 @@ export function RegisterPage() {
     if (nextErrors.password) return passwordRef.current?.focus();
     if (nextErrors.confirmPassword) return confirmRef.current?.focus();
 
-    const res = register({ fullName, email, phone, password });
+    setSubmitting(true);
+    const res = await register({ fullName, email, phone, password });
+    setSubmitting(false);
     if (res.ok) {
       navigate('/account', { replace: true });
     } else {
@@ -84,8 +87,8 @@ export function RegisterPage() {
         <div className="rounded-xl border border-[#E4E4E1] bg-white p-4 flex items-start gap-3 text-xs text-[#52525B]">
           <Info className="h-4 w-4 text-[#C5A059] shrink-0 mt-0.5" aria-hidden="true" />
           <p className="leading-relaxed">
-            ملاحظة: يتم حفظ بيانات الحساب التجريبي محلياً في المتصفح (Simulated Auth) لأغراض العرض
-            والتجربة فقط.
+            يتم حفظ حسابك في قاعدة بيانات خادم المعرض بكلمة مرور مشفّرة (bcrypt) وجلسة JWT لتسهيل
+            متابعة حجوزاتك.
           </p>
         </div>
 
@@ -212,9 +215,9 @@ export function RegisterPage() {
             }}
           />
 
-          <Button type="submit" variant="primary" size="lg" className="w-full">
+          <Button type="submit" variant="primary" size="lg" className="w-full" disabled={submitting}>
             <UserPlus className="h-5 w-5 text-[#C5A059]" aria-hidden="true" />
-            <span>إنشاء الحساب</span>
+            <span>{submitting ? 'جاري إنشاء الحساب...' : 'إنشاء الحساب'}</span>
           </Button>
 
           <p className="text-center text-sm text-[#52525B] pt-2">

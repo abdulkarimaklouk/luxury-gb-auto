@@ -1,5 +1,6 @@
 import { DEALERSHIP_CONFIG } from '../config/dealership';
 import type { AppointmentRecord, AppointmentRequest } from '../types/booking';
+import { ApiNetworkError, apiRequest } from './apiClient';
 
 const STORAGE_KEY = 'luxury_gb_appointments_v1';
 
@@ -113,4 +114,62 @@ export function submitAppointment(request: AppointmentRequest): AppointmentRecor
   }
 
   return record;
+}
+
+/**
+ * Submit appointment to Express.js API (persisted in SQLite), falling back locally if offline.
+ */
+export async function submitAppointmentWithApi(
+  request: AppointmentRequest
+): Promise<AppointmentRecord> {
+  try {
+    const saved = await apiRequest<AppointmentRecord>('/appointments', {
+      method: 'POST',
+      body: JSON.stringify(request),
+    });
+    if (typeof window !== 'undefined') {
+      const existing = getStoredAppointments();
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify([saved, ...existing]));
+    }
+    return saved;
+  } catch (err) {
+    if (err instanceof ApiNetworkError) {
+      return submitAppointment(request);
+    }
+    throw err;
+  }
+}
+
+export async function fetchMyAppointmentsWithApi(
+  email?: string,
+  phone?: string
+): Promise<AppointmentRecord[]> {
+  try {
+    return await apiRequest<AppointmentRecord[]>('/appointments/my');
+  } catch {
+    return getAppointmentsForUser(email, phone);
+  }
+}
+
+export async function submitInquiryWithApi(input: {
+  customerName: string;
+  customerPhone: string;
+  message: string;
+  vehicleId?: string;
+}): Promise<{ referenceId: string; persistedOnServer: boolean }> {
+  try {
+    const res = await apiRequest<{ referenceId: string }>('/inquiries', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
+    return { referenceId: res.referenceId, persistedOnServer: true };
+  } catch (err) {
+    if (err instanceof ApiNetworkError) {
+      return {
+        referenceId: `GB-INQ-${Math.floor(100000 + Math.random() * 900000)}`,
+        persistedOnServer: false,
+      };
+    }
+    throw err;
+  }
 }

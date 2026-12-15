@@ -29,6 +29,6 @@ export interface AppointmentRequest {
 export interface AppointmentRecord extends AppointmentRequest {
   referenceId: string;
   createdAt: string;
-  status: 'pending_confirmation';
-  isSimulated: true;
+  status: 'pending_confirmation' | 'confirmed' | 'completed' | 'cancelled';
+  isSimulated?: boolean;
 }

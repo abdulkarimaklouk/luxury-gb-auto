@@ -1,20 +1,37 @@
+import { useEffect, useState } from 'react';
 import { CalendarCheck, FileSignature, Info, LogOut, Mail, Phone, User } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/StateViews';
 import { useAuth } from '../context/AuthContext';
-import { getAppointmentsForUser } from '../services/appointmentService';
+import {
+  fetchMyAppointmentsWithApi,
+  getAppointmentsForUser,
+} from '../services/appointmentService';
+import type { AppointmentRecord } from '../types/booking';
 
 export function AccountPage() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const [appointments, setAppointments] = useState<AppointmentRecord[]>(() =>
+    user ? getAppointmentsForUser(user.email, user.phone) : []
+  );
+
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    fetchMyAppointmentsWithApi(user.email, user.phone).then((rows) => {
+      if (active) setAppointments(rows);
+    });
+    return () => {
+      active = false;
+    };
+  }, [user]);
 
   if (!user) return null;
 
-  const appointments = getAppointmentsForUser(user.email, user.phone);
-
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     navigate('/', { replace: true });
   };
 
@@ -28,7 +45,9 @@ export function AccountPage() {
               <User className="h-8 w-8" aria-hidden="true" />
             </div>
             <div>
-              <span className="text-xs font-semibold text-[#C5A059]">حساب عميل (محاكى محلياً)</span>
+              <span className="text-xs font-semibold text-[#C5A059]">
+                {user.isSimulated ? 'حساب عميل (محلي)' : 'حساب عميل موثّق — Luxury GB Auto'}
+              </span>
               <h1 className="text-2xl sm:text-3xl font-bold text-white mt-0.5">{user.fullName}</h1>
               <div className="mt-2 flex flex-wrap gap-4 text-xs sm:text-sm text-[#A1A1AA]">
                 <span className="inline-flex items-center gap-1.5" dir="ltr">
@@ -51,10 +70,11 @@ export function AccountPage() {
 
         <div className="rounded-xl border border-[#E4E4E1] bg-white p-4 flex items-start gap-3 text-xs text-[#52525B]">
           <Info className="h-4 w-4 text-[#C5A059] shrink-0 mt-0.5" aria-hidden="true" />
-          <p>
-            هذه الصفحة تعرض جلسة مستخدم محاكاة وسجل الطلبات المسجلة محلياً على هذا المتصفح فقط دون
-            اتصال بخادم خارجي.
-          </p>
+            <p>
+              {user.isSimulated
+                ? 'هذه الصفحة تعرض الجلسة المحلية وسجل الحجوزات المخزنة على هذا المتصفح.'
+                : 'بيانات حسابك وحجوزات المعاينة والعقود مرتبطة مباشرة بقاعدة بيانات خادم Luxury GB Auto.'}
+            </p>
         </div>
 
         {/* Appointment Requests History */}

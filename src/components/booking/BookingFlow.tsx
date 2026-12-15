@@ -13,7 +13,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { DEALERSHIP_CONFIG } from '../../config/dealership';
 import {
   getExternalBookingDestination,
-  submitAppointment,
+  submitAppointmentWithApi,
   validateAppointmentForm,
   type AppointmentFormErrors,
 } from '../../services/appointmentService';
@@ -91,6 +91,8 @@ export function BookingFlow({
   const [errors, setErrors] = useState<AppointmentFormErrors>({});
   const [step, setStep] = useState<'form' | 'review' | 'confirmed'>('form');
   const [confirmedRecord, setConfirmedRecord] = useState<AppointmentRecord | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const vehicleSelectRef = useRef<HTMLSelectElement>(null);
   const dateInputRef = useRef<HTMLInputElement>(null);
@@ -160,26 +162,34 @@ export function BookingFlow({
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleConfirmSubmit = () => {
-    const record = submitAppointment({
-      purpose,
-      vehicleId: selectedVehicleId,
-      vehicleTitle,
-      vehiclePriceDisplay,
-      variantName: variantParam || selectedVehicle?.trim,
-      branchId,
-      branchNameAr: selectedBranch.nameAr,
-      preferredDate,
-      preferredTime,
-      customerName: customerName.trim(),
-      customerPhone: customerPhone.trim(),
-      customerEmail: defaultCustomerEmail || undefined,
-      purchasePreference: purpose === 'contract' ? purchasePreference : undefined,
-      notes: notes.trim() || undefined,
-    });
-    setConfirmedRecord(record);
-    setStep('confirmed');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  const handleConfirmSubmit = async () => {
+    setSubmitting(true);
+    setSubmitError(null);
+    try {
+      const record = await submitAppointmentWithApi({
+        purpose,
+        vehicleId: selectedVehicleId,
+        vehicleTitle,
+        vehiclePriceDisplay,
+        variantName: variantParam || selectedVehicle?.trim,
+        branchId,
+        branchNameAr: selectedBranch.nameAr,
+        preferredDate,
+        preferredTime,
+        customerName: customerName.trim(),
+        customerPhone: customerPhone.trim(),
+        customerEmail: defaultCustomerEmail || undefined,
+        purchasePreference: purpose === 'contract' ? purchasePreference : undefined,
+        notes: notes.trim() || undefined,
+      });
+      setConfirmedRecord(record);
+      setStep('confirmed');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : 'تعذر حفظ الموعد حالياً.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -255,10 +265,12 @@ export function BookingFlow({
               </div>
               <div>
                 <span className="text-xs font-semibold text-[#0F5132]">
-                  تم تسجيل طلب الحجز بنجاح (محاكاة واجهة أمامية)
+                  {confirmedRecord.isSimulated
+                    ? 'تم تسجيل طلب الحجز بنجاح (وضع محلي)'
+                    : 'تم حفظ طلب الحجز في خادم Luxury GB Auto بنجاح'}
                 </span>
                 <h2 className="text-2xl font-bold text-[#0A0A0A] mt-1">
-                  رقم المرجع التجريبي:{' '}
+                  رقم المرجع:{' '}
                   <span dir="ltr" className="text-[#9A7835] tabular-nums">
                     {confirmedRecord.referenceId}
                   </span>
@@ -641,10 +653,24 @@ export function BookingFlow({
                     </div>
                   )}
 
+                  {submitError && (
+                    <div
+                      role="alert"
+                      className="rounded-lg border border-[#FCA5A5] bg-[#FEF2F2] px-4 py-3 text-sm text-[#B91C1C]"
+                    >
+                      {submitError}
+                    </div>
+                  )}
+
                   <div className="flex flex-wrap gap-3 pt-2">
-                    <Button onClick={handleConfirmSubmit} variant="primary" size="lg">
+                    <Button
+                      onClick={handleConfirmSubmit}
+                      variant="primary"
+                      size="lg"
+                      disabled={submitting}
+                    >
                       <CheckCircle2 className="h-5 w-5 text-[#C5A059]" aria-hidden="true" />
-                      <span>تأكيد إرسال الطلب</span>
+                      <span>{submitting ? 'جاري حفظ الموعد...' : 'تأكيد إرسال الطلب'}</span>
                     </Button>
                     <Button onClick={() => setStep('form')} variant="secondary" size="lg">
                       <Pencil className="h-4 w-4" aria-hidden="true" />
