@@ -5,6 +5,8 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import helmet from 'helmet';
 import morgan from 'morgan';
 import { env } from './config';
+import { createInstallmentsRouter } from './routes/installments';
+import { createVehiclesRouter } from './routes/vehicles';
 
 export class HttpError extends Error {
   statusCode: number;
@@ -60,6 +62,10 @@ export function createApp(db: DatabaseSync) {
       },
     });
   });
+
+  // Core API routes
+  app.use('/api/v1/vehicles', createVehiclesRouter(db));
+  app.use('/api/v1/installments', createInstallmentsRouter(db));
 
   // 404 handler for unknown API routes
   app.use('/api', (_req, _res, next) => {
