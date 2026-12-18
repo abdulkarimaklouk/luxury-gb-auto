@@ -13,5 +13,5 @@
     "resolveJsonModule": true,
     "noEmit": true
   },
-  "include": ["server/**/*.ts", "src/config/dealership.ts", "src/types/**/*.ts", "src/data/vehicles.ts", "src/utils/installmentCalculator.ts", "src/utils/formatters.ts", "src/utils/vehicleFilters.ts"]
+  "include": ["api/**/*.ts", "server/**/*.ts", "src/config/dealership.ts", "src/types/**/*.ts", "src/data/vehicles.ts", "src/utils/installmentCalculator.ts", "src/utils/formatters.ts", "src/utils/vehicleFilters.ts"]
 }
