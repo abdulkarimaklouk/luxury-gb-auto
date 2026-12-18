@@ -73,14 +73,19 @@ export async function apiRequest<T>(
     throw new ApiNetworkError();
   }
 
+  const contentType = res.headers.get('content-type') ?? '';
+  const isJsonResponse = contentType.includes('application/json');
+
+  // Non-JSON replies (e.g. Vercel static 404 HTML, proxy error pages) mean no live API is reachable
+  if (!isJsonResponse) {
+    throw new ApiNetworkError();
+  }
+
   let body: ApiResponseEnvelope<T> | null = null;
   try {
     body = (await res.json()) as ApiResponseEnvelope<T>;
   } catch {
-    // Non-JSON proxy error (e.g., backend server offline -> Vite 500/502)
-    if (res.status >= 500) {
-      throw new ApiNetworkError();
-    }
+    throw new ApiNetworkError();
   }
 
   if (!res.ok || !body?.ok) {

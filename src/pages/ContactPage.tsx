@@ -23,6 +23,7 @@ export function ContactPage() {
   const [errors, setErrors] = useState<{ name?: string; phone?: string; message?: string }>({});
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const nameRef = useRef<HTMLInputElement>(null);
   const phoneRef = useRef<HTMLInputElement>(null);
@@ -46,6 +47,7 @@ export function ContactPage() {
     if (nextErrors.message) return msgRef.current?.focus();
 
     setSubmitting(true);
+    setSubmitError(null);
     try {
       const res = await submitInquiryWithApi({
         customerName: name.trim(),
@@ -53,6 +55,12 @@ export function ContactPage() {
         message: message.trim(),
       });
       setSubmittedRef(res.referenceId);
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error
+          ? err.message
+          : 'تعذر إرسال الاستفسار حالياً، يُرجى المحاولة مجدداً أو التواصل عبر واتساب.'
+      );
     } finally {
       setSubmitting(false);
     }
@@ -235,6 +243,15 @@ export function ContactPage() {
                   املأ البيانات التالية لتجهيز رسالتك وتوجيهها مباشرة لفريق المبيعات.
                 </p>
               </div>
+
+              {submitError && (
+                <div
+                  role="alert"
+                  className="rounded-lg border border-[#FCA5A5] bg-[#FEF2F2] px-4 py-3 text-sm text-[#B91C1C]"
+                >
+                  {submitError}
+                </div>
+              )}
 
               <TextField
                 ref={nameRef}
