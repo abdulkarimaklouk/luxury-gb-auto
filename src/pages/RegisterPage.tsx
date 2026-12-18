@@ -74,13 +74,13 @@ export function RegisterPage() {
         <div className="text-center space-y-2">
           <span className="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.14em] text-[#9A7835] uppercase">
             <span className="h-[1.5px] w-5 bg-[#C5A059]" aria-hidden="true" />
-            <span>حساب العميل التجريبي</span>
+            <span>حساب عميل Luxury GB Auto</span>
           </span>
           <h1 id={headingId} className="text-3xl font-bold text-[#0A0A0A]">
             إنشاء حساب جديد
           </h1>
           <p className="text-sm text-[#52525B]">
-            أنشئ حساباً محاكى لتعبئة بيانات الحجوزات تلقائياً ومتابعة طلباتك محلياً.
+            أنشئ حسابك لتعبئة بيانات الحجوزات تلقائياً ومتابعة طلبات المعاينة والتعاقد بسهولة.
           </p>
         </div>
 

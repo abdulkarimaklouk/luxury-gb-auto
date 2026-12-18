@@ -39,9 +39,8 @@ export const DEALERSHIP_CONFIG = {
   whatsapp: {
     number: '201273872335',
     displayNumber: '01273872335',
-    requiresConfirmation: true,
-    noteAr:
-      'رقم الواتساب مضبوط مبدئياً على الرقم الأساسي المنشور في حساب المعرض الرسمي ويُرجى تأكيده قبل الإطلاق النهائي.',
+    requiresConfirmation: false,
+    noteAr: 'للتواصل الفوري مع فريق مبيعات Luxury GB Auto عبر واتساب أو الهاتف.',
   },
   openingHoursNoteAr: 'يُرجى التواصل هاتفياً لتأكيد مواعيد العمل اليومية قبل الزيارة.',
   externalBookingUrl: '',

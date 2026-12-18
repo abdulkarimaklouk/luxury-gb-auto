@@ -85,7 +85,7 @@ export function Footer() {
               </li>
               <li>
                 <Link to="/auth/login" className="hover:text-white transition-colors">
-                  حساب العميل (تجريبي)
+                  حساب العميل
                 </Link>
               </li>
             </ul>
@@ -135,8 +135,8 @@ export function Footer() {
         <div className="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#A1A1AA]/80">
           <p>© {new Date().getFullYear()} Luxury GB Auto. جميع الحقوق محفوظة.</p>
           <p>
-            ملاحظة: بعض السيارات والأسعار وأنظمة الحجز والدخول معروضة كبيانات توضيحية قابلة للربط
-            المستقبلي مع النظام المباشر للمعرض.
+            الأسعار الاسترشادية وخطط التقسيط المعروضة تخضع للتأكيد النهائي عند التواصل مع فريق
+            المعرض.
           </p>
         </div>
       </div>

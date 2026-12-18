@@ -65,13 +65,13 @@ export function LoginPage() {
         <div className="text-center space-y-2">
           <span className="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.14em] text-[#9A7835] uppercase">
             <span className="h-[1.5px] w-5 bg-[#C5A059]" aria-hidden="true" />
-            <span>بوابة العميل التجريبية</span>
+            <span>بوابة عملاء Luxury GB Auto</span>
           </span>
           <h1 id={headingId} className="text-3xl font-bold text-[#0A0A0A]">
             تسجيل الدخول
           </h1>
           <p className="text-sm text-[#52525B]">
-            سجل دخولك لمتابعة طلبات المعاينة ومواعيد التعاقد المسجلة على متصفحك.
+            سجل دخولك لمتابعة طلبات المعاينة ومواعيد التعاقد الخاصة بك.
           </p>
         </div>
 
@@ -166,7 +166,7 @@ export function LoginPage() {
           </Button>
 
           <p className="text-center text-sm text-[#52525B] pt-2">
-            ليس لديك حساب تجريبي بعد؟{' '}
+            ليس لديك حساب بعد؟{' '}
             <Link to="/auth/register" className="text-[#0A0A0A] font-semibold hover:underline">
               إنشاء حساب جديد
             </Link>
