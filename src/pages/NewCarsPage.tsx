@@ -1,14 +1,25 @@
+import { useEffect, useState } from 'react';
 import { VehicleCatalogView } from '../components/vehicles/VehicleCatalogView';
-import {
-  getBestSellingVehicles,
-  getFeaturedVehicles,
-  getVehiclesByCondition,
-} from '../services/vehicleService';
+import { fetchVehiclesFromApi, getVehiclesByCondition } from '../services/vehicleService';
+import type { VehicleRecord } from '../types/vehicle';
 
 export function NewCarsPage() {
-  const newVehicles = getVehiclesByCondition('new');
-  const featured = getFeaturedVehicles('new');
-  const bestSelling = getBestSellingVehicles('new');
+  const [newVehicles, setNewVehicles] = useState<VehicleRecord[]>(() =>
+    getVehiclesByCondition('new')
+  );
+
+  useEffect(() => {
+    let active = true;
+    fetchVehiclesFromApi('new').then((items) => {
+      if (active && items.length > 0) setNewVehicles(items);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const featured = newVehicles.filter((v) => v.featured);
+  const bestSelling = newVehicles.filter((v) => v.bestSellerDemo);
 
   return (
     <VehicleCatalogView

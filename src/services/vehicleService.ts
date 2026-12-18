@@ -1,5 +1,6 @@
 import { VEHICLES_CATALOG } from '../data/vehicles';
 import type { VehicleCondition, VehicleRecord } from '../types/vehicle';
+import { apiRequest } from './apiClient';
 
 export function getAllVehicles(): VehicleRecord[] {
   return VEHICLES_CATALOG;
@@ -23,4 +24,37 @@ export function getBestSellingVehicles(condition?: VehicleCondition): VehicleRec
   return VEHICLES_CATALOG.filter(
     (vehicle) => vehicle.bestSellerDemo && (!condition || vehicle.condition === condition)
   );
+}
+
+/**
+ * Live Express.js API catalog fetchers (fall back cleanly to local catalog when API is offline).
+ */
+export async function fetchVehiclesFromApi(
+  condition?: VehicleCondition
+): Promise<VehicleRecord[]> {
+  try {
+    const query = condition ? `?condition=${condition}` : '';
+    const data = await apiRequest<{ items: VehicleRecord[] }>(`/vehicles${query}`);
+    return data.items;
+  } catch {
+    return condition ? getVehiclesByCondition(condition) : getAllVehicles();
+  }
+}
+
+export async function fetchVehicleByIdFromApi(
+  id: string
+): Promise<VehicleRecord | undefined> {
+  try {
+    return await apiRequest<VehicleRecord>(`/vehicles/${encodeURIComponent(id)}`);
+  } catch {
+    return getVehicleById(id);
+  }
+}
+
+export async function fetchSimilarVehiclesFromApi(id: string): Promise<VehicleRecord[]> {
+  try {
+    return await apiRequest<VehicleRecord[]>(`/vehicles/${encodeURIComponent(id)}/similar`);
+  } catch {
+    return [];
+  }
 }

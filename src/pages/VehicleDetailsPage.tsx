@@ -9,12 +9,16 @@ import { VehicleInstallmentCalculator } from '../components/vehicles/VehicleInst
 import { VehicleInstallmentFaq } from '../components/vehicles/VehicleInstallmentFaq';
 import { VehiclePriceHistoryTable } from '../components/vehicles/VehiclePriceHistoryTable';
 import { VehiclePricingOverviewCard } from '../components/vehicles/VehiclePricingOverviewCard';
-import { getVehicleById } from '../services/vehicleService';
+import {
+  fetchVehicleByIdFromApi,
+  getVehicleById,
+} from '../services/vehicleService';
+import type { VehicleRecord } from '../types/vehicle';
 import { BODY_TYPE_LABELS_AR, formatMileage } from '../utils/formatters';
 
 export function VehicleDetailsPage() {
   const { id = '' } = useParams<{ id: string }>();
-  const vehicle = getVehicleById(id);
+  const [vehicle, setVehicle] = useState<VehicleRecord | undefined>(() => getVehicleById(id));
   const calculatorSectionRef = useRef<HTMLDivElement>(null);
 
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(
@@ -22,8 +26,26 @@ export function VehicleDetailsPage() {
   );
 
   useEffect(() => {
-    setSelectedVariantId(vehicle?.variants?.[0]?.id ?? null);
-  }, [vehicle]);
+    let active = true;
+    const initial = getVehicleById(id);
+    setVehicle(initial);
+    setSelectedVariantId(initial?.variants?.[0]?.id ?? null);
+
+    fetchVehicleByIdFromApi(id).then((liveVehicle) => {
+      if (active && liveVehicle) {
+        setVehicle(liveVehicle);
+        setSelectedVariantId((prev) =>
+          liveVehicle.variants?.some((v) => v.id === prev)
+            ? prev
+            : liveVehicle.variants?.[0]?.id ?? null
+        );
+      }
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [id]);
 
   if (!vehicle) {
     return (

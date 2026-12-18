@@ -1,15 +1,26 @@
+import { useEffect, useState } from 'react';
 import { ShieldCheck, Sparkles, Wrench } from 'lucide-react';
 import { VehicleCatalogView } from '../components/vehicles/VehicleCatalogView';
-import {
-  getBestSellingVehicles,
-  getFeaturedVehicles,
-  getVehiclesByCondition,
-} from '../services/vehicleService';
+import { fetchVehiclesFromApi, getVehiclesByCondition } from '../services/vehicleService';
+import type { VehicleRecord } from '../types/vehicle';
 
 export function UsedCarsPage() {
-  const usedVehicles = getVehiclesByCondition('used');
-  const featured = getFeaturedVehicles('used');
-  const bestSelling = getBestSellingVehicles('used');
+  const [usedVehicles, setUsedVehicles] = useState<VehicleRecord[]>(() =>
+    getVehiclesByCondition('used')
+  );
+
+  useEffect(() => {
+    let active = true;
+    fetchVehiclesFromApi('used').then((items) => {
+      if (active && items.length > 0) setUsedVehicles(items);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const featured = usedVehicles.filter((v) => v.featured);
+  const bestSelling = usedVehicles.filter((v) => v.bestSellerDemo);
 
   return (
     <div>

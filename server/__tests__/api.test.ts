@@ -201,4 +201,26 @@ describe('Luxury GB Auto Express.js Backend API', () => {
     expect(patchRes.body.data.priceEGP).toBe(3700000);
     expect(patchRes.body.data.priceHistory[0].changeAmountEGP).toBe(50000);
   });
+
+  it('serves dealership metadata with live stats, vehicle FAQs, and similar cars', async () => {
+    const dealershipRes = await request(app).get('/api/v1/dealership').expect(200);
+    expect(dealershipRes.body.data.branches.length).toBe(2);
+    expect(dealershipRes.body.data.stats.totalVehicles).toBe(20);
+    expect(dealershipRes.body.data.stats.newCount).toBe(10);
+    expect(dealershipRes.body.data.stats.usedCount).toBe(10);
+
+    const faqRes = await request(app)
+      .get('/api/v1/vehicles/toyota-corolla-2027-new/faqs?variantId=corolla-2027-elegance')
+      .expect(200);
+    expect(faqRes.body.data.items.length).toBe(6);
+    expect(faqRes.body.data.items[0].answerAr).toContain('243,000');
+
+    const similarRes = await request(app)
+      .get('/api/v1/vehicles/toyota-corolla-2027-new/similar')
+      .expect(200);
+    expect(similarRes.body.data.length).toBe(4);
+    expect(
+      similarRes.body.data.every((v: { id: string }) => v.id !== 'toyota-corolla-2027-new')
+    ).toBe(true);
+  });
 });

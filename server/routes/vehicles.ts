@@ -2,6 +2,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { Router } from 'express';
 import { z } from 'zod';
 import type { BodyType, VehicleCondition, VehicleRecord } from '../../src/types/vehicle';
+import { buildVehicleInstallmentFaqs } from '../../src/utils/installmentCalculator';
 import {
   computeBodyTypeCounts,
   DEFAULT_FILTER_STATE,
@@ -104,6 +105,59 @@ export function createVehiclesRouter(db: DatabaseSync): Router {
         bodyTypeCounts,
         filterOptions,
       },
+    });
+  });
+
+  // GET /api/v1/vehicles/:idOrSlug/faqs — Dynamic installment FAQ tailored to this vehicle
+  router.get('/:idOrSlug/faqs', (req, res, next) => {
+    const vehicle = loadVehicleByIdOrSlug(db, String(req.params.idOrSlug));
+    if (!vehicle) {
+      next(new HttpError(404, 'VEHICLE_NOT_FOUND', 'السيارة المطلوبة غير موجودة.'));
+      return;
+    }
+
+    const variantId = typeof req.query.variantId === 'string' ? req.query.variantId : '';
+    const variant = variantId
+      ? vehicle.variants?.find((v) => v.id === variantId) ?? null
+      : vehicle.variants?.[0] ?? null;
+
+    res.json({
+      ok: true,
+      data: {
+        vehicleId: vehicle.id,
+        variantId: variant?.id ?? null,
+        items: buildVehicleInstallmentFaqs(vehicle, variant),
+      },
+    });
+  });
+
+  // GET /api/v1/vehicles/:idOrSlug/similar — Up to 4 similar vehicles from live SQLite catalog
+  router.get('/:idOrSlug/similar', (req, res, next) => {
+    const vehicle = loadVehicleByIdOrSlug(db, String(req.params.idOrSlug));
+    if (!vehicle) {
+      next(new HttpError(404, 'VEHICLE_NOT_FOUND', 'السيارة المطلوبة غير موجودة.'));
+      return;
+    }
+
+    const basePrice = vehicle.priceEGP ?? 1000000;
+    const candidates = loadAllVehicles(db)
+      .filter((v) => v.id !== vehicle.id)
+      .map((candidate) => {
+        let score = 0;
+        if (candidate.condition === vehicle.condition) score += 3;
+        if (candidate.bodyType === vehicle.bodyType) score += 4;
+        if (candidate.brand === vehicle.brand) score += 2;
+        const priceDiffRatio = Math.abs((candidate.priceEGP ?? basePrice) - basePrice) / Math.max(1, basePrice);
+        if (priceDiffRatio <= 0.35) score += 2;
+        return { candidate, score };
+      })
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 4)
+      .map((entry) => entry.candidate);
+
+    res.json({
+      ok: true,
+      data: candidates,
     });
   });
 

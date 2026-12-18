@@ -8,6 +8,7 @@ import morgan from 'morgan';
 import { env } from './config';
 import { createAppointmentsRouter } from './routes/appointments';
 import { createAuthRouter } from './routes/auth';
+import { createDealershipRouter } from './routes/dealership';
 import { createFavoritesRouter } from './routes/favorites';
 import { createInquiriesRouter } from './routes/inquiries';
 import { createInstallmentsRouter } from './routes/installments';
@@ -83,6 +84,7 @@ export function createApp(db: DatabaseSync) {
     },
   });
 
+  app.use('/api/v1/dealership', createDealershipRouter(db));
   app.use('/api/v1/auth', authRateLimiter, createAuthRouter(db));
   app.use('/api/v1/vehicles', createVehiclesRouter(db));
   app.use('/api/v1/installments', createInstallmentsRouter(db));
