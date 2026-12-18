@@ -284,4 +284,63 @@ describe('Luxury GB Auto Express.js Backend API', () => {
     expect(myQuotesRes.body.data.length).toBe(1);
     expect(myQuotesRes.body.data[0].referenceId).toBe(quoteRes.body.data.referenceId);
   });
+
+  it('supports profile/password updates, live slot availability, and customer appointment cancellation', async () => {
+    // 1. Update customer profile
+    const profileRes = await request(app)
+      .patch('/api/v1/auth/me')
+      .set('Authorization', `Bearer ${customerToken}`)
+      .send({ fullName: 'أحمد محمود السيد', phone: '01222745648' })
+      .expect(200);
+
+    expect(profileRes.body.data.user.fullName).toBe('أحمد محمود السيد');
+    customerToken = profileRes.body.data.token;
+
+    // 2. Change password & verify login with new password
+    await request(app)
+      .patch('/api/v1/auth/password')
+      .set('Authorization', `Bearer ${customerToken}`)
+      .send({ currentPassword: 'Password123', newPassword: 'NewPassword456' })
+      .expect(200);
+
+    const reloginRes = await request(app)
+      .post('/api/v1/auth/login')
+      .send({ email: 'ahmed.customer@example.com', password: 'NewPassword456' })
+      .expect(200);
+    customerToken = reloginRes.body.data.token;
+
+    // 3. Check live slot availability on tomorrow's date (already has 1 contract booking on 01:00 - 04:00)
+    const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+    const availBefore = await request(app)
+      .get(`/api/v1/appointments/availability?branchId=ismailia&date=${tomorrow}`)
+      .expect(200);
+
+    const bookedSlot = availBefore.body.data.slots.find(
+      (s: { slot: string }) => s.slot === '01:00 م – 04:00 م'
+    );
+    expect(bookedSlot.bookedCount).toBe(1);
+    expect(bookedSlot.remaining).toBe(2);
+
+    // 4. Customer cancels their own appointment -> slot availability restores
+    const myRes = await request(app)
+      .get('/api/v1/appointments/my')
+      .set('Authorization', `Bearer ${customerToken}`)
+      .expect(200);
+    const refId = myRes.body.data[0].referenceId;
+
+    const cancelRes = await request(app)
+      .patch(`/api/v1/appointments/${refId}/cancel`)
+      .set('Authorization', `Bearer ${customerToken}`)
+      .expect(200);
+    expect(cancelRes.body.data.status).toBe('cancelled');
+
+    const availAfter = await request(app)
+      .get(`/api/v1/appointments/availability?branchId=ismailia&date=${tomorrow}`)
+      .expect(200);
+    const restoredSlot = availAfter.body.data.slots.find(
+      (s: { slot: string }) => s.slot === '01:00 م – 04:00 م'
+    );
+    expect(restoredSlot.bookedCount).toBe(0);
+    expect(restoredSlot.remaining).toBe(3);
+  });
 });

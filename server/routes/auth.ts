@@ -30,6 +30,22 @@ const loginSchema = z.object({
   password: z.string().min(1, 'يُرجى إدخال كلمة المرور.'),
 });
 
+const updateProfileSchema = z.object({
+  fullName: z.string().trim().min(3, 'يُرجى إدخال الاسم الكامل (3 أحرف على الأقل).').optional(),
+  phone: z
+    .string()
+    .trim()
+    .refine((val) => EGYPT_PHONE_REGEX.test(val.replace(/[\s\-()]/g, '')), {
+      message: 'يُرجى إدخال رقم هاتف مصري صحيح.',
+    })
+    .optional(),
+});
+
+const updatePasswordSchema = z.object({
+  currentPassword: z.string().min(1, 'يُرجى إدخال كلمة المرور الحالية.'),
+  newPassword: z.string().min(6, 'كلمة المرور الجديدة يجب أن لا تقل عن 6 أحرف.'),
+});
+
 interface DbUserRow {
   id: string;
   full_name: string;
@@ -154,6 +170,93 @@ export function createAuthRouter(db: DatabaseSync): Router {
     }
 
     res.json({ ok: true, data: { user: toPublicUser(row) } });
+  });
+
+  // PATCH /api/v1/auth/me — Update authenticated user's fullName / phone
+  router.patch('/me', requireAuth, (req: AuthedRequest, res, next) => {
+    const parsed = updateProfileSchema.safeParse(req.body);
+    if (!parsed.success) {
+      next(
+        new HttpError(
+          400,
+          'VALIDATION_ERROR',
+          parsed.error.issues[0]?.message ?? 'بيانات تحديث الملف الشخصي غير صالحة.',
+          parsed.error.issues
+        )
+      );
+      return;
+    }
+
+    const row = db
+      .prepare('SELECT * FROM users WHERE id = ?')
+      .get(req.user!.id) as unknown as DbUserRow | undefined;
+
+    if (!row) {
+      next(new HttpError(404, 'USER_NOT_FOUND', 'المستخدم غير موجود.'));
+      return;
+    }
+
+    const nextName = parsed.data.fullName ?? row.full_name;
+    const nextPhone = parsed.data.phone ?? row.phone;
+
+    db.prepare('UPDATE users SET full_name = ?, phone = ? WHERE id = ?').run(
+      nextName,
+      nextPhone,
+      row.id
+    );
+
+    const updated = {
+      ...toPublicUser(row),
+      fullName: nextName,
+      phone: nextPhone,
+    };
+
+    const token = signAuthToken({
+      id: updated.id,
+      email: updated.email,
+      fullName: updated.fullName,
+      phone: updated.phone,
+      role: updated.role,
+    });
+    setAuthCookie(res, token);
+
+    res.json({ ok: true, data: { user: updated, token } });
+  });
+
+  // PATCH /api/v1/auth/password — Change password after verifying current password
+  router.patch('/password', requireAuth, async (req: AuthedRequest, res, next) => {
+    const parsed = updatePasswordSchema.safeParse(req.body);
+    if (!parsed.success) {
+      next(
+        new HttpError(
+          400,
+          'VALIDATION_ERROR',
+          parsed.error.issues[0]?.message ?? 'بيانات تغيير كلمة المرور غير صالحة.',
+          parsed.error.issues
+        )
+      );
+      return;
+    }
+
+    const row = db
+      .prepare('SELECT * FROM users WHERE id = ?')
+      .get(req.user!.id) as unknown as DbUserRow | undefined;
+
+    if (!row) {
+      next(new HttpError(404, 'USER_NOT_FOUND', 'المستخدم غير موجود.'));
+      return;
+    }
+
+    const valid = await bcrypt.compare(parsed.data.currentPassword, row.password_hash);
+    if (!valid) {
+      next(new HttpError(401, 'INVALID_PASSWORD', 'كلمة المرور الحالية غير صحيحة.'));
+      return;
+    }
+
+    const newHash = await bcrypt.hash(parsed.data.newPassword, 10);
+    db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(newHash, row.id);
+
+    res.json({ ok: true, data: { passwordUpdated: true } });
   });
 
   return router;

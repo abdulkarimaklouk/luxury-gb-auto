@@ -1,6 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { Router } from 'express';
 import { z } from 'zod';
+import { SUGGESTED_TIME_WINDOWS } from '../../src/types/booking';
 import { HttpError } from '../app';
 import { loadVehicleByIdOrSlug } from '../db';
 import {
@@ -95,6 +96,57 @@ function generateReferenceId(purpose: 'inspection' | 'contract'): string {
 
 export function createAppointmentsRouter(db: DatabaseSync): Router {
   const router = Router();
+  const SLOT_CAPACITY = 3;
+
+  // GET /api/v1/appointments/availability?branchId=ismailia&date=YYYY-MM-DD
+  router.get('/availability', (req, res, next) => {
+    const branchId = typeof req.query.branchId === 'string' ? req.query.branchId : 'ismailia';
+    const date = typeof req.query.date === 'string' ? req.query.date : '';
+
+    if (branchId !== 'ismailia' && branchId !== 'nasr-city') {
+      next(new HttpError(400, 'INVALID_BRANCH', 'الفرع المختار غير صالح.'));
+      return;
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      next(new HttpError(400, 'INVALID_DATE', 'يُرجى تمرير التاريخ بصيغة YYYY-MM-DD.'));
+      return;
+    }
+
+    const rows = db
+      .prepare(`
+        SELECT preferred_time, COUNT(*) as count
+        FROM appointments
+        WHERE branch_id = ? AND preferred_date = ? AND status != 'cancelled'
+        GROUP BY preferred_time
+      `)
+      .all(branchId, date) as Array<{ preferred_time: string; count: number }>;
+
+    const countsBySlot = new Map<string, number>();
+    for (const r of rows) {
+      countsBySlot.set(r.preferred_time, Number(r.count));
+    }
+
+    const slots = SUGGESTED_TIME_WINDOWS.map((slot) => {
+      const bookedCount = countsBySlot.get(slot) ?? 0;
+      const remaining = Math.max(0, SLOT_CAPACITY - bookedCount);
+      return {
+        slot,
+        bookedCount,
+        capacity: SLOT_CAPACITY,
+        remaining,
+        available: remaining > 0,
+      };
+    });
+
+    res.json({
+      ok: true,
+      data: {
+        branchId,
+        date,
+        slots,
+      },
+    });
+  });
 
   // POST /api/v1/appointments — Create inspection or contract appointment
   router.post('/', optionalAuth, (req: AuthedRequest, res, next) => {
@@ -184,6 +236,49 @@ export function createAppointmentsRouter(db: DatabaseSync): Router {
       ok: true,
       data: rows.map(mapAppointmentRow),
     });
+  });
+
+  // PATCH /api/v1/appointments/:referenceId/cancel — Customer cancels own pending appointment
+  router.patch('/:referenceId/cancel', requireAuth, (req: AuthedRequest, res, next) => {
+    const refId = String(req.params.referenceId);
+    const row = db
+      .prepare('SELECT * FROM appointments WHERE reference_id = ?')
+      .get(refId) as unknown as DbAppointmentRow | undefined;
+
+    if (!row) {
+      next(new HttpError(404, 'APPOINTMENT_NOT_FOUND', 'الموعد المطلوب غير موجود.'));
+      return;
+    }
+
+    const user = req.user!;
+    const ownsAppointment =
+      user.role === 'admin' ||
+      row.user_id === user.id ||
+      (row.customer_email && row.customer_email.toLowerCase() === user.email.toLowerCase()) ||
+      row.customer_phone === user.phone;
+
+    if (!ownsAppointment) {
+      next(new HttpError(403, 'FORBIDDEN', 'لا يمكنك إلغاء موعد يخص عميلاً آخر.'));
+      return;
+    }
+
+    if (row.status === 'cancelled' || row.status === 'completed') {
+      next(new HttpError(400, 'INVALID_TRANSITION', 'لا يمكن إلغاء هذا الموعد في حالته الحالية.'));
+      return;
+    }
+
+    const now = new Date().toISOString();
+    db.prepare('UPDATE appointments SET status = ?, updated_at = ? WHERE reference_id = ?').run(
+      'cancelled',
+      now,
+      refId
+    );
+
+    const updated = db
+      .prepare('SELECT * FROM appointments WHERE reference_id = ?')
+      .get(refId) as unknown as DbAppointmentRow;
+
+    res.json({ ok: true, data: mapAppointmentRow(updated) });
   });
 
   // GET /api/v1/appointments — Admin list all appointments
