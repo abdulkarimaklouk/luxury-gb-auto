@@ -223,4 +223,65 @@ describe('Luxury GB Auto Express.js Backend API', () => {
       similarRes.body.data.every((v: { id: string }) => v.id !== 'toyota-corolla-2027-new')
     ).toBe(true);
   });
+
+  it('supports admin variant CRUD, automatic variant price-history logging, and saved installment quotes', async () => {
+    // 1. Add a new variant on Skoda Octavia
+    const addVarRes = await request(app)
+      .post('/api/v1/vehicles/skoda-octavia-2026-new/variants')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        id: 'octavia-vrs-test',
+        nameAr: 'اتوماتيك / vRS Sportline',
+        nameEn: 'vRS Sportline',
+        officialPriceEGP: 2250000,
+        marketPriceEGP: 2300000,
+      })
+      .expect(201);
+
+    expect(
+      addVarRes.body.data.variants.some((v: { id: string }) => v.id === 'octavia-vrs-test')
+    ).toBe(true);
+
+    // 2. Update variant price -> records new price history row automatically
+    const updateVarRes = await request(app)
+      .patch('/api/v1/vehicles/skoda-octavia-2026-new/variants/octavia-vrs-test')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ officialPriceEGP: 2200000 })
+      .expect(200);
+
+    expect(updateVarRes.body.data.priceHistory[0].changeAmountEGP).toBe(-50000);
+
+    // 3. Delete test variant
+    await request(app)
+      .delete('/api/v1/vehicles/skoda-octavia-2026-new/variants/octavia-vrs-test')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .expect(200);
+
+    // 4. Save an installment quote as logged-in customer and retrieve via /quotes/my
+    const quoteRes = await request(app)
+      .post('/api/v1/installments/quotes')
+      .set('Authorization', `Bearer ${customerToken}`)
+      .send({
+        vehicleId: 'toyota-corolla-2027-new',
+        variantId: 'corolla-2027-elegance',
+        downPaymentEGP: 648000,
+        months: 36,
+        programId: 'standard',
+        customerName: 'أحمد محمود',
+        customerPhone: '01273872335',
+      })
+      .expect(201);
+
+    expect(quoteRes.body.data.referenceId).toMatch(/^GB-FIN-\d{6}$/);
+    expect(quoteRes.body.data.downPaymentPercent).toBe(40);
+    expect(quoteRes.body.data.months).toBe(36);
+
+    const myQuotesRes = await request(app)
+      .get('/api/v1/installments/quotes/my')
+      .set('Authorization', `Bearer ${customerToken}`)
+      .expect(200);
+
+    expect(myQuotesRes.body.data.length).toBe(1);
+    expect(myQuotesRes.body.data[0].referenceId).toBe(quoteRes.body.data.referenceId);
+  });
 });

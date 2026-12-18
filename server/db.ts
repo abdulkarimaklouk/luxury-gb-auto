@@ -157,12 +157,35 @@ export function initSchema(db: DatabaseSync): void {
       FOREIGN KEY (vehicle_id) REFERENCES vehicles(id) ON DELETE CASCADE
     );
 
+    CREATE TABLE IF NOT EXISTS installment_quotes (
+      id TEXT PRIMARY KEY,
+      reference_id TEXT NOT NULL UNIQUE,
+      user_id TEXT,
+      vehicle_id TEXT NOT NULL,
+      vehicle_title TEXT NOT NULL,
+      variant_id TEXT,
+      variant_name TEXT,
+      vehicle_price_egp INTEGER NOT NULL,
+      down_payment_egp INTEGER NOT NULL,
+      down_payment_percent INTEGER NOT NULL,
+      months INTEGER NOT NULL,
+      monthly_installment_egp INTEGER NOT NULL,
+      program_id TEXT NOT NULL,
+      customer_name TEXT NOT NULL,
+      customer_phone TEXT NOT NULL,
+      notes TEXT,
+      status TEXT NOT NULL DEFAULT 'new',
+      created_at TEXT NOT NULL,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+    );
+
     CREATE INDEX IF NOT EXISTS idx_vehicles_condition ON vehicles(condition);
     CREATE INDEX IF NOT EXISTS idx_vehicles_brand ON vehicles(brand);
     CREATE INDEX IF NOT EXISTS idx_variants_vehicle ON vehicle_variants(vehicle_id);
     CREATE INDEX IF NOT EXISTS idx_price_history_vehicle ON vehicle_price_history(vehicle_id);
     CREATE INDEX IF NOT EXISTS idx_appointments_user ON appointments(user_id);
     CREATE INDEX IF NOT EXISTS idx_appointments_phone ON appointments(customer_phone);
+    CREATE INDEX IF NOT EXISTS idx_quotes_user ON installment_quotes(user_id);
   `);
 }
 

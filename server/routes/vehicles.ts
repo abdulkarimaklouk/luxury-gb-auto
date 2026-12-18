@@ -2,7 +2,11 @@ import type { DatabaseSync } from 'node:sqlite';
 import { Router } from 'express';
 import { z } from 'zod';
 import type { BodyType, VehicleCondition, VehicleRecord } from '../../src/types/vehicle';
-import { buildVehicleInstallmentFaqs } from '../../src/utils/installmentCalculator';
+import {
+  buildVehicleInstallmentFaqs,
+  calculateInstallmentOptions,
+  getMinDownPaymentPercent,
+} from '../../src/utils/installmentCalculator';
 import {
   computeBodyTypeCounts,
   DEFAULT_FILTER_STATE,
@@ -50,6 +54,48 @@ const updateVehicleSchema = z.object({
   trim: z.string().optional(),
   showroomOfferNoteAr: z.string().optional(),
 });
+
+const createVariantSchema = z.object({
+  id: z.string().min(2).max(80).optional(),
+  nameAr: z.string().trim().min(2),
+  nameEn: z.string().trim().min(2),
+  officialPriceEGP: z.number().positive(),
+  marketPriceEGP: z.number().positive().optional(),
+  transmission: z.string().optional(),
+  engine: z.string().optional(),
+  highlightsAr: z.array(z.string()).optional().default([]),
+});
+
+const updateVariantSchema = z.object({
+  nameAr: z.string().trim().min(2).optional(),
+  nameEn: z.string().trim().min(2).optional(),
+  officialPriceEGP: z.number().positive().optional(),
+  marketPriceEGP: z.number().positive().optional(),
+  transmission: z.string().optional(),
+  engine: z.string().optional(),
+  highlightsAr: z.array(z.string()).optional(),
+});
+
+const createPriceHistorySchema = z.object({
+  variantNameAr: z.string().trim().min(2),
+  previousPriceEGP: z.number().positive(),
+  newPriceEGP: z.number().positive(),
+  dateIso: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+});
+
+function syncParentPriceRange(db: DatabaseSync, vehicleId: string): void {
+  const row = db
+    .prepare(
+      'SELECT MIN(official_price_egp) as minP, MAX(official_price_egp) as maxP FROM vehicle_variants WHERE vehicle_id = ? AND official_price_egp IS NOT NULL'
+    )
+    .get(vehicleId) as { minP: number | null; maxP: number | null } | undefined;
+
+  if (row && row.minP !== null && row.maxP !== null) {
+    db.prepare(
+      'UPDATE vehicles SET price_egp = ?, official_price_min = ?, official_price_max = ?, updated_at = ? WHERE id = ?'
+    ).run(row.minP, row.minP, row.maxP, new Date().toISOString(), vehicleId);
+  }
+}
 
 export function createVehiclesRouter(db: DatabaseSync): Router {
   const router = Router();
@@ -301,6 +347,200 @@ export function createVehiclesRouter(db: DatabaseSync): Router {
       return;
     }
     res.json({ ok: true, data: { deletedId: id } });
+  });
+
+  // POST /api/v1/vehicles/:id/variants — Admin add variant/trim with auto installment math
+  router.post('/:id/variants', requireAuth, requireAdmin, (req, res, next) => {
+    const vehicle = loadVehicleByIdOrSlug(db, String(req.params.id));
+    if (!vehicle) {
+      next(new HttpError(404, 'VEHICLE_NOT_FOUND', 'السيارة المطلوبة غير موجودة.'));
+      return;
+    }
+
+    const parsed = createVariantSchema.safeParse(req.body);
+    if (!parsed.success) {
+      next(new HttpError(400, 'VALIDATION_ERROR', 'بيانات الفئة غير صالحة.', parsed.error.issues));
+      return;
+    }
+
+    const v = parsed.data;
+    const minDownPct = getMinDownPaymentPercent(vehicle.condition, 'standard');
+    const downPaymentEGP = Math.round((v.officialPriceEGP * minDownPct) / 100);
+    const calc = calculateInstallmentOptions({
+      vehiclePriceEGP: v.officialPriceEGP,
+      condition: vehicle.condition,
+      year: vehicle.year,
+      requestedDownPaymentEGP: downPaymentEGP,
+    });
+    const lowestInstallmentEGP = calc.plans[calc.plans.length - 1]?.monthlyInstallmentEGP ?? 0;
+    const variantId = v.id ?? `${vehicle.id}-var-${Date.now().toString(36)}`;
+    const sortOrder = (vehicle.variants?.length ?? 0) + 1;
+
+    db.prepare(`
+      INSERT INTO vehicle_variants (
+        id, vehicle_id, name_ar, name_en, official_price_egp, market_price_egp,
+        down_payment_egp, lowest_installment_egp, transmission, engine, highlights_json, sort_order
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(
+      variantId,
+      vehicle.id,
+      v.nameAr,
+      v.nameEn,
+      v.officialPriceEGP,
+      v.marketPriceEGP ?? v.officialPriceEGP,
+      downPaymentEGP,
+      lowestInstallmentEGP,
+      v.transmission ?? vehicle.transmission ?? null,
+      v.engine ?? vehicle.engineCapacity ?? null,
+      JSON.stringify(v.highlightsAr),
+      sortOrder
+    );
+
+    syncParentPriceRange(db, vehicle.id);
+    res.status(201).json({ ok: true, data: loadVehicleByIdOrSlug(db, vehicle.id) });
+  });
+
+  // PATCH /api/v1/vehicles/:id/variants/:variantId — Admin update trim (auto-logs price history)
+  router.patch('/:id/variants/:variantId', requireAuth, requireAdmin, (req, res, next) => {
+    const vehicle = loadVehicleByIdOrSlug(db, String(req.params.id));
+    if (!vehicle) {
+      next(new HttpError(404, 'VEHICLE_NOT_FOUND', 'السيارة المطلوبة غير موجودة.'));
+      return;
+    }
+
+    const existingVariant = vehicle.variants?.find((v) => v.id === String(req.params.variantId));
+    if (!existingVariant) {
+      next(new HttpError(404, 'VARIANT_NOT_FOUND', 'الفئة المطلوبة غير موجودة.'));
+      return;
+    }
+
+    const parsed = updateVariantSchema.safeParse(req.body);
+    if (!parsed.success) {
+      next(new HttpError(400, 'VALIDATION_ERROR', 'بيانات تحديث الفئة غير صالحة.', parsed.error.issues));
+      return;
+    }
+
+    const u = parsed.data;
+    const nextPrice = u.officialPriceEGP ?? existingVariant.officialPriceEGP ?? vehicle.priceEGP ?? 1000000;
+    const minDownPct = getMinDownPaymentPercent(vehicle.condition, 'standard');
+    const nextDownEGP = Math.round((nextPrice * minDownPct) / 100);
+    const calc = calculateInstallmentOptions({
+      vehiclePriceEGP: nextPrice,
+      condition: vehicle.condition,
+      year: vehicle.year,
+      requestedDownPaymentEGP: nextDownEGP,
+    });
+    const nextLowest = calc.plans[calc.plans.length - 1]?.monthlyInstallmentEGP ?? existingVariant.lowestInstallmentEGP ?? 0;
+
+    db.prepare(`
+      UPDATE vehicle_variants
+      SET name_ar = ?, name_en = ?, official_price_egp = ?, market_price_egp = ?,
+          down_payment_egp = ?, lowest_installment_egp = ?, transmission = ?, engine = ?, highlights_json = ?
+      WHERE id = ? AND vehicle_id = ?
+    `).run(
+      u.nameAr ?? existingVariant.nameAr,
+      u.nameEn ?? existingVariant.nameEn,
+      nextPrice,
+      u.marketPriceEGP ?? existingVariant.marketPriceEGP ?? nextPrice,
+      nextDownEGP,
+      nextLowest,
+      u.transmission ?? existingVariant.transmission ?? null,
+      u.engine ?? existingVariant.engine ?? null,
+      JSON.stringify(u.highlightsAr ?? existingVariant.highlightsAr ?? []),
+      existingVariant.id,
+      vehicle.id
+    );
+
+    if (
+      u.officialPriceEGP !== undefined &&
+      existingVariant.officialPriceEGP &&
+      u.officialPriceEGP !== existingVariant.officialPriceEGP
+    ) {
+      const now = new Date().toISOString();
+      db.prepare(`
+        INSERT INTO vehicle_price_history (
+          id, vehicle_id, variant_name_ar, previous_price_egp,
+          new_price_egp, change_amount_egp, date_iso, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      `).run(
+        `${vehicle.id}-vph-${Date.now()}`,
+        vehicle.id,
+        `${vehicle.brandAr} ${vehicle.modelAr} ${vehicle.year} — ${u.nameAr ?? existingVariant.nameAr}`,
+        existingVariant.officialPriceEGP,
+        u.officialPriceEGP,
+        u.officialPriceEGP - existingVariant.officialPriceEGP,
+        now.slice(0, 10),
+        now
+      );
+    }
+
+    syncParentPriceRange(db, vehicle.id);
+    res.json({ ok: true, data: loadVehicleByIdOrSlug(db, vehicle.id) });
+  });
+
+  // DELETE /api/v1/vehicles/:id/variants/:variantId — Admin remove trim
+  router.delete('/:id/variants/:variantId', requireAuth, requireAdmin, (req, res, next) => {
+    const vehicleId = String(req.params.id);
+    const variantId = String(req.params.variantId);
+    const result = db
+      .prepare('DELETE FROM vehicle_variants WHERE id = ? AND vehicle_id = ?')
+      .run(variantId, vehicleId);
+
+    if (result.changes === 0) {
+      next(new HttpError(404, 'VARIANT_NOT_FOUND', 'الفئة المطلوبة غير موجودة.'));
+      return;
+    }
+
+    syncParentPriceRange(db, vehicleId);
+    res.json({ ok: true, data: { deletedVariantId: variantId } });
+  });
+
+  // POST /api/v1/vehicles/:id/price-history — Admin manually record price change
+  router.post('/:id/price-history', requireAuth, requireAdmin, (req, res, next) => {
+    const vehicle = loadVehicleByIdOrSlug(db, String(req.params.id));
+    if (!vehicle) {
+      next(new HttpError(404, 'VEHICLE_NOT_FOUND', 'السيارة المطلوبة غير موجودة.'));
+      return;
+    }
+
+    const parsed = createPriceHistorySchema.safeParse(req.body);
+    if (!parsed.success) {
+      next(new HttpError(400, 'VALIDATION_ERROR', 'بيانات تغير السعر غير صالحة.', parsed.error.issues));
+      return;
+    }
+
+    const now = new Date().toISOString();
+    const { variantNameAr, previousPriceEGP, newPriceEGP, dateIso } = parsed.data;
+    const id = `${vehicle.id}-ph-${Date.now()}`;
+    const changeAmountEGP = newPriceEGP - previousPriceEGP;
+
+    db.prepare(`
+      INSERT INTO vehicle_price_history (
+        id, vehicle_id, variant_name_ar, previous_price_egp,
+        new_price_egp, change_amount_egp, date_iso, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(
+      id,
+      vehicle.id,
+      variantNameAr,
+      previousPriceEGP,
+      newPriceEGP,
+      changeAmountEGP,
+      dateIso ?? now.slice(0, 10),
+      now
+    );
+
+    res.status(201).json({
+      ok: true,
+      data: {
+        id,
+        variantNameAr,
+        previousPriceEGP,
+        newPriceEGP,
+        changeAmountEGP,
+        dateIso: dateIso ?? now.slice(0, 10),
+      },
+    });
   });
 
   return router;
