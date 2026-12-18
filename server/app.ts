@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
@@ -6,6 +8,7 @@ import { rateLimit } from 'express-rate-limit';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import { env } from './config';
+import { createAdminRouter } from './routes/admin';
 import { createAppointmentsRouter } from './routes/appointments';
 import { createAuthRouter } from './routes/auth';
 import { createDealershipRouter } from './routes/dealership';
@@ -30,7 +33,12 @@ export class HttpError extends Error {
 export function createApp(db: DatabaseSync) {
   const app = express();
 
-  app.use(helmet());
+  app.use(
+    helmet({
+      contentSecurityPolicy: false,
+      crossOriginEmbedderPolicy: false,
+    })
+  );
   app.use(
     cors({
       origin: (origin, callback) => {
@@ -84,6 +92,7 @@ export function createApp(db: DatabaseSync) {
     },
   });
 
+  app.use('/api/v1/admin', createAdminRouter(db));
   app.use('/api/v1/dealership', createDealershipRouter(db));
   app.use('/api/v1/auth', authRateLimiter, createAuthRouter(db));
   app.use('/api/v1/vehicles', createVehiclesRouter(db));
@@ -96,6 +105,23 @@ export function createApp(db: DatabaseSync) {
   app.use('/api', (_req, _res, next) => {
     next(new HttpError(404, 'NOT_FOUND', 'نقطة الـ API المطلوبة غير موجودة.'));
   });
+
+  // Production single-server SPA serving (serves built React dist/ alongside /api/v1)
+  const distDir = path.resolve(process.cwd(), 'dist');
+  const serveSpa =
+    (env.nodeEnv === 'production' || process.env.SERVE_STATIC === 'true') &&
+    fs.existsSync(path.join(distDir, 'index.html'));
+
+  if (serveSpa) {
+    app.use(express.static(distDir));
+    app.use((req, res, next) => {
+      if (req.method === 'GET' && !req.path.startsWith('/api')) {
+        res.sendFile(path.join(distDir, 'index.html'));
+        return;
+      }
+      next();
+    });
+  }
 
   // Central JSON Error Handler
   app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {

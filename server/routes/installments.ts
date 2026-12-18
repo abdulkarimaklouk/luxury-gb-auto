@@ -42,6 +42,10 @@ const createQuoteSchema = z.object({
   notes: z.string().trim().max(1000).optional(),
 });
 
+const updateQuoteStatusSchema = z.object({
+  status: z.enum(['new', 'reviewing', 'approved', 'closed']),
+});
+
 interface DbQuoteRow {
   id: string;
   reference_id: string;
@@ -253,6 +257,27 @@ export function createInstallmentsRouter(db: DatabaseSync): Router {
       .all() as unknown as DbQuoteRow[];
 
     res.json({ ok: true, data: rows.map(mapQuoteRow) });
+  });
+
+  // PATCH /api/v1/installments/quotes/:referenceId/status — Admin update installment quote status
+  router.patch('/quotes/:referenceId/status', requireAuth, requireAdmin, (req, res, next) => {
+    const parsed = updateQuoteStatusSchema.safeParse(req.body);
+    if (!parsed.success) {
+      next(new HttpError(400, 'VALIDATION_ERROR', 'حالة طلب التقسيط غير صالحة.', parsed.error.issues));
+      return;
+    }
+
+    const refId = String(req.params.referenceId);
+    const result = db
+      .prepare('UPDATE installment_quotes SET status = ? WHERE reference_id = ?')
+      .run(parsed.data.status, refId);
+
+    if (result.changes === 0) {
+      next(new HttpError(404, 'QUOTE_NOT_FOUND', 'طلب التقسيط المطلوب غير موجود.'));
+      return;
+    }
+
+    res.json({ ok: true, data: { referenceId: refId, status: parsed.data.status } });
   });
 
   return router;

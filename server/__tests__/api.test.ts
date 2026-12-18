@@ -343,4 +343,38 @@ describe('Luxury GB Auto Express.js Backend API', () => {
     expect(restoredSlot.bookedCount).toBe(0);
     expect(restoredSlot.remaining).toBe(3);
   });
+
+  it('serves admin overview KPIs and supports inquiry & installment quote status workflows', async () => {
+    // Non-admin blocked from overview
+    await request(app)
+      .get('/api/v1/admin/overview')
+      .set('Authorization', `Bearer ${customerToken}`)
+      .expect(403);
+
+    const overviewRes = await request(app)
+      .get('/api/v1/admin/overview')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .expect(200);
+
+    expect(overviewRes.body.data.vehicles.total).toBe(20);
+    expect(overviewRes.body.data.customersCount).toBeGreaterThanOrEqual(1);
+    expect(overviewRes.body.data.inquiries.total).toBeGreaterThanOrEqual(1);
+    expect(overviewRes.body.data.installmentQuotes.total).toBeGreaterThanOrEqual(1);
+
+    const inqRef = overviewRes.body.data.recentInquiries[0].referenceId;
+    const inqUpdate = await request(app)
+      .patch(`/api/v1/inquiries/${inqRef}/status`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ status: 'contacted' })
+      .expect(200);
+    expect(inqUpdate.body.data.status).toBe('contacted');
+
+    const quoteRef = overviewRes.body.data.recentQuotes[0].referenceId;
+    const quoteUpdate = await request(app)
+      .patch(`/api/v1/installments/quotes/${quoteRef}/status`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ status: 'approved' })
+      .expect(200);
+    expect(quoteUpdate.body.data.status).toBe('approved');
+  });
 });

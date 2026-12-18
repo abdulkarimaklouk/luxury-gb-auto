@@ -27,6 +27,10 @@ const createInquirySchema = z.object({
     .default('contact_page'),
 });
 
+const updateInquiryStatusSchema = z.object({
+  status: z.enum(['new', 'contacted', 'closed']),
+});
+
 export function createInquiriesRouter(db: DatabaseSync): Router {
   const router = Router();
 
@@ -104,6 +108,27 @@ export function createInquiriesRouter(db: DatabaseSync): Router {
         createdAt: String(row.created_at),
       })),
     });
+  });
+
+  // PATCH /api/v1/inquiries/:referenceId/status — Admin update inquiry status
+  router.patch('/:referenceId/status', requireAuth, requireAdmin, (req, res, next) => {
+    const parsed = updateInquiryStatusSchema.safeParse(req.body);
+    if (!parsed.success) {
+      next(new HttpError(400, 'VALIDATION_ERROR', 'حالة الاستفسار غير صالحة.', parsed.error.issues));
+      return;
+    }
+
+    const refId = String(req.params.referenceId);
+    const result = db
+      .prepare('UPDATE inquiries SET status = ? WHERE reference_id = ?')
+      .run(parsed.data.status, refId);
+
+    if (result.changes === 0) {
+      next(new HttpError(404, 'INQUIRY_NOT_FOUND', 'الاستفسار المطلوب غير موجود.'));
+      return;
+    }
+
+    res.json({ ok: true, data: { referenceId: refId, status: parsed.data.status } });
   });
 
   return router;
