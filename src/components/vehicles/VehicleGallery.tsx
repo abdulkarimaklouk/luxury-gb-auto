@@ -156,8 +156,6 @@ export function VehicleGallery({ vehicle }: VehicleGalleryProps) {
                   <img
                     src={img.src}
                     alt=""
-                    loading="lazy"
-                    fetchPriority={activeIndex === idx ? undefined : 'low'}
                     className="h-full w-full object-cover"
                   />
                 </button>

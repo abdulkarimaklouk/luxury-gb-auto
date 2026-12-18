@@ -8,6 +8,14 @@ interface VehicleCardProps {
   vehicle: VehicleRecord;
 }
 
+/** Compact Arabic-safe transmission label: keeps the Latin suffix short so RTL ellipsis never clips mid-token. */
+function formatCardTransmission(raw?: string): string {
+  if (!raw) return 'أوتوماتيك';
+  const match = raw.match(/^(أوتوماتيك)\s+(\d+G|CVT|DSG|DCT|7DCT|7DSG|S-Tronic)/i);
+  if (match) return `${match[1]} ${match[2]}`;
+  return raw;
+}
+
 export function VehicleCard({ vehicle }: VehicleCardProps) {
   const primaryImage = vehicle.images[0];
   const isNew = vehicle.condition === 'new';
@@ -91,9 +99,14 @@ export function VehicleCard({ vehicle }: VehicleCardProps) {
               {isNew ? '0 كم' : formatMileage(vehicle.mileageKm)}
             </span>
           </div>
-          <div className="flex items-center gap-1.5 truncate">
+          <div className="flex items-center gap-1.5 min-w-0">
             <Fuel className="h-3.5 w-3.5 text-[#0A0A0A]/75 shrink-0" aria-hidden="true" />
-            <span className="truncate">{vehicle.transmission ?? vehicle.fuelType ?? 'أوتوماتيك'}</span>
+            <span
+              className="truncate min-w-0"
+              title={vehicle.transmission ?? vehicle.fuelType ?? 'أوتوماتيك'}
+            >
+              <bdi>{formatCardTransmission(vehicle.transmission ?? vehicle.fuelType)}</bdi>
+            </span>
           </div>
           <div className="flex items-center gap-1.5 truncate">
             <ShieldCheck className="h-3.5 w-3.5 text-[#0A0A0A]/75 shrink-0" aria-hidden="true" />
