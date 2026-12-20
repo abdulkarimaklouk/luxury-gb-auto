@@ -116,7 +116,9 @@ export function buildBookingSummaryMessage(record: AppointmentRecord): string {
   const lines = [
     'مرحباً Luxury GB Auto،',
     `أرسلت طلب (${purposeLabel}) عبر الموقع وأرغب في تأكيده:`,
-    `رقم المرجع التجريبي: ${record.referenceId}`,
+    record.isSimulated
+      ? `رقم المرجع (محلي): ${record.referenceId}`
+      : `رقم المرجع: ${record.referenceId}`,
     `السيارة: ${record.vehicleTitle}`,
     record.variantName ? `الفئة: ${record.variantName}` : null,
     `الفرع المفضل: ${record.branchNameAr}`,
