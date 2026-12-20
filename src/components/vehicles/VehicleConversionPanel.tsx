@@ -1,5 +1,6 @@
-import { Calculator, CalendarCheck, FileSignature, Info, ShieldCheck } from 'lucide-react';
+import { Calculator, CalendarCheck, FileSignature, Heart, Info, ShieldCheck } from 'lucide-react';
 import { DEALERSHIP_CONFIG } from '../../config/dealership';
+import { useFavorites } from '../../context/FavoritesContext';
 import type { VehicleRecord, VehicleVariant } from '../../types/vehicle';
 import { formatMileage, formatPriceEGP } from '../../utils/formatters';
 import { getVehicleQuickInstallmentSummary } from '../../utils/installmentCalculator';
@@ -33,6 +34,8 @@ export function VehicleConversionPanel({
   selectedVariant,
   onJumpToCalculator,
 }: VehicleConversionPanelProps) {
+  const { isFavorite, toggleFavorite } = useFavorites();
+  const saved = isFavorite(vehicle.id);
   const variantQuery = selectedVariant
     ? `?variant=${encodeURIComponent(selectedVariant.nameAr)}`
     : '';
@@ -181,6 +184,23 @@ export function VehicleConversionPanel({
           size="lg"
           className="w-full"
         />
+
+        <button
+          type="button"
+          onClick={() => void toggleFavorite(vehicle.id)}
+          aria-pressed={saved}
+          className={`w-full inline-flex items-center justify-center gap-2 min-h-[44px] rounded-lg border px-4 py-2.5 text-sm font-semibold transition-colors cursor-pointer ${
+            saved
+              ? 'bg-[#FAF6EC] border-[#C5A059] text-[#0A0A0A]'
+              : 'bg-white border-[#E4E4E1] text-[#0A0A0A] hover:border-[#0A0A0A]'
+          }`}
+        >
+          <Heart
+            className={`h-4 w-4 ${saved ? 'fill-[#C5A059] text-[#C5A059]' : 'text-[#52525B]'}`}
+            aria-hidden="true"
+          />
+          <span>{saved ? 'محفوظة في المفضلة' : 'حفظ السيارة في المفضلة'}</span>
+        </button>
       </div>
 
       <div className="space-y-2 text-[11px] text-[#71717A] leading-relaxed border-t border-[#EFEFED] pt-4">

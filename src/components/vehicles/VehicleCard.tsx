@@ -1,5 +1,6 @@
-import { ArrowLeft, Calculator, Fuel, Gauge, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Calculator, Fuel, Gauge, Heart, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useFavorites } from '../../context/FavoritesContext';
 import type { VehicleRecord } from '../../types/vehicle';
 import { BODY_TYPE_SHORT_AR, formatMileage, formatPriceEGP } from '../../utils/formatters';
 import { getVehicleQuickInstallmentSummary } from '../../utils/installmentCalculator';
@@ -17,6 +18,8 @@ function formatCardTransmission(raw?: string): string {
 }
 
 export function VehicleCard({ vehicle }: VehicleCardProps) {
+  const { isFavorite, toggleFavorite } = useFavorites();
+  const saved = isFavorite(vehicle.id);
   const primaryImage = vehicle.images[0];
   const isNew = vehicle.condition === 'new';
   const quickInstallment = getVehicleQuickInstallmentSummary(vehicle);
@@ -28,7 +31,7 @@ export function VehicleCard({ vehicle }: VehicleCardProps) {
     : 'السعر عند الاستفسار';
 
   return (
-    <article className="group rounded-xl border border-[#E4E4E1] bg-white overflow-hidden transition-all duration-300 hover:border-[#0A0A0A]/45 hover:-translate-y-0.5 hover:shadow-[0_14px_34px_rgba(0,0,0,0.08)] flex flex-col">
+    <article className="group relative rounded-xl border border-[#E4E4E1] bg-white overflow-hidden transition-all duration-300 hover:border-[#0A0A0A]/45 hover:-translate-y-0.5 hover:shadow-[0_14px_34px_rgba(0,0,0,0.08)] flex flex-col">
       <Link
         to={`/vehicles/${vehicle.id}`}
         className="relative aspect-[16/10] w-full overflow-hidden bg-[#111113] block"
@@ -72,6 +75,24 @@ export function VehicleCard({ vehicle }: VehicleCardProps) {
           {BODY_TYPE_SHORT_AR[vehicle.bodyType]}
         </div>
       </Link>
+
+      <button
+        type="button"
+        onClick={() => void toggleFavorite(vehicle.id)}
+        aria-label={
+          saved
+            ? `إزالة ${vehicle.brand} ${vehicle.model} من المفضلة`
+            : `إضافة ${vehicle.brand} ${vehicle.model} إلى المفضلة`
+        }
+        aria-pressed={saved}
+        className={`absolute top-3 left-3 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full border backdrop-blur-md transition-colors cursor-pointer ${
+          saved
+            ? 'bg-[#0A0A0A] border-[#C5A059] text-[#C5A059]'
+            : 'bg-black/65 border-white/20 text-white hover:border-[#C5A059] hover:text-[#C5A059]'
+        }`}
+      >
+        <Heart className={`h-4 w-4 ${saved ? 'fill-current' : ''}`} aria-hidden="true" />
+      </button>
 
       <div className="p-5 flex-1 flex flex-col justify-between gap-4">
         <div>
