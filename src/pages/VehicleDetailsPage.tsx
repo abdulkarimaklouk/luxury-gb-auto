@@ -3,6 +3,7 @@ import { ChevronLeft } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { EmptyState } from '../components/ui/StateViews';
 import { VariantComparisonTable } from '../components/vehicles/VariantComparisonTable';
+import { VehicleCard } from '../components/vehicles/VehicleCard';
 import { VehicleConversionPanel } from '../components/vehicles/VehicleConversionPanel';
 import { VehicleGallery } from '../components/vehicles/VehicleGallery';
 import { VehicleInstallmentCalculator } from '../components/vehicles/VehicleInstallmentCalculator';
@@ -10,7 +11,9 @@ import { VehicleInstallmentFaq } from '../components/vehicles/VehicleInstallment
 import { VehiclePriceHistoryTable } from '../components/vehicles/VehiclePriceHistoryTable';
 import { VehiclePricingOverviewCard } from '../components/vehicles/VehiclePricingOverviewCard';
 import {
+  fetchSimilarVehiclesFromApi,
   fetchVehicleByIdFromApi,
+  getAllVehicles,
   getVehicleById,
 } from '../services/vehicleService';
 import type { VehicleRecord } from '../types/vehicle';
@@ -24,12 +27,29 @@ export function VehicleDetailsPage() {
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(
     vehicle?.variants?.[0]?.id ?? null
   );
+  const [similarVehicles, setSimilarVehicles] = useState<VehicleRecord[]>([]);
 
   useEffect(() => {
     let active = true;
     const initial = getVehicleById(id);
     setVehicle(initial);
     setSelectedVariantId(initial?.variants?.[0]?.id ?? null);
+
+    const localSimilar = initial
+      ? getAllVehicles()
+          .filter((item) => item.id !== initial.id)
+          .sort((a, b) => {
+            const scoreA =
+              (a.bodyType === initial.bodyType ? 2 : 0) +
+              (a.condition === initial.condition ? 1 : 0);
+            const scoreB =
+              (b.bodyType === initial.bodyType ? 2 : 0) +
+              (b.condition === initial.condition ? 1 : 0);
+            return scoreB - scoreA;
+          })
+          .slice(0, 3)
+      : [];
+    setSimilarVehicles(localSimilar);
 
     fetchVehicleByIdFromApi(id).then((liveVehicle) => {
       if (active && liveVehicle) {
@@ -39,6 +59,12 @@ export function VehicleDetailsPage() {
             ? prev
             : liveVehicle.variants?.[0]?.id ?? null
         );
+      }
+    });
+
+    fetchSimilarVehiclesFromApi(id).then((liveSimilar) => {
+      if (active && liveSimilar.length > 0) {
+        setSimilarVehicles(liveSimilar.slice(0, 3));
       }
     });
 
@@ -236,6 +262,25 @@ export function VehicleDetailsPage() {
               onSelectVariant={setSelectedVariantId}
             />
           </div>
+        )}
+
+        {/* 7. Similar Vehicles */}
+        {similarVehicles.length > 0 && (
+          <section className="space-y-6 pt-8 border-t border-[#E4E4E1]">
+            <div>
+              <span className="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.14em] text-[#9A7835] uppercase">
+                <span className="h-[1.5px] w-6 bg-[#C5A059]" aria-hidden="true" />
+                <span>خيارات مقترحة</span>
+              </span>
+              <h2 className="text-2xl font-bold text-[#0A0A0A] mt-1">سيارات مشابهة قد تعجبك</h2>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {similarVehicles.map((item) => (
+                <VehicleCard key={item.id} vehicle={item} />
+              ))}
+            </div>
+          </section>
         )}
       </div>
     </div>
