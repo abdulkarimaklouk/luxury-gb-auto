@@ -87,7 +87,7 @@ export function registerSimulatedUser(input: RegisterInput): {
 
   const accounts = readAccounts();
   if (accounts.some((acc) => acc.email.toLowerCase() === email)) {
-    return { error: 'هذا البريد الإلكتروني مسجل مسبقاً في الحسابات التجريبية.' };
+    return { error: 'هذا البريد الإلكتروني مسجل مسبقاً.' };
   }
 
   const created: StoredSimulatedAccount = {
@@ -214,4 +214,67 @@ export async function logoutUserWithApi(): Promise<void> {
     // Always clear local session even if API is unreachable
   }
   logoutSimulatedUser();
+}
+
+export async function updateProfileWithApi(input: {
+  fullName: string;
+  phone: string;
+}): Promise<{ user?: SimulatedUser; error?: string }> {
+  const fullName = input.fullName.trim();
+  const phone = input.phone.trim();
+
+  if (fullName.length < 3) {
+    return { error: 'يُرجى إدخال الاسم الكامل (3 أحرف على الأقل).' };
+  }
+  if (!isValidEgyptianPhone(phone)) {
+    return { error: 'يُرجى إدخال رقم هاتف مصري صحيح.' };
+  }
+
+  try {
+    const res = await apiRequest<{ user: SimulatedUser; token: string }>('/auth/me', {
+      method: 'PATCH',
+      body: JSON.stringify({ fullName, phone }),
+    });
+    const updated: SimulatedUser = { ...res.user, isSimulated: false };
+    setStoredAuthToken(res.token);
+    writeSession(updated);
+    return { user: updated };
+  } catch (err) {
+    if (err instanceof ApiError) {
+      return { error: err.message };
+    }
+    if (err instanceof ApiNetworkError) {
+      const current = getCurrentSimulatedUser();
+      if (!current) return { error: 'لا توجد جلسة نشطة حالياً.' };
+      const updated: SimulatedUser = { ...current, fullName, phone };
+      writeSession(updated);
+      return { user: updated };
+    }
+    return { error: 'تعذر تحديث البيانات حالياً.' };
+  }
+}
+
+export async function changePasswordWithApi(input: {
+  currentPassword: string;
+  newPassword: string;
+}): Promise<{ ok: boolean; error?: string }> {
+  if (!input.currentPassword) {
+    return { ok: false, error: 'يُرجى إدخال كلمة المرور الحالية.' };
+  }
+  if (input.newPassword.length < 6) {
+    return { ok: false, error: 'كلمة المرور الجديدة يجب أن لا تقل عن 6 أحرف.' };
+  }
+
+  try {
+    await apiRequest('/auth/password', {
+      method: 'PATCH',
+      body: JSON.stringify(input),
+    });
+    return { ok: true };
+  } catch (err) {
+    if (err instanceof ApiError) {
+      return { ok: false, error: err.message };
+    }
+    return { ok: false, error: 'تغيير كلمة المرور يتطلب اتصالاً بخادم المعرض.' };
+  }
 }
