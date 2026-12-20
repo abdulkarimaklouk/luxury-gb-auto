@@ -3,8 +3,10 @@ import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { MainLayout } from './components/layout/MainLayout';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { FavoritesProvider } from './context/FavoritesContext';
 import { AboutPage } from './pages/AboutPage';
 import { AccountPage } from './pages/AccountPage';
+import { AdminDashboardPage } from './pages/AdminDashboardPage';
 import { ContactPage } from './pages/ContactPage';
 import { ContractBookingPage } from './pages/ContractBookingPage';
 import { HomePage } from './pages/HomePage';
@@ -68,6 +70,14 @@ function AppShell() {
             </ProtectedRoute>
           }
         />
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute>
+              <AdminDashboardPage />
+            </ProtectedRoute>
+          }
+        />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </MainLayout>
@@ -78,8 +88,10 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <ScrollToTop />
-        <AppShell />
+        <FavoritesProvider>
+          <ScrollToTop />
+          <AppShell />
+        </FavoritesProvider>
       </AuthProvider>
     </BrowserRouter>
   );
