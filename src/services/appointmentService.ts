@@ -151,6 +151,62 @@ export async function fetchMyAppointmentsWithApi(
   }
 }
 
+export interface SlotAvailabilityItem {
+  slot: string;
+  bookedCount: number;
+  capacity: number;
+  remaining: number;
+  available: boolean;
+}
+
+export async function fetchSlotAvailabilityWithApi(
+  branchId: 'ismailia' | 'nasr-city',
+  date: string
+): Promise<SlotAvailabilityItem[] | null> {
+  try {
+    const res = await apiRequest<{
+      branchId: string;
+      date: string;
+      slots: SlotAvailabilityItem[];
+    }>(`/appointments/availability?branchId=${encodeURIComponent(branchId)}&date=${encodeURIComponent(date)}`);
+    return res.slots;
+  } catch {
+    return null;
+  }
+}
+
+export async function cancelAppointmentWithApi(
+  referenceId: string
+): Promise<AppointmentRecord> {
+  try {
+    const updated = await apiRequest<AppointmentRecord>(
+      `/appointments/${encodeURIComponent(referenceId)}/cancel`,
+      { method: 'PATCH' }
+    );
+    if (typeof window !== 'undefined') {
+      const next = getStoredAppointments().map((item) =>
+        item.referenceId === referenceId ? { ...item, status: 'cancelled' as const } : item
+      );
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    }
+    return updated;
+  } catch (err) {
+    if (err instanceof ApiNetworkError && typeof window !== 'undefined') {
+      const existing = getStoredAppointments();
+      const target = existing.find((item) => item.referenceId === referenceId);
+      if (target) {
+        const updated: AppointmentRecord = { ...target, status: 'cancelled' };
+        const next = existing.map((item) =>
+          item.referenceId === referenceId ? updated : item
+        );
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+        return updated;
+      }
+    }
+    throw err;
+  }
+}
+
 export async function submitInquiryWithApi(input: {
   customerName: string;
   customerPhone: string;

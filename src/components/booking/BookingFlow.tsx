@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import {
   ArrowLeft,
   CalendarCheck,
@@ -12,10 +12,12 @@ import {
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { DEALERSHIP_CONFIG } from '../../config/dealership';
 import {
+  fetchSlotAvailabilityWithApi,
   getExternalBookingDestination,
   submitAppointmentWithApi,
   validateAppointmentForm,
   type AppointmentFormErrors,
+  type SlotAvailabilityItem,
 } from '../../services/appointmentService';
 import { getAllVehicles, getVehicleById } from '../../services/vehicleService';
 import {
@@ -93,6 +95,18 @@ export function BookingFlow({
   const [confirmedRecord, setConfirmedRecord] = useState<AppointmentRecord | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [slotAvailability, setSlotAvailability] = useState<SlotAvailabilityItem[] | null>(null);
+
+  useEffect(() => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(preferredDate)) return;
+    let active = true;
+    fetchSlotAvailabilityWithApi(branchId, preferredDate).then((slots) => {
+      if (active) setSlotAvailability(slots);
+    });
+    return () => {
+      active = false;
+    };
+  }, [branchId, preferredDate]);
 
   const vehicleSelectRef = useRef<HTMLSelectElement>(null);
   const dateInputRef = useRef<HTMLInputElement>(null);
@@ -281,9 +295,11 @@ export function BookingFlow({
             <div className="rounded-xl border border-[#E4E4E1] bg-[#F7F7F5] p-5 text-xs sm:text-sm text-[#52525B] flex items-start gap-3">
               <Info className="h-5 w-5 text-[#C5A059] shrink-0 mt-0.5" aria-hidden="true" />
               <p className="leading-relaxed">
-                هذا الطلب محفوظ محلياً كحجز محاكى ولا يمثل تأكيداً آلياً فورياً في جدول المعرض
-                الفعلي. لتأكيد الموعد مباشرة مع فريق المبيعات، يمكنك إرسال ملخص الطلب عبر واتساب أو
-                الاتصال على <span dir="ltr">{DEALERSHIP_CONFIG.phones[0]}</span>.
+                {confirmedRecord.isSimulated
+                  ? 'هذا الطلب محفوظ محلياً على هذا المتصفح لتعذر الاتصال بالخادم حالياً.'
+                  : 'تم حفظ طلبك بنجاح في نظام Luxury GB Auto وهو قيد المراجعة من فريق المبيعات.'}{' '}
+                لتأكيد الموعد مباشرة، يمكنك إرسال ملخص الطلب عبر واتساب أو الاتصال على{' '}
+                <span dir="ltr">{DEALERSHIP_CONFIG.phones[0]}</span>.
               </p>
             </div>
 
@@ -432,27 +448,47 @@ export function BookingFlow({
                       <legend className="text-sm font-medium text-[#0A0A0A]">
                         الفترة الزمنية المفضلة <span className="text-[#C5A059]">*</span>
                       </legend>
-                      <div className="grid grid-cols-2 gap-2">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         {SUGGESTED_TIME_WINDOWS.map((slot) => {
                           const checked = preferredTime === slot;
+                          const availability = slotAvailability?.find((s) => s.slot === slot);
+                          const isFull = availability ? !availability.available : false;
                           return (
                             <label
                               key={slot}
-                              className={`flex items-center gap-2 rounded-lg border px-3 py-2.5 text-xs cursor-pointer transition-colors ${
-                                checked
-                                  ? 'border-[#0A0A0A] bg-[#0A0A0A] text-white font-semibold'
-                                  : 'border-[#E4E4E1] bg-white text-[#0A0A0A] hover:border-[#0A0A0A]/40'
+                              className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2.5 text-xs transition-colors ${
+                                isFull
+                                  ? 'border-[#E4E4E1] bg-[#F4F4F2] text-[#A1A1AA] cursor-not-allowed opacity-70'
+                                  : checked
+                                  ? 'border-[#0A0A0A] bg-[#0A0A0A] text-white font-semibold cursor-pointer'
+                                  : 'border-[#E4E4E1] bg-white text-[#0A0A0A] hover:border-[#0A0A0A]/40 cursor-pointer'
                               }`}
                             >
-                              <input
-                                type="radio"
-                                name="preferredTime"
-                                value={slot}
-                                checked={checked}
-                                onChange={() => setPreferredTime(slot)}
-                                className="accent-[#C5A059]"
-                              />
-                              <span>{slot}</span>
+                              <span className="flex items-center gap-2">
+                                <input
+                                  type="radio"
+                                  name="preferredTime"
+                                  value={slot}
+                                  checked={checked}
+                                  disabled={isFull}
+                                  onChange={() => setPreferredTime(slot)}
+                                  className="accent-[#C5A059]"
+                                />
+                                <span>{slot}</span>
+                              </span>
+                              {availability && (
+                                <span
+                                  className={`text-[10px] font-semibold tabular-nums ${
+                                    isFull
+                                      ? 'text-[#B91C1C]'
+                                      : checked
+                                      ? 'text-[#C5A059]'
+                                      : 'text-[#0F5132]'
+                                  }`}
+                                >
+                                  {isFull ? 'مكتمل' : `متاح (${availability.remaining})`}
+                                </span>
+                              )}
                             </label>
                           );
                         })}
