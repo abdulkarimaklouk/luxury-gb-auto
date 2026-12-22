@@ -1,13 +1,21 @@
-import { useEffect, useId, useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react';
 import {
   AlertCircle,
   BadgeCheck,
   CheckCircle2,
   FileSignature,
   Lock,
+  Send,
   Sparkles,
   Wallet,
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
+import { isValidEgyptianPhone } from '../../services/appointmentService';
+import {
+  submitInstallmentQuoteWithApi,
+  type InstallmentQuoteRecord,
+} from '../../services/installmentService';
 import type { VehicleRecord, VehicleVariant } from '../../types/vehicle';
 import { formatNumberAr, formatPriceEGP } from '../../utils/formatters';
 import {
@@ -33,8 +41,11 @@ export function VehicleInstallmentCalculator({
   selectedVariant,
   onSelectVariant,
 }: VehicleInstallmentCalculatorProps) {
+  const { user } = useAuth();
   const sliderId = useId();
   const amountInputId = useId();
+  const quoteFormId = useId();
+  const quoteHeadingId = useId();
 
   const variants = vehicle.variants ?? [];
   const activeVariant = selectedVariant ?? variants[0] ?? null;
@@ -55,6 +66,24 @@ export function VehicleInstallmentCalculator({
   const [downPaymentInputEGP, setDownPaymentInputEGP] = useState<number>(defaultDownEGP);
   const [rawInputText, setRawInputText] = useState<string>(String(defaultDownEGP));
   const [selectedMonths, setSelectedMonths] = useState<number>(60);
+
+  const [quoteOpen, setQuoteOpen] = useState(false);
+  const [quoteName, setQuoteName] = useState(user?.fullName ?? '');
+  const [quotePhone, setQuotePhone] = useState(user?.phone ?? '');
+  const [quoteNotes, setQuoteNotes] = useState('');
+  const [quoteErrors, setQuoteErrors] = useState<{ name?: string; phone?: string }>({});
+  const [quoteSubmitting, setQuoteSubmitting] = useState(false);
+  const [quoteSubmitError, setQuoteSubmitError] = useState<string | null>(null);
+  const [savedQuote, setSavedQuote] = useState<InstallmentQuoteRecord | null>(null);
+
+  const quoteNameRef = useRef<HTMLInputElement>(null);
+  const quotePhoneRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (user?.fullName && !quoteName) setQuoteName(user.fullName);
+    if (user?.phone && !quotePhone) setQuotePhone(user.phone);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.fullName, user?.phone]);
 
   // Sync default down payment cleanly when user switches vehicle or trim
   useEffect(() => {
@@ -146,6 +175,63 @@ export function VehicleInstallmentCalculator({
 
   const baseMinPct = vehicle.condition === 'new' ? 15 : 20;
   const visiblePercentPresets = QUICK_DOWN_PERCENTS.filter((pct) => pct >= baseMinPct);
+
+  const validateQuoteFields = () => {
+    const errs: { name?: string; phone?: string } = {};
+    if (quoteName.trim().length < 3) {
+      errs.name = 'يُرجى إدخال الاسم الكامل (3 أحرف على الأقل).';
+    }
+    if (!isValidEgyptianPhone(quotePhone)) {
+      errs.phone = 'يُرجى إدخال رقم هاتف مصري صحيح.';
+    }
+    return errs;
+  };
+
+  const handleQuoteSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const errs = validateQuoteFields();
+    setQuoteErrors(errs);
+    if (errs.name) {
+      quoteNameRef.current?.focus();
+      return;
+    }
+    if (errs.phone) {
+      quotePhoneRef.current?.focus();
+      return;
+    }
+
+    setQuoteSubmitting(true);
+    setQuoteSubmitError(null);
+    try {
+      const record = await submitInstallmentQuoteWithApi(
+        {
+          vehicleId: vehicle.id,
+          variantId: activeVariant?.id,
+          downPaymentEGP: calculation.effectiveDownPaymentEGP,
+          months: selectedPlan.months,
+          programId,
+          customerName: quoteName.trim(),
+          customerPhone: quotePhone.trim(),
+          notes: quoteNotes.trim() || undefined,
+        },
+        {
+          vehicleTitle: `${vehicle.brand} ${vehicle.model} ${vehicle.year}`,
+          variantName: activeVariant?.nameAr ?? vehicle.trim,
+          vehiclePriceEGP: calculation.vehiclePriceEGP,
+          downPaymentPercent: calculation.effectiveDownPaymentPercent,
+          monthlyInstallmentEGP: selectedPlan.monthlyInstallmentEGP,
+        }
+      );
+      setSavedQuote(record);
+      setQuoteNotes('');
+    } catch (err) {
+      setQuoteSubmitError(
+        err instanceof Error ? err.message : 'تعذر تسجيل طلب التقسيط حالياً، يُرجى المحاولة مجدداً.'
+      );
+    } finally {
+      setQuoteSubmitting(false);
+    }
+  };
 
   return (
     <section className="space-y-6">
@@ -542,6 +628,160 @@ export function VehicleInstallmentCalculator({
                 </dl>
 
                 <div className="space-y-2.5 pt-2">
+                  <button
+                    type="button"
+                    aria-expanded={quoteOpen}
+                    aria-controls={quoteFormId}
+                    onClick={() => {
+                      setQuoteOpen((prev) => !prev);
+                      setSavedQuote(null);
+                      setQuoteSubmitError(null);
+                    }}
+                    className="w-full inline-flex items-center justify-center gap-2 min-h-[48px] rounded-lg bg-[#C5A059] text-[#0A0A0A] px-5 py-3 text-sm font-bold hover:bg-[#D9B872] transition-colors cursor-pointer"
+                  >
+                    <Send className="h-4 w-4" aria-hidden="true" />
+                    <span>{quoteOpen ? 'إخفاء نموذج طلب التقسيط' : 'إرسال طلب عرض تقسيط رسمي'}</span>
+                  </button>
+
+                  {quoteOpen && (
+                    <div
+                      id={quoteFormId}
+                      className="rounded-xl border border-white/15 bg-white/[0.04] p-4 space-y-3"
+                    >
+                      {savedQuote ? (
+                        <div role="status" className="space-y-2.5 text-xs">
+                          <div className="flex items-center gap-2 text-[#6EE7B7] font-bold">
+                            <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                            <span>تم تسجيل طلب التقسيط بنجاح</span>
+                          </div>
+                          <p className="text-white/85">
+                            رقم المرجع:{' '}
+                            <strong className="text-[#C5A059] tabular-nums" dir="ltr">
+                              {savedQuote.referenceId}
+                            </strong>
+                          </p>
+                          <p className="text-[#A1A1AA] leading-relaxed">
+                            سيقوم فريق التمويل في Luxury GB Auto بالتواصل معك لمراجعة الأوراق وتأكيد
+                            العرض النهائي.
+                          </p>
+                          {user && (
+                            <Link
+                              to="/account"
+                              className="inline-block text-[#C5A059] font-semibold hover:underline"
+                            >
+                              متابعة طلبات التقسيط في حسابي ←
+                            </Link>
+                          )}
+                        </div>
+                      ) : (
+                        <form
+                          aria-labelledby={quoteHeadingId}
+                          onSubmit={handleQuoteSubmit}
+                          noValidate
+                          className="space-y-3"
+                        >
+                          <h4 id={quoteHeadingId} className="text-xs font-bold text-[#C5A059]">
+                            احفظ خطة التقسيط ليراجعها فريق التمويل
+                          </h4>
+
+                          {quoteSubmitError && (
+                            <div
+                              role="alert"
+                              className="rounded-lg border border-red-400/50 bg-red-950/50 px-3 py-2 text-xs text-red-200"
+                            >
+                              {quoteSubmitError}
+                            </div>
+                          )}
+
+                          <div className="space-y-1">
+                            <label htmlFor={`${quoteFormId}-name`} className="block text-xs text-white/85">
+                              الاسم الكامل <span aria-hidden="true" className="text-[#C5A059]">*</span>
+                            </label>
+                            <input
+                              ref={quoteNameRef}
+                              id={`${quoteFormId}-name`}
+                              name="quoteCustomerName"
+                              type="text"
+                              autoComplete="name"
+                              required
+                              aria-invalid={quoteErrors.name ? 'true' : undefined}
+                              value={quoteName}
+                              onBlur={() =>
+                                setQuoteErrors((prev) => ({ ...prev, name: validateQuoteFields().name }))
+                              }
+                              onChange={(e) => {
+                                setQuoteName(e.target.value);
+                                if (quoteErrors.name) setQuoteErrors((p) => ({ ...p, name: undefined }));
+                              }}
+                              className="w-full min-h-[44px] rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-sm text-white placeholder:text-white/40 focus:border-[#C5A059] focus:outline-none"
+                              placeholder="أحمد محمود"
+                            />
+                            {quoteErrors.name && (
+                              <span role="alert" className="block text-[11px] text-red-300">
+                                {quoteErrors.name}
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="space-y-1">
+                            <label htmlFor={`${quoteFormId}-phone`} className="block text-xs text-white/85">
+                              رقم الهاتف <span aria-hidden="true" className="text-[#C5A059]">*</span>
+                            </label>
+                            <input
+                              ref={quotePhoneRef}
+                              id={`${quoteFormId}-phone`}
+                              name="quoteCustomerPhone"
+                              type="tel"
+                              inputMode="tel"
+                              autoComplete="tel"
+                              dir="ltr"
+                              required
+                              aria-invalid={quoteErrors.phone ? 'true' : undefined}
+                              value={quotePhone}
+                              onBlur={() =>
+                                setQuoteErrors((prev) => ({ ...prev, phone: validateQuoteFields().phone }))
+                              }
+                              onChange={(e) => {
+                                setQuotePhone(e.target.value);
+                                if (quoteErrors.phone) setQuoteErrors((p) => ({ ...p, phone: undefined }));
+                              }}
+                              className="w-full min-h-[44px] rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-sm text-white placeholder:text-white/40 focus:border-[#C5A059] focus:outline-none"
+                              placeholder="01273872335"
+                            />
+                            {quoteErrors.phone && (
+                              <span role="alert" className="block text-[11px] text-red-300">
+                                {quoteErrors.phone}
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="space-y-1">
+                            <label htmlFor={`${quoteFormId}-notes`} className="block text-xs text-white/85">
+                              ملاحظات إضافية (اختياري)
+                            </label>
+                            <textarea
+                              id={`${quoteFormId}-notes`}
+                              name="quoteNotes"
+                              rows={2}
+                              value={quoteNotes}
+                              onChange={(e) => setQuoteNotes(e.target.value)}
+                              className="w-full rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-sm text-white placeholder:text-white/40 focus:border-[#C5A059] focus:outline-none resize-y"
+                              placeholder="مثال: أرغب في التقسيط عبر بنك معين أو استبدال سيارتي الحالية..."
+                            />
+                          </div>
+
+                          <button
+                            type="submit"
+                            disabled={quoteSubmitting}
+                            className="w-full min-h-[44px] rounded-lg bg-white text-[#0A0A0A] text-xs font-bold hover:bg-[#F4F4F2] transition-colors cursor-pointer disabled:opacity-60"
+                          >
+                            {quoteSubmitting ? 'جاري تسجيل الطلب...' : 'تأكيد وإرسال طلب التقسيط'}
+                          </button>
+                        </form>
+                      )}
+                    </div>
+                  )}
+
                   <WhatsAppButton
                     href={whatsappInstallmentUrl}
                     label="اطلب هذه الخطة عبر واتساب"
