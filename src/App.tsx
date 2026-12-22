@@ -31,7 +31,7 @@ function AppShell() {
   const { user } = useAuth();
 
   return (
-    <MainLayout customerName={user?.fullName ?? null}>
+    <MainLayout customerName={user?.fullName ?? null} isAdmin={user?.role === 'admin'}>
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/new-cars" element={<NewCarsPage />} />

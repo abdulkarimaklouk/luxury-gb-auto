@@ -5,9 +5,10 @@ import { Header } from './Header';
 interface MainLayoutProps {
   children: ReactNode;
   customerName?: string | null;
+  isAdmin?: boolean;
 }
 
-export function MainLayout({ children, customerName }: MainLayoutProps) {
+export function MainLayout({ children, customerName, isAdmin = false }: MainLayoutProps) {
   return (
     <div className="min-h-dvh flex flex-col bg-[#F7F7F5] text-[#0A0A0A]">
       <a
@@ -16,7 +17,7 @@ export function MainLayout({ children, customerName }: MainLayoutProps) {
       >
         انتقل إلى المحتوى الرئيسي
       </a>
-      <Header customerName={customerName} />
+      <Header customerName={customerName} isAdmin={isAdmin} />
       <main id="main-content" className="flex-1">
         {children}
       </main>

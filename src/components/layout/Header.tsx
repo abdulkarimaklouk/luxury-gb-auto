@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Menu, Phone, User, X } from 'lucide-react';
+import { LayoutDashboard, Menu, Phone, User, X } from 'lucide-react';
 import { DEALERSHIP_CONFIG } from '../../config/dealership';
 import { BrandLogo } from '../brand/BrandLogo';
 
@@ -14,9 +14,10 @@ const NAV_LINKS = [
 
 interface HeaderProps {
   customerName?: string | null;
+  isAdmin?: boolean;
 }
 
-export function Header({ customerName }: HeaderProps) {
+export function Header({ customerName, isAdmin = false }: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
@@ -93,6 +94,16 @@ export function Header({ customerName }: HeaderProps) {
         </nav>
 
         <div className="hidden lg:flex items-center gap-3 shrink-0">
+          {isAdmin && (
+            <Link
+              to="/admin"
+              className="inline-flex items-center gap-2 min-h-[42px] px-3.5 py-2 rounded-lg border border-[#C5A059]/60 bg-[#C5A059]/15 text-xs font-semibold text-[#D9B872] hover:bg-[#C5A059] hover:text-[#0A0A0A] transition-colors"
+            >
+              <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
+              <span>لوحة الإدارة</span>
+            </Link>
+          )}
+
           <a
             href={`tel:${DEALERSHIP_CONFIG.phones[0]}`}
             className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-white/15 text-xs text-white/85 hover:text-white hover:border-white/40 transition-colors"
@@ -155,6 +166,15 @@ export function Header({ customerName }: HeaderProps) {
           </nav>
 
           <div className="pt-3 border-t border-white/10 flex flex-col gap-2.5">
+            {isAdmin && (
+              <Link
+                to="/admin"
+                className="flex items-center justify-center gap-2 min-h-[48px] rounded-lg border border-[#C5A059]/60 bg-[#C5A059]/15 text-[#D9B872] font-semibold text-sm"
+              >
+                <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
+                <span>لوحة الإدارة</span>
+              </Link>
+            )}
             <Link
               to={customerName ? '/account' : '/auth/login'}
               className="flex items-center justify-center gap-2 min-h-[48px] rounded-lg bg-white text-[#0A0A0A] font-semibold text-sm"

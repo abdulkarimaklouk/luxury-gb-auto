@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
+  Calculator,
   CalendarCheck,
   CheckCircle2,
   FileSignature,
@@ -26,8 +27,17 @@ import {
   fetchMyAppointmentsWithApi,
   getAppointmentsForUser,
 } from '../services/appointmentService';
-import { getAllVehicles } from '../services/vehicleService';
+import {
+  fetchMyInstallmentQuotesWithApi,
+  getLocalInstallmentQuotes,
+  type InstallmentQuoteRecord,
+  type InstallmentQuoteStatus,
+} from '../services/installmentService';
+import { fetchVehiclesFromApi, getAllVehicles } from '../services/vehicleService';
 import type { AppointmentRecord } from '../types/booking';
+import type { VehicleRecord } from '../types/vehicle';
+import { formatPriceEGP } from '../utils/formatters';
+import { FINANCING_PROGRAMS } from '../utils/installmentCalculator';
 
 const STATUS_META: Record<
   AppointmentRecord['status'],
@@ -51,6 +61,28 @@ const STATUS_META: Record<
   },
 };
 
+const QUOTE_STATUS_META: Record<
+  InstallmentQuoteStatus,
+  { label: string; className: string }
+> = {
+  new: {
+    label: 'طلب جديد',
+    className: 'text-[#9A7835] bg-[#FAF6EC] border-[#E6D4A7]',
+  },
+  reviewing: {
+    label: 'قيد المراجعة التمويلية',
+    className: 'text-[#1D4ED8] bg-[#EFF6FF] border-[#BFDBFE]',
+  },
+  approved: {
+    label: 'موافقة مبدئية',
+    className: 'text-[#0F5132] bg-[#ECFDF5] border-[#A7F3D0]',
+  },
+  closed: {
+    label: 'مغلق',
+    className: 'text-[#52525B] bg-[#F4F4F2] border-[#D4D4D0]',
+  },
+};
+
 export function AccountPage() {
   const { user, logout, updateProfile, changePassword } = useAuth();
   const { favoriteIds } = useFavorites();
@@ -59,6 +91,8 @@ export function AccountPage() {
   const [appointments, setAppointments] = useState<AppointmentRecord[]>(() =>
     user ? getAppointmentsForUser(user.email, user.phone) : []
   );
+  const [quotes, setQuotes] = useState<InstallmentQuoteRecord[]>(() => getLocalInstallmentQuotes());
+  const [catalogVehicles, setCatalogVehicles] = useState<VehicleRecord[]>(() => getAllVehicles());
   const [cancellingRef, setCancellingRef] = useState<string | null>(null);
   const [aptFeedback, setAptFeedback] = useState<{ type: 'ok' | 'error'; text: string } | null>(null);
 
@@ -85,6 +119,12 @@ export function AccountPage() {
     fetchMyAppointmentsWithApi(user.email, user.phone).then((rows) => {
       if (active) setAppointments(rows);
     });
+    fetchMyInstallmentQuotesWithApi().then((rows) => {
+      if (active) setQuotes(rows);
+    });
+    fetchVehiclesFromApi().then((items) => {
+      if (active && items.length > 0) setCatalogVehicles(items);
+    });
     return () => {
       active = false;
     };
@@ -92,11 +132,10 @@ export function AccountPage() {
 
   const savedVehicles = useMemo(() => {
     if (favoriteIds.length === 0) return [];
-    const all = getAllVehicles();
     return favoriteIds
-      .map((id) => all.find((v) => v.id === id))
+      .map((id) => catalogVehicles.find((v) => v.id === id))
       .filter((v): v is NonNullable<typeof v> => Boolean(v));
-  }, [favoriteIds]);
+  }, [favoriteIds, catalogVehicles]);
 
   if (!user) return null;
 
@@ -332,6 +371,96 @@ export function AccountPage() {
                         </Link>
                       </div>
                     </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        {/* Saved Installment Quotes */}
+        <section className="space-y-6 pt-6 border-t border-[#E4E4E1]">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-2.5">
+              <Calculator className="h-5 w-5 text-[#C5A059]" aria-hidden="true" />
+              <h2 className="text-xl sm:text-2xl font-bold text-[#0A0A0A] tabular-nums">
+                طلبات التقسيط المحفوظة ({quotes.length})
+              </h2>
+            </div>
+            <Link to="/new-cars" className="text-sm font-semibold text-[#9A7835] hover:underline">
+              احسب تقسيط سيارة أخرى
+            </Link>
+          </div>
+
+          {quotes.length === 0 ? (
+            <EmptyState
+              title="لا توجد طلبات تقسيط محفوظة حتى الآن"
+              description="استخدم حاسبة التقسيط في صفحة أي سيارة وأرسل طلب عرض تمويلي رسمي لمتابعة حالته هنا."
+              actionLabel="تصفح السيارات المتاحة"
+              actionTo="/new-cars"
+            />
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {quotes.map((quote) => {
+                const statusInfo = QUOTE_STATUS_META[quote.status] ?? QUOTE_STATUS_META.new;
+                const programName =
+                  FINANCING_PROGRAMS.find((p) => p.id === quote.programId)?.nameAr ?? quote.programId;
+                return (
+                  <article
+                    key={quote.referenceId}
+                    className="rounded-xl border border-[#E4E4E1] bg-white p-5 space-y-4 shadow-xs"
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <span
+                        className={`inline-flex items-center rounded-md border px-2.5 py-1 text-xs font-semibold ${statusInfo.className}`}
+                      >
+                        {statusInfo.label}
+                      </span>
+                      <span className="text-xs text-[#71717A] tabular-nums" dir="ltr">
+                        {quote.referenceId}
+                      </span>
+                    </div>
+
+                    <div>
+                      <h3 className="text-lg font-bold text-[#0A0A0A]">
+                        <Link
+                          to={`/vehicles/${quote.vehicleId}`}
+                          className="hover:text-[#9A7835] transition-colors"
+                        >
+                          {quote.vehicleTitle}
+                        </Link>
+                      </h3>
+                      {quote.variantName && (
+                        <p className="text-xs text-[#52525B] mt-0.5">الفئة: {quote.variantName}</p>
+                      )}
+                    </div>
+
+                    <dl className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs border-t border-[#EFEFED] pt-3 text-[#71717A]">
+                      <div>
+                        <dt className="text-[11px]">القسط الشهري</dt>
+                        <dd className="text-[#9A7835] font-bold tabular-nums mt-0.5">
+                          {formatPriceEGP(quote.monthlyInstallmentEGP)}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-[11px]">المقدم ({quote.downPaymentPercent}%)</dt>
+                        <dd className="text-[#0A0A0A] font-semibold tabular-nums mt-0.5">
+                          {formatPriceEGP(quote.downPaymentEGP)}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-[11px]">المدة والبرنامج</dt>
+                        <dd className="text-[#0A0A0A] font-medium mt-0.5 tabular-nums">
+                          {quote.months} شهراً • {programName}
+                        </dd>
+                      </div>
+                    </dl>
+
+                    {quote.notes && (
+                      <p className="text-xs text-[#52525B] bg-[#F7F7F5] rounded-lg px-3 py-2 border border-[#EFEFED]">
+                        {quote.notes}
+                      </p>
+                    )}
                   </article>
                 );
               })}
