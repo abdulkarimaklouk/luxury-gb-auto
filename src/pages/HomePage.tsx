@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowLeft,
@@ -18,10 +19,12 @@ import { SectionHeading } from '../components/ui/SectionHeading';
 import { VehicleCard } from '../components/vehicles/VehicleCard';
 import { DEALERSHIP_CONFIG } from '../config/dealership';
 import {
-  getBestSellingVehicles,
-  getFeaturedVehicles,
-  getVehiclesByCondition,
+  fetchDealershipStatsFromApi,
+  fetchVehiclesFromApi,
+  getAllVehicles,
+  type DealershipLiveStats,
 } from '../services/vehicleService';
+import type { VehicleRecord } from '../types/vehicle';
 import { formatPriceEGP } from '../utils/formatters';
 import { buildGeneralInquiryMessage, buildWhatsAppUrl } from '../utils/whatsapp';
 
@@ -77,10 +80,26 @@ const JOURNEY_STEPS = [
 
 export function HomePage() {
   const prefersReducedMotion = useReducedMotion();
-  const newCarsPreview = getVehiclesByCondition('new').slice(0, 3);
-  const usedCarsPreview = getVehiclesByCondition('used').slice(0, 3);
-  const featuredVehicles = getFeaturedVehicles().slice(0, 3);
-  const bestSellingVehicles = getBestSellingVehicles().slice(0, 4);
+  const [vehicles, setVehicles] = useState<VehicleRecord[]>(() => getAllVehicles());
+  const [liveStats, setLiveStats] = useState<DealershipLiveStats | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetchVehiclesFromApi().then((items) => {
+      if (active && items.length > 0) setVehicles(items);
+    });
+    fetchDealershipStatsFromApi().then((stats) => {
+      if (active && stats) setLiveStats(stats);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const newCarsPreview = vehicles.filter((v) => v.condition === 'new').slice(0, 3);
+  const usedCarsPreview = vehicles.filter((v) => v.condition === 'used').slice(0, 3);
+  const featuredVehicles = vehicles.filter((v) => v.featured).slice(0, 3);
+  const bestSellingVehicles = vehicles.filter((v) => v.bestSellerDemo).slice(0, 4);
 
   const heroSpotlight = featuredVehicles[0];
   const secondarySpotlights = featuredVehicles.slice(1, 3);
@@ -130,8 +149,14 @@ export function HomePage() {
               <div className="grid grid-cols-3 gap-4 pt-5 border-t border-white/15 text-xs sm:text-sm">
                 <div>
                   <span className="block h-[2px] w-5 bg-[#C5A059] mb-2" aria-hidden="true" />
-                  <span className="block text-white font-bold">جديد ومستعمل</span>
-                  <span className="text-[#A1A1AA]">تشكيلة منتقاة</span>
+                  <span className="block text-white font-bold tabular-nums">
+                    {liveStats ? `${liveStats.totalVehicles} سيارة متاحة` : 'جديد ومستعمل'}
+                  </span>
+                  <span className="text-[#A1A1AA] tabular-nums">
+                    {liveStats
+                      ? `${liveStats.newCount} زيرو • ${liveStats.usedCount} مستعملة`
+                      : 'تشكيلة منتقاة'}
+                  </span>
                 </div>
                 <div>
                   <span className="block h-[2px] w-5 bg-[#C5A059] mb-2" aria-hidden="true" />
