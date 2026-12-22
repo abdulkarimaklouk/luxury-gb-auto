@@ -58,3 +58,20 @@ export async function fetchSimilarVehiclesFromApi(id: string): Promise<VehicleRe
     return [];
   }
 }
+
+export interface DealershipLiveStats {
+  totalVehicles: number;
+  newCount: number;
+  usedCount: number;
+  availableCount: number;
+  brandsCount: number;
+}
+
+export async function fetchDealershipStatsFromApi(): Promise<DealershipLiveStats | null> {
+  try {
+    const res = await apiRequest<{ stats: DealershipLiveStats }>('/dealership');
+    return res.stats;
+  } catch {
+    return null;
+  }
+}
