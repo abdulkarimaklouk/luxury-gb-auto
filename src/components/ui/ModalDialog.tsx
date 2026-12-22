@@ -7,6 +7,8 @@ interface ModalDialogProps {
   title: string;
   children: ReactNode;
   maxWidthClass?: string;
+  tone?: 'dark' | 'light';
+  closedBy?: 'any' | 'closerequest' | 'none';
 }
 
 export function ModalDialog({
@@ -15,6 +17,8 @@ export function ModalDialog({
   title,
   children,
   maxWidthClass = 'max-w-5xl w-[94dvw]',
+  tone = 'dark',
+  closedBy = 'any',
 }: ModalDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -35,6 +39,7 @@ export function ModalDialog({
     if (!dialog) return;
 
     const handleClose = () => {
+      dialog.returnValue = '';
       onClose();
     };
 
@@ -60,7 +65,7 @@ export function ModalDialog({
     };
 
     dialog.addEventListener('close', handleClose);
-    if (!('closedBy' in HTMLDialogElement.prototype)) {
+    if (closedBy === 'any' && !('closedBy' in HTMLDialogElement.prototype)) {
       dialog.addEventListener('pointerdown', handlePointerDown);
       dialog.addEventListener('pointerup', handlePointerUp);
     }
@@ -70,24 +75,43 @@ export function ModalDialog({
       dialog.removeEventListener('pointerdown', handlePointerDown);
       dialog.removeEventListener('pointerup', handlePointerUp);
     };
-  }, [onClose]);
+  }, [onClose, closedBy]);
+
+  const isLight = tone === 'light';
 
   return (
     <dialog
       ref={dialogRef}
       aria-labelledby={titleId}
-      {...({ closedby: 'any' } as Record<string, string>)}
-      className={`${maxWidthClass} rounded-xl bg-[#0A0A0A] border border-white/15 text-white shadow-2xl overflow-hidden`}
+      {...({ closedby: closedBy } as Record<string, string>)}
+      className={`${maxWidthClass} rounded-xl shadow-2xl overflow-hidden ${
+        isLight
+          ? 'bg-white border border-[#E4E4E1] text-[#0A0A0A]'
+          : 'bg-[#0A0A0A] border border-white/15 text-white'
+      }`}
     >
-      <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-white/10 bg-[#121212]">
-        <h1 id={titleId} className="text-base sm:text-lg font-semibold text-white">
+      <div
+        className={`flex items-center justify-between gap-4 px-5 py-4 border-b ${
+          isLight
+            ? 'border-[#E4E4E1] bg-[#F7F7F5]'
+            : 'border-white/10 bg-[#121212]'
+        }`}
+      >
+        <h1
+          id={titleId}
+          className={`text-base sm:text-lg font-bold ${isLight ? 'text-[#0A0A0A]' : 'text-white'}`}
+        >
           {title}
         </h1>
         <button
           type="button"
           onClick={() => dialogRef.current?.close()}
           aria-label="إغلاق النافذة"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/15 text-[#A1A1AA] hover:text-white hover:border-[#C5A059] transition-colors cursor-pointer"
+          className={`inline-flex h-10 w-10 items-center justify-center rounded-lg border transition-colors cursor-pointer ${
+            isLight
+              ? 'border-[#D4D4D0] bg-white text-[#52525B] hover:text-[#0A0A0A] hover:border-[#0A0A0A]'
+              : 'border-white/15 text-[#A1A1AA] hover:text-white hover:border-[#C5A059]'
+          }`}
         >
           <X className="h-5 w-5" aria-hidden="true" />
         </button>

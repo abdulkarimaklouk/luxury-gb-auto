@@ -374,3 +374,122 @@ input[type="range"].luxury-range-slider:focus-visible {
 .installment-faq details[open] .faq-chevron {
   transform: rotate(180deg);
 }
+
+/* Accessible Single-Row Scrollable Admin Tabs (Modern Web Guidance) */
+.admin-tablist {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.25rem;
+  overflow-x: auto;
+  scroll-snap-type: inline proximity;
+  scrollbar-width: none;
+  border-block-end: 1px solid #e4e4e1;
+}
+
+.admin-tablist::-webkit-scrollbar {
+  display: none;
+}
+
+.admin-tab {
+  position: relative;
+  flex: none;
+  scroll-snap-align: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 48px;
+  padding-inline: 1rem;
+  padding-block: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #52525b;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.15s ease;
+}
+
+.admin-tab:hover {
+  color: #0a0a0a;
+}
+
+.admin-tab[aria-selected="true"] {
+  color: #0a0a0a;
+}
+
+.admin-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0.5rem;
+  inset-block-end: 0;
+  border-block-end: 3px solid #c5a059;
+}
+
+/* Responsive Admin Data Table (@container query pattern) */
+.admin-table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+  border: 1px solid #e4e4e1;
+  border-radius: 0.75rem;
+  background-color: #ffffff;
+}
+
+.admin-data-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: start;
+}
+
+.admin-data-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background-color: #f7f7f5;
+}
+
+@container (width < 680px) {
+  .admin-data-table,
+  .admin-data-table thead,
+  .admin-data-table tbody,
+  .admin-data-table tr,
+  .admin-data-table th,
+  .admin-data-table td {
+    display: block;
+  }
+
+  .admin-data-table thead {
+    display: none;
+  }
+
+  .admin-data-table tbody tr {
+    margin: 0.75rem;
+    border: 1px solid #e4e4e1;
+    border-radius: 0.75rem;
+    overflow: hidden;
+    background-color: #ffffff;
+  }
+
+  .admin-data-table tbody td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-block-end: 1px solid #f0f0ee;
+  }
+
+  .admin-data-table tbody td:last-child {
+    border-block-end: 0;
+  }
+
+  .admin-data-table tbody td::before {
+    content: attr(data-label);
+    color: #71717a;
+    font-size: 0.75rem;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+}
