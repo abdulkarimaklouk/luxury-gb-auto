@@ -8,6 +8,7 @@ import { FavoritesProvider } from './context/FavoritesContext';
 import { AboutPage } from './pages/AboutPage';
 import { AccountPage } from './pages/AccountPage';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
+import { ComparePage } from './pages/ComparePage';
 import { ContactPage } from './pages/ContactPage';
 import { ContractBookingPage } from './pages/ContractBookingPage';
 import { HomePage } from './pages/HomePage';
@@ -37,6 +38,7 @@ function AppShell() {
         <Route path="/" element={<HomePage />} />
         <Route path="/new-cars" element={<NewCarsPage />} />
         <Route path="/used-cars" element={<UsedCarsPage />} />
+        <Route path="/compare" element={<ComparePage />} />
         <Route path="/vehicles/:id" element={<VehicleDetailsPage />} />
         <Route
           path="/booking/inspection/:vehicleId?"
