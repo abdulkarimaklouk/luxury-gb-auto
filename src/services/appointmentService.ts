@@ -207,11 +207,14 @@ export async function cancelAppointmentWithApi(
   }
 }
 
+export type InquirySource = 'contact_page' | 'installment_quote' | 'vehicle_inquiry';
+
 export async function submitInquiryWithApi(input: {
   customerName: string;
   customerPhone: string;
   message: string;
   vehicleId?: string;
+  source?: InquirySource;
 }): Promise<{ referenceId: string; persistedOnServer: boolean }> {
   try {
     const res = await apiRequest<{ referenceId: string }>('/inquiries', {
