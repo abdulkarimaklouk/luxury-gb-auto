@@ -79,6 +79,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link to="/track" className="hover:text-white transition-colors">
+                  تتبع حالة طلبك برقم المرجع
+                </Link>
+              </li>
+              <li>
                 <Link to="/booking/contract" className="hover:text-white transition-colors">
                   حجز موعد للعقد والشراء
                 </Link>

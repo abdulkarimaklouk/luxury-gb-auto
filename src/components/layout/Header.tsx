@@ -10,6 +10,7 @@ const NAV_LINKS = [
   { to: '/about', label: 'من نحن' },
   { to: '/services', label: 'ماذا نقدم' },
   { to: '/contact', label: 'تواصل معنا' },
+  { to: '/track', label: 'تتبع طلبك' },
   { to: '/new-cars', label: 'السيارات الجديدة' },
   { to: '/used-cars', label: 'السيارات المستعملة' },
 ] as const;

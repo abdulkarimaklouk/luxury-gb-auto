@@ -18,6 +18,7 @@ import { NewCarsPage } from './pages/NewCarsPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { ServicesPage } from './pages/ServicesPage';
+import { TrackOrderPage } from './pages/TrackOrderPage';
 import { UsedCarsPage } from './pages/UsedCarsPage';
 import { VehicleDetailsPage } from './pages/VehicleDetailsPage';
 
@@ -63,6 +64,7 @@ function AppShell() {
         <Route path="/about" element={<AboutPage />} />
         <Route path="/services" element={<ServicesPage />} />
         <Route path="/contact" element={<ContactPage />} />
+        <Route path="/track" element={<TrackOrderPage />} />
         <Route path="/auth/login" element={<LoginPage />} />
         <Route path="/auth/register" element={<RegisterPage />} />
         <Route
