@@ -1,6 +1,7 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import type { BodyType, VehicleRecord } from '../types/vehicle';
+import { queryVehiclesFromApi, type VehicleQueryResponse } from '../services/vehicleService';
+import type { BodyType, VehicleCondition, VehicleRecord } from '../types/vehicle';
 import { formatPriceEGP } from '../utils/formatters';
 import {
   computeBodyTypeCounts,
@@ -34,8 +35,9 @@ export interface ActiveFilterChip {
   label: string;
 }
 
-export function useVehicleFilters(vehicles: VehicleRecord[]) {
+export function useVehicleFilters(vehicles: VehicleRecord[], condition?: VehicleCondition) {
   const [searchParams, setSearchParams] = useSearchParams();
+  const [serverResult, setServerResult] = useState<VehicleQueryResponse | null>(null);
 
   const filters: VehicleFilterState = useMemo(() => {
     const rawBody = searchParams.get('bodyType') ?? '';
@@ -69,10 +71,59 @@ export function useVehicleFilters(vehicles: VehicleRecord[]) {
     [setSearchParams]
   );
 
-  const options = useMemo(
+  const localOptions = useMemo(
     () => getAvailableFilterOptions(vehicles, filters.brand),
     [vehicles, filters.brand]
   );
+
+  const priceError = useMemo(
+    () => validatePriceRange(filters.minPrice, filters.maxPrice),
+    [filters.minPrice, filters.maxPrice]
+  );
+
+  useEffect(() => {
+    if (!condition || priceError) {
+      setServerResult(null);
+      return;
+    }
+
+    let active = true;
+    const timer = window.setTimeout(() => {
+      queryVehiclesFromApi({
+        condition,
+        brand: filters.brand || undefined,
+        model: filters.model || undefined,
+        year: filters.year || undefined,
+        minPrice: filters.minPrice || undefined,
+        maxPrice: filters.maxPrice || undefined,
+        bodyType: filters.bodyType || undefined,
+        maxMileage: filters.maxMileage || undefined,
+        sortBy: filters.sortBy,
+      }).then((res) => {
+        if (active) {
+          setServerResult(res);
+        }
+      });
+    }, 140);
+
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [
+    condition,
+    priceError,
+    filters.brand,
+    filters.model,
+    filters.year,
+    filters.minPrice,
+    filters.maxPrice,
+    filters.bodyType,
+    filters.maxMileage,
+    filters.sortBy,
+  ]);
+
+  const options = serverResult?.filterOptions ?? localOptions;
 
   const updateFilter = useCallback(
     <K extends keyof VehicleFilterState>(key: K, value: VehicleFilterState[K]) => {
@@ -92,20 +143,18 @@ export function useVehicleFilters(vehicles: VehicleRecord[]) {
     setParamsFromState({ ...DEFAULT_FILTER_STATE, sortBy: filters.sortBy });
   }, [filters.sortBy, setParamsFromState]);
 
-  const priceError = useMemo(
-    () => validatePriceRange(filters.minPrice, filters.maxPrice),
-    [filters.minPrice, filters.maxPrice]
-  );
-
-  const filteredVehicles = useMemo(
+  const localFilteredVehicles = useMemo(
     () => filterAndSortVehicles(vehicles, filters),
     [vehicles, filters]
   );
 
-  const bodyTypeCounts = useMemo(
+  const localBodyTypeCounts = useMemo(
     () => computeBodyTypeCounts(vehicles, filters),
     [vehicles, filters]
   );
+
+  const filteredVehicles = serverResult?.items ?? localFilteredVehicles;
+  const bodyTypeCounts = serverResult?.bodyTypeCounts ?? localBodyTypeCounts;
 
   const activeFilterChips: ActiveFilterChip[] = useMemo(() => {
     const chips: ActiveFilterChip[] = [];

@@ -37,7 +37,7 @@ export function VehicleCatalogView({
     activeFilterChips,
     updateFilter,
     clearAllFilters,
-  } = useVehicleFilters(vehicles);
+  } = useVehicleFilters(vehicles, mode);
 
   return (
     <div className="bg-[#F7F7F5] text-[#0A0A0A]">
