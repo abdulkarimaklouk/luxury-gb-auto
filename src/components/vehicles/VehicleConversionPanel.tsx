@@ -6,9 +6,11 @@ import {
   Heart,
   Info,
   MessageSquareText,
+  Scale,
   ShieldCheck,
 } from 'lucide-react';
 import { DEALERSHIP_CONFIG } from '../../config/dealership';
+import { useCompare } from '../../context/CompareContext';
 import { useFavorites } from '../../context/FavoritesContext';
 import type { VehicleRecord, VehicleVariant } from '../../types/vehicle';
 import { formatMileage, formatPriceEGP } from '../../utils/formatters';
@@ -45,8 +47,10 @@ export function VehicleConversionPanel({
   onJumpToCalculator,
 }: VehicleConversionPanelProps) {
   const { isFavorite, toggleFavorite } = useFavorites();
+  const { isCompared, toggleCompare } = useCompare();
   const [inquiryOpen, setInquiryOpen] = useState(false);
   const saved = isFavorite(vehicle.id);
+  const compared = isCompared(vehicle.id);
   const variantQuery = selectedVariant
     ? `?variant=${encodeURIComponent(selectedVariant.nameAr)}`
     : '';
@@ -205,22 +209,41 @@ export function VehicleConversionPanel({
           <span>إرسال استفسار مباشر للمعرض</span>
         </button>
 
-        <button
-          type="button"
-          onClick={() => void toggleFavorite(vehicle.id)}
-          aria-pressed={saved}
-          className={`w-full inline-flex items-center justify-center gap-2 min-h-[44px] rounded-lg border px-4 py-2.5 text-sm font-semibold transition-colors cursor-pointer ${
-            saved
-              ? 'bg-[#FAF6EC] border-[#C5A059] text-[#0A0A0A]'
-              : 'bg-white border-[#E4E4E1] text-[#0A0A0A] hover:border-[#0A0A0A]'
-          }`}
-        >
-          <Heart
-            className={`h-4 w-4 ${saved ? 'fill-[#C5A059] text-[#C5A059]' : 'text-[#52525B]'}`}
-            aria-hidden="true"
-          />
-          <span>{saved ? 'محفوظة في المفضلة' : 'حفظ السيارة في المفضلة'}</span>
-        </button>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            onClick={() => void toggleFavorite(vehicle.id)}
+            aria-pressed={saved}
+            className={`w-full inline-flex items-center justify-center gap-2 min-h-[44px] rounded-lg border px-3 py-2.5 text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+              saved
+                ? 'bg-[#FAF6EC] border-[#C5A059] text-[#0A0A0A]'
+                : 'bg-white border-[#E4E4E1] text-[#0A0A0A] hover:border-[#0A0A0A]'
+            }`}
+          >
+            <Heart
+              className={`h-4 w-4 ${saved ? 'fill-[#C5A059] text-[#C5A059]' : 'text-[#52525B]'}`}
+              aria-hidden="true"
+            />
+            <span>{saved ? 'في المفضلة' : 'حفظ بالمفضلة'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => toggleCompare(vehicle.id)}
+            aria-pressed={compared}
+            className={`w-full inline-flex items-center justify-center gap-2 min-h-[44px] rounded-lg border px-3 py-2.5 text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+              compared
+                ? 'bg-[#0A0A0A] border-[#C5A059] text-white'
+                : 'bg-white border-[#E4E4E1] text-[#0A0A0A] hover:border-[#0A0A0A]'
+            }`}
+          >
+            <Scale
+              className={`h-4 w-4 ${compared ? 'text-[#C5A059]' : 'text-[#52525B]'}`}
+              aria-hidden="true"
+            />
+            <span>{compared ? 'مضافة للمقارنة' : 'أضف للمقارنة'}</span>
+          </button>
+        </div>
       </div>
 
       <div className="space-y-2 text-[11px] text-[#71717A] leading-relaxed border-t border-[#EFEFED] pt-4">

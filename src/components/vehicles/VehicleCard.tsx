@@ -1,5 +1,6 @@
-import { ArrowLeft, Calculator, Fuel, Gauge, Heart, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Calculator, Fuel, Gauge, Heart, Scale, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useCompare } from '../../context/CompareContext';
 import { useFavorites } from '../../context/FavoritesContext';
 import type { VehicleRecord } from '../../types/vehicle';
 import { BODY_TYPE_SHORT_AR, formatMileage, formatPriceEGP } from '../../utils/formatters';
@@ -19,7 +20,9 @@ function formatCardTransmission(raw?: string): string {
 
 export function VehicleCard({ vehicle }: VehicleCardProps) {
   const { isFavorite, toggleFavorite } = useFavorites();
+  const { isCompared, toggleCompare } = useCompare();
   const saved = isFavorite(vehicle.id);
+  const compared = isCompared(vehicle.id);
   const primaryImage = vehicle.images[0];
   const isNew = vehicle.condition === 'new';
   const quickInstallment = getVehicleQuickInstallmentSummary(vehicle);
@@ -76,23 +79,45 @@ export function VehicleCard({ vehicle }: VehicleCardProps) {
         </div>
       </Link>
 
-      <button
-        type="button"
-        onClick={() => void toggleFavorite(vehicle.id)}
-        aria-label={
-          saved
-            ? `إزالة ${vehicle.brand} ${vehicle.model} من المفضلة`
-            : `إضافة ${vehicle.brand} ${vehicle.model} إلى المفضلة`
-        }
-        aria-pressed={saved}
-        className={`absolute top-3 left-3 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full border backdrop-blur-md transition-colors cursor-pointer ${
-          saved
-            ? 'bg-[#0A0A0A] border-[#C5A059] text-[#C5A059]'
-            : 'bg-black/65 border-white/20 text-white hover:border-[#C5A059] hover:text-[#C5A059]'
-        }`}
-      >
-        <Heart className={`h-4 w-4 ${saved ? 'fill-current' : ''}`} aria-hidden="true" />
-      </button>
+      <div className="absolute top-3 left-3 z-10 flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={() => void toggleFavorite(vehicle.id)}
+          aria-label={
+            saved
+              ? `إزالة ${vehicle.brand} ${vehicle.model} من المفضلة`
+              : `إضافة ${vehicle.brand} ${vehicle.model} إلى المفضلة`
+          }
+          aria-pressed={saved}
+          title={saved ? 'محفوظة في المفضلة' : 'حفظ في المفضلة'}
+          className={`inline-flex h-9 w-9 items-center justify-center rounded-full border backdrop-blur-md transition-colors cursor-pointer ${
+            saved
+              ? 'bg-[#0A0A0A] border-[#C5A059] text-[#C5A059]'
+              : 'bg-black/65 border-white/20 text-white hover:border-[#C5A059] hover:text-[#C5A059]'
+          }`}
+        >
+          <Heart className={`h-4 w-4 ${saved ? 'fill-current' : ''}`} aria-hidden="true" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => toggleCompare(vehicle.id)}
+          aria-label={
+            compared
+              ? `إزالة ${vehicle.brand} ${vehicle.model} من المقارنة`
+              : `إضافة ${vehicle.brand} ${vehicle.model} إلى المقارنة`
+          }
+          aria-pressed={compared}
+          title={compared ? 'مضافة للمقارنة' : 'أضف للمقارنة'}
+          className={`inline-flex h-9 w-9 items-center justify-center rounded-full border backdrop-blur-md transition-colors cursor-pointer ${
+            compared
+              ? 'bg-[#C5A059] border-[#C5A059] text-[#0A0A0A]'
+              : 'bg-black/65 border-white/20 text-white hover:border-[#C5A059] hover:text-[#C5A059]'
+          }`}
+        >
+          <Scale className="h-4 w-4" aria-hidden="true" />
+        </button>
+      </div>
 
       <div className="p-5 flex-1 flex flex-col justify-between gap-4">
         <div>
