@@ -1,8 +1,13 @@
+import { useEffect, useState } from 'react';
 import { CheckCircle2, ExternalLink, MapPin, Phone, ShieldCheck } from 'lucide-react';
 import { BrandLogo } from '../components/brand/BrandLogo';
 import { Button } from '../components/ui/Button';
 import { SectionHeading } from '../components/ui/SectionHeading';
 import { DEALERSHIP_CONFIG } from '../config/dealership';
+import {
+  fetchDealershipInfoFromApi,
+  type DealershipInfoWithStats,
+} from '../services/vehicleService';
 
 const PHILOSOPHY_POINTS = [
   {
@@ -23,6 +28,21 @@ const PHILOSOPHY_POINTS = [
 ] as const;
 
 export function AboutPage() {
+  const [dealershipInfo, setDealershipInfo] = useState<DealershipInfoWithStats | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetchDealershipInfoFromApi().then((info) => {
+      if (active && info) setDealershipInfo(info);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const dealership = dealershipInfo ?? DEALERSHIP_CONFIG;
+  const liveStats = dealershipInfo?.stats ?? null;
+
   return (
     <div className="bg-[#F7F7F5] text-[#0A0A0A]">
       {/* Jet-Black Intro Banner */}
@@ -62,12 +82,34 @@ export function AboutPage() {
               </p>
               <span className="h-[1px] w-10 bg-[#C5A059]" aria-hidden="true" />
               <p className="text-xs tracking-wider text-[#A1A1AA] uppercase">
-                {DEALERSHIP_CONFIG.taglineEn}
+                {dealership.taglineEn}
               </p>
               <p className="text-xs text-[#A1A1AA] leading-relaxed max-w-xs">
                 شعار GB الأصلي يعبر عن هويتنا البصرية الموحدة بالأبيض والأسود في صالات العرض والمنصة
                 الرقمية.
               </p>
+              {liveStats && (
+                <dl className="w-full grid grid-cols-3 gap-2 pt-3 border-t border-white/10 text-center">
+                  <div>
+                    <dt className="text-[10px] text-[#A1A1AA]">إجمالي المعرض</dt>
+                    <dd className="text-base font-bold text-white tabular-nums mt-0.5">
+                      {liveStats.totalVehicles}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[10px] text-[#A1A1AA]">علامات تجارية</dt>
+                    <dd className="text-base font-bold text-[#C5A059] tabular-nums mt-0.5">
+                      {liveStats.brandsCount}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[10px] text-[#A1A1AA]">متاح الآن</dt>
+                    <dd className="text-base font-bold text-white tabular-nums mt-0.5">
+                      {liveStats.availableCount}
+                    </dd>
+                  </div>
+                </dl>
+              )}
             </div>
           </div>
         </div>
@@ -144,7 +186,7 @@ export function AboutPage() {
           <SectionHeading eyebrow="الفروع والتواصل" title="أماكن التواجد وأرقام التواصل" tone="light" />
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {DEALERSHIP_CONFIG.branches.map((branch) => (
+            {dealership.branches.map((branch) => (
               <div
                 key={branch.id}
                 className="rounded-xl border border-[#E4E4E1] bg-[#F7F7F5] p-6 space-y-3"
@@ -169,7 +211,7 @@ export function AboutPage() {
               <ShieldCheck className="h-6 w-6 text-[#C5A059]" aria-hidden="true" />
               <h3 className="text-lg font-bold text-white">أرقام الاتصال المباشر</h3>
               <ul className="space-y-2 text-sm list-none m-0 p-0">
-                {DEALERSHIP_CONFIG.phones.map((phone) => (
+                {dealership.phones.map((phone) => (
                   <li key={phone}>
                     <a
                       href={`tel:${phone}`}

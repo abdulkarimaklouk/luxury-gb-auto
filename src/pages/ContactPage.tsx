@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import {
   CheckCircle2,
   Clock,
@@ -13,10 +13,15 @@ import { Button } from '../components/ui/Button';
 import { TextareaField, TextField } from '../components/ui/FormControls';
 import { DEALERSHIP_CONFIG } from '../config/dealership';
 import { isValidEgyptianPhone, submitInquiryWithApi } from '../services/appointmentService';
+import {
+  fetchDealershipInfoFromApi,
+  type DealershipInfoWithStats,
+} from '../services/vehicleService';
 import { buildGeneralInquiryMessage, buildWhatsAppUrl } from '../utils/whatsapp';
 
 export function ContactPage() {
   const formHeadingId = useId();
+  const [dealershipInfo, setDealershipInfo] = useState<DealershipInfoWithStats | null>(null);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [message, setMessage] = useState('');
@@ -24,6 +29,18 @@ export function ContactPage() {
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetchDealershipInfoFromApi().then((info) => {
+      if (active && info) setDealershipInfo(info);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const dealership = dealershipInfo ?? DEALERSHIP_CONFIG;
 
   const nameRef = useRef<HTMLInputElement>(null);
   const phoneRef = useRef<HTMLInputElement>(null);
@@ -53,6 +70,7 @@ export function ContactPage() {
         customerName: name.trim(),
         customerPhone: phone.trim(),
         message: message.trim(),
+        source: 'contact_page',
       });
       setSubmittedRef(res.referenceId);
     } catch (err) {
@@ -93,7 +111,7 @@ export function ContactPage() {
               <span>أرقام الهاتف الرسمية</span>
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {DEALERSHIP_CONFIG.phones.map((num) => (
+              {dealership.phones.map((num) => (
                 <a
                   key={num}
                   href={`tel:${num}`}
@@ -128,7 +146,7 @@ export function ContactPage() {
               <MessageCircle className="h-5 w-5" aria-hidden="true" />
               <span>ابدأ محادثة واتساب الآن</span>
             </Button>
-            <p className="text-[11px] text-[#52525B]">{DEALERSHIP_CONFIG.whatsapp.noteAr}</p>
+            <p className="text-[11px] text-[#52525B]">{dealership.whatsapp.noteAr}</p>
           </div>
 
           {/* Branches & Opening Hours Note */}
@@ -139,7 +157,7 @@ export function ContactPage() {
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {DEALERSHIP_CONFIG.branches.map((branch) => (
+              {dealership.branches.map((branch) => (
                 <div
                   key={branch.id}
                   className="rounded-lg border border-[#E4E4E1] bg-[#F7F7F5] p-4 space-y-1.5"
@@ -153,12 +171,12 @@ export function ContactPage() {
 
             <div className="rounded-lg border border-[#E4E4E1] bg-[#F7F7F5] p-4 flex items-start gap-3 text-xs text-[#52525B]">
               <Clock className="h-4 w-4 text-[#C5A059] shrink-0 mt-0.5" aria-hidden="true" />
-              <p>{DEALERSHIP_CONFIG.openingHoursNoteAr}</p>
+              <p>{dealership.openingHoursNoteAr}</p>
             </div>
 
             <div className="flex flex-wrap gap-3 pt-1">
               <Button
-                href={DEALERSHIP_CONFIG.googleMapsUrl}
+                href={dealership.googleMapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 variant="primary"
@@ -167,16 +185,16 @@ export function ContactPage() {
                 <span>خرائط جوجل</span>
               </Button>
               <Button
-                href={DEALERSHIP_CONFIG.instagramUrl}
+                href={dealership.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 variant="secondary"
               >
                 <Instagram className="h-4 w-4 text-[#0A0A0A]" aria-hidden="true" />
-                <span dir="ltr">{DEALERSHIP_CONFIG.instagramHandle}</span>
+                <span dir="ltr">{dealership.instagramHandle}</span>
               </Button>
               <Button
-                href={DEALERSHIP_CONFIG.tiktokUrl}
+                href={dealership.tiktokUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 variant="secondary"

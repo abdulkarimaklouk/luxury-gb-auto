@@ -1,3 +1,4 @@
+import { DEALERSHIP_CONFIG } from '../config/dealership';
 import { VEHICLES_CATALOG } from '../data/vehicles';
 import type { BodyType, VehicleCondition, VehicleRecord } from '../types/vehicle';
 import type { InstallmentFaqItem } from '../utils/installmentCalculator';
@@ -131,11 +132,19 @@ export interface DealershipLiveStats {
   brandsCount: number;
 }
 
-export async function fetchDealershipStatsFromApi(): Promise<DealershipLiveStats | null> {
+export type DealershipInfoWithStats = typeof DEALERSHIP_CONFIG & {
+  stats: DealershipLiveStats;
+};
+
+export async function fetchDealershipInfoFromApi(): Promise<DealershipInfoWithStats | null> {
   try {
-    const res = await apiRequest<{ stats: DealershipLiveStats }>('/dealership');
-    return res.stats;
+    return await apiRequest<DealershipInfoWithStats>('/dealership');
   } catch {
     return null;
   }
+}
+
+export async function fetchDealershipStatsFromApi(): Promise<DealershipLiveStats | null> {
+  const info = await fetchDealershipInfoFromApi();
+  return info?.stats ?? null;
 }
