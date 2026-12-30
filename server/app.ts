@@ -15,6 +15,7 @@ import { createDealershipRouter } from './routes/dealership';
 import { createFavoritesRouter } from './routes/favorites';
 import { createInquiriesRouter } from './routes/inquiries';
 import { createInstallmentsRouter } from './routes/installments';
+import { createTrackingRouter } from './routes/tracking';
 import { createVehiclesRouter } from './routes/vehicles';
 
 export class HttpError extends Error {
@@ -92,6 +93,20 @@ export function createApp(db: DatabaseSync) {
     },
   });
 
+  const trackingRateLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: env.isTest ? 1000 : 30,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+      ok: false,
+      error: {
+        code: 'RATE_LIMITED',
+        message: 'تم تجاوز عدد محاولات التتبع المسموح به مؤقتاً، يُرجى المحاولة لاحقاً.',
+      },
+    },
+  });
+
   app.use('/api/v1/admin', createAdminRouter(db));
   app.use('/api/v1/dealership', createDealershipRouter(db));
   app.use('/api/v1/auth', authRateLimiter, createAuthRouter(db));
@@ -100,6 +115,7 @@ export function createApp(db: DatabaseSync) {
   app.use('/api/v1/appointments', createAppointmentsRouter(db));
   app.use('/api/v1/inquiries', createInquiriesRouter(db));
   app.use('/api/v1/favorites', createFavoritesRouter(db));
+  app.use('/api/v1/tracking', trackingRateLimiter, createTrackingRouter(db));
 
   // 404 handler for unknown API routes
   app.use('/api', (_req, _res, next) => {
