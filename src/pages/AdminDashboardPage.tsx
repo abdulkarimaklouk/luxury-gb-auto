@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import {
+  Activity,
   ArrowLeft,
   Calculator,
   CalendarCheck,
   CarFront,
+  Database,
   LayoutDashboard,
   MessageSquareText,
   RefreshCw,
@@ -25,11 +27,13 @@ import { EmptyState } from '../components/ui/StateViews';
 import { useAuth } from '../context/AuthContext';
 import {
   fetchAdminOverview,
+  fetchSystemHealth,
   updateAdminAppointmentStatus,
   updateAdminInquiryStatus,
   updateAdminQuoteStatus,
   type AdminOverviewData,
   type InquiryStatus,
+  type SystemHealthData,
 } from '../services/adminService';
 import type { InstallmentQuoteStatus } from '../services/installmentService';
 import type { AppointmentRecord } from '../types/booking';
@@ -50,10 +54,20 @@ const ADMIN_TABS: Array<{
   { id: 'vehicles', label: 'إدارة السيارات', icon: CarFront },
 ];
 
+function formatUptimeAr(seconds: number): string {
+  const hrs = Math.floor(seconds / 3600);
+  const mins = Math.floor((seconds % 3600) / 60);
+  const secs = seconds % 60;
+  if (hrs > 0) return `${hrs}س ${mins}د`;
+  if (mins > 0) return `${mins}د ${secs}ث`;
+  return `${secs}ث`;
+}
+
 export function AdminDashboardPage() {
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<AdminTabId>('overview');
   const [data, setData] = useState<AdminOverviewData | null>(null);
+  const [health, setHealth] = useState<SystemHealthData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [updatingRef, setUpdatingRef] = useState<string | null>(null);
@@ -73,8 +87,12 @@ export function AdminDashboardPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetchAdminOverview();
-      setData(res);
+      const [overviewRes, healthRes] = await Promise.all([
+        fetchAdminOverview(),
+        fetchSystemHealth().catch(() => null),
+      ]);
+      setData(overviewRes);
+      setHealth(healthRes);
     } catch (err) {
       setError(
         err instanceof Error
@@ -206,10 +224,32 @@ export function AdminDashboardPage() {
               إدارة عمليات ومخزون المعرض
             </h1>
           </div>
-          <Button onClick={() => void loadOverview()} variant="secondary" disabled={loading}>
-            <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
-            <span>تحديث المؤشرات</span>
-          </Button>
+          <div className="flex flex-wrap items-center gap-3">
+            {health && (
+              <div
+                role="status"
+                aria-label="حالة الخادم وقاعدة البيانات"
+                className="inline-flex flex-wrap items-center gap-3 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] px-3.5 py-2 text-xs text-[#0F5132]"
+              >
+                <span className="inline-flex items-center gap-1.5 font-bold">
+                  <span className="h-2 w-2 rounded-full bg-[#16A34A]" aria-hidden="true" />
+                  <Activity className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>الخادم متصل</span>
+                </span>
+                <span className="inline-flex items-center gap-1 text-[#0F5132]/85">
+                  <Database className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>SQLite ({health.vehiclesCount} سيارة)</span>
+                </span>
+                <span className="text-[#0F5132]/80 tabular-nums">
+                  التشغيل: {formatUptimeAr(health.uptimeSeconds)}
+                </span>
+              </div>
+            )}
+            <Button onClick={() => void loadOverview()} variant="secondary" disabled={loading}>
+              <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
+              <span>تحديث المؤشرات</span>
+            </Button>
+          </div>
         </div>
 
         {/* Accessible Single-Row Tab Navigation */}

@@ -149,6 +149,19 @@ export interface CreatePriceHistoryPayload {
   dateIso?: string;
 }
 
+export interface SystemHealthData {
+  service: string;
+  status: string;
+  database: string;
+  vehiclesCount: number;
+  uptimeSeconds: number;
+  timestamp: string;
+}
+
+export function fetchSystemHealth(): Promise<SystemHealthData> {
+  return apiRequest<SystemHealthData>('/health');
+}
+
 export function fetchAdminOverview(): Promise<AdminOverviewData> {
   return apiRequest<AdminOverviewData>('/admin/overview');
 }
