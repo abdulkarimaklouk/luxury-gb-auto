@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Menu, Phone, User, X } from 'lucide-react';
+import { LayoutDashboard, Menu, Phone, Scale, User, X } from 'lucide-react';
 import { DEALERSHIP_CONFIG } from '../../config/dealership';
+import { useCompare } from '../../context/CompareContext';
+import { buildCompareUrlPath } from '../../utils/compareUtils';
 import { BrandLogo } from '../brand/BrandLogo';
 
 const NAV_LINKS = [
@@ -18,9 +20,11 @@ interface HeaderProps {
 }
 
 export function Header({ customerName, isAdmin = false }: HeaderProps) {
+  const { compareIds } = useCompare();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
+  const compareHref = buildCompareUrlPath(compareIds);
 
   useEffect(() => {
     setMobileOpen(false);
@@ -94,6 +98,19 @@ export function Header({ customerName, isAdmin = false }: HeaderProps) {
         </nav>
 
         <div className="hidden lg:flex items-center gap-3 shrink-0">
+          {compareIds.length > 0 && (
+            <Link
+              to={compareHref}
+              className="inline-flex items-center gap-1.5 min-h-[42px] px-3 py-2 rounded-lg border border-white/20 bg-white/[0.06] text-xs font-semibold text-white hover:border-[#C5A059] transition-colors"
+            >
+              <Scale className="h-3.5 w-3.5 text-[#C5A059]" aria-hidden="true" />
+              <span>المقارنة</span>
+              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#C5A059] px-1 text-[11px] font-bold text-[#0A0A0A] tabular-nums">
+                {compareIds.length}
+              </span>
+            </Link>
+          )}
+
           {isAdmin && (
             <Link
               to="/admin"
@@ -166,6 +183,15 @@ export function Header({ customerName, isAdmin = false }: HeaderProps) {
           </nav>
 
           <div className="pt-3 border-t border-white/10 flex flex-col gap-2.5">
+            {compareIds.length > 0 && (
+              <Link
+                to={compareHref}
+                className="flex items-center justify-center gap-2 min-h-[48px] rounded-lg border border-white/20 bg-white/[0.06] text-white font-semibold text-sm"
+              >
+                <Scale className="h-4 w-4 text-[#C5A059]" aria-hidden="true" />
+                <span className="tabular-nums">مقارنة السيارات ({compareIds.length})</span>
+              </Link>
+            )}
             {isAdmin && (
               <Link
                 to="/admin"

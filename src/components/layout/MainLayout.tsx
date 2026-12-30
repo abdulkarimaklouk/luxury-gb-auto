@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { CompareBar } from '../vehicles/CompareBar';
 import { Footer } from './Footer';
 import { Header } from './Header';
 
@@ -22,6 +23,7 @@ export function MainLayout({ children, customerName, isAdmin = false }: MainLayo
         {children}
       </main>
       <Footer />
+      <CompareBar />
     </div>
   );
 }

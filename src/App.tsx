@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { MainLayout } from './components/layout/MainLayout';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { CompareProvider } from './context/CompareContext';
 import { FavoritesProvider } from './context/FavoritesContext';
 import { AboutPage } from './pages/AboutPage';
 import { AccountPage } from './pages/AccountPage';
@@ -89,8 +90,10 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>
         <FavoritesProvider>
-          <ScrollToTop />
-          <AppShell />
+          <CompareProvider>
+            <ScrollToTop />
+            <AppShell />
+          </CompareProvider>
         </FavoritesProvider>
       </AuthProvider>
     </BrowserRouter>
