@@ -1,4 +1,13 @@
-import { Calculator, CalendarCheck, FileSignature, Heart, Info, ShieldCheck } from 'lucide-react';
+import { useState } from 'react';
+import {
+  Calculator,
+  CalendarCheck,
+  FileSignature,
+  Heart,
+  Info,
+  MessageSquareText,
+  ShieldCheck,
+} from 'lucide-react';
 import { DEALERSHIP_CONFIG } from '../../config/dealership';
 import { useFavorites } from '../../context/FavoritesContext';
 import type { VehicleRecord, VehicleVariant } from '../../types/vehicle';
@@ -7,6 +16,7 @@ import { getVehicleQuickInstallmentSummary } from '../../utils/installmentCalcul
 import { buildVehicleWhatsAppUrl } from '../../utils/whatsapp';
 import { Button } from '../ui/Button';
 import { WhatsAppButton } from '../ui/WhatsAppButton';
+import { VehicleInquiryModal } from './VehicleInquiryModal';
 
 interface VehicleConversionPanelProps {
   vehicle: VehicleRecord;
@@ -35,6 +45,7 @@ export function VehicleConversionPanel({
   onJumpToCalculator,
 }: VehicleConversionPanelProps) {
   const { isFavorite, toggleFavorite } = useFavorites();
+  const [inquiryOpen, setInquiryOpen] = useState(false);
   const saved = isFavorite(vehicle.id);
   const variantQuery = selectedVariant
     ? `?variant=${encodeURIComponent(selectedVariant.nameAr)}`
@@ -187,6 +198,15 @@ export function VehicleConversionPanel({
 
         <button
           type="button"
+          onClick={() => setInquiryOpen(true)}
+          className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] rounded-lg border border-[#D4D4D0] bg-[#FAF9F6] px-4 py-2.5 text-sm font-semibold text-[#0A0A0A] hover:border-[#0A0A0A] hover:bg-white transition-colors cursor-pointer"
+        >
+          <MessageSquareText className="h-4 w-4 text-[#9A7835]" aria-hidden="true" />
+          <span>إرسال استفسار مباشر للمعرض</span>
+        </button>
+
+        <button
+          type="button"
           onClick={() => void toggleFavorite(vehicle.id)}
           aria-pressed={saved}
           className={`w-full inline-flex items-center justify-center gap-2 min-h-[44px] rounded-lg border px-4 py-2.5 text-sm font-semibold transition-colors cursor-pointer ${
@@ -212,6 +232,13 @@ export function VehicleConversionPanel({
         )}
         <p>{DEALERSHIP_CONFIG.whatsapp.noteAr}</p>
       </div>
+
+      <VehicleInquiryModal
+        open={inquiryOpen}
+        onClose={() => setInquiryOpen(false)}
+        vehicle={vehicle}
+        selectedVariant={selectedVariant}
+      />
     </aside>
   );
 }
