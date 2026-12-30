@@ -1,7 +1,11 @@
-import { useId } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { ChevronDown, HelpCircle } from 'lucide-react';
+import { fetchVehicleFaqsFromApi } from '../../services/vehicleService';
 import type { VehicleRecord, VehicleVariant } from '../../types/vehicle';
-import { buildVehicleInstallmentFaqs } from '../../utils/installmentCalculator';
+import {
+  buildVehicleInstallmentFaqs,
+  type InstallmentFaqItem,
+} from '../../utils/installmentCalculator';
 import { buildGeneralInquiryMessage, buildWhatsAppUrl } from '../../utils/whatsapp';
 import { WhatsAppButton } from '../ui/WhatsAppButton';
 
@@ -15,7 +19,26 @@ export function VehicleInstallmentFaq({
   selectedVariant,
 }: VehicleInstallmentFaqProps) {
   const faqHeadingId = useId();
-  const faqItems = buildVehicleInstallmentFaqs(vehicle, selectedVariant);
+  const fallbackFaqItems = useMemo(
+    () => buildVehicleInstallmentFaqs(vehicle, selectedVariant),
+    [vehicle, selectedVariant]
+  );
+  const [liveFaqItems, setLiveFaqItems] = useState<InstallmentFaqItem[] | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    setLiveFaqItems(null);
+    fetchVehicleFaqsFromApi(vehicle.id, selectedVariant?.id).then((items) => {
+      if (active && items && items.length > 0) {
+        setLiveFaqItems(items);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [vehicle.id, selectedVariant?.id]);
+
+  const faqItems = liveFaqItems ?? fallbackFaqItems;
   const customQuestionUrl = buildWhatsAppUrl(
     buildGeneralInquiryMessage(
       `استفسار عن شروط التقسيط والمقدم لسيارة ${vehicle.brand} ${vehicle.model} ${vehicle.year} (مرجع: ${vehicle.id})`

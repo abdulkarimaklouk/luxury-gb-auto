@@ -1,5 +1,6 @@
 import { VEHICLES_CATALOG } from '../data/vehicles';
 import type { VehicleCondition, VehicleRecord } from '../types/vehicle';
+import type { InstallmentFaqItem } from '../utils/installmentCalculator';
 import { apiRequest } from './apiClient';
 
 export function getAllVehicles(): VehicleRecord[] {
@@ -56,6 +57,23 @@ export async function fetchSimilarVehiclesFromApi(id: string): Promise<VehicleRe
     return await apiRequest<VehicleRecord[]>(`/vehicles/${encodeURIComponent(id)}/similar`);
   } catch {
     return [];
+  }
+}
+
+export async function fetchVehicleFaqsFromApi(
+  id: string,
+  variantId?: string | null
+): Promise<InstallmentFaqItem[] | null> {
+  try {
+    const qs = variantId ? `?variantId=${encodeURIComponent(variantId)}` : '';
+    const res = await apiRequest<{
+      vehicleId: string;
+      variantId: string | null;
+      items: InstallmentFaqItem[];
+    }>(`/vehicles/${encodeURIComponent(id)}/faqs${qs}`);
+    return res.items;
+  } catch {
+    return null;
   }
 }
 
