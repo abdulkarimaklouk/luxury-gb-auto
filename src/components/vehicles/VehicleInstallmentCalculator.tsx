@@ -13,6 +13,8 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { isValidEgyptianPhone } from '../../services/appointmentService';
 import {
+  calculateInstallmentWithApi,
+  fetchInstallmentProgramsWithApi,
   submitInstallmentQuoteWithApi,
   type InstallmentQuoteRecord,
 } from '../../services/installmentService';
@@ -23,6 +25,8 @@ import {
   FINANCING_PROGRAMS,
   getMinDownPaymentPercent,
   type FinancingProgramId,
+  type FinancingProgramOption,
+  type InstallmentCalculationResult,
 } from '../../utils/installmentCalculator';
 import { buildInstallmentWhatsAppUrl } from '../../utils/whatsapp';
 import { Button } from '../ui/Button';
@@ -66,6 +70,10 @@ export function VehicleInstallmentCalculator({
   const [downPaymentInputEGP, setDownPaymentInputEGP] = useState<number>(defaultDownEGP);
   const [rawInputText, setRawInputText] = useState<string>(String(defaultDownEGP));
   const [selectedMonths, setSelectedMonths] = useState<number>(60);
+  const [programs, setPrograms] = useState<FinancingProgramOption[]>(FINANCING_PROGRAMS);
+  const [serverCalculation, setServerCalculation] = useState<InstallmentCalculationResult | null>(
+    null
+  );
 
   const [quoteOpen, setQuoteOpen] = useState(false);
   const [quoteName, setQuoteName] = useState(user?.fullName ?? '');
@@ -94,7 +102,20 @@ export function VehicleInstallmentCalculator({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [vehicle.id, activeVariant?.id]);
 
-  const calculation = useMemo(
+  // Sync live financing programs from Express API
+  useEffect(() => {
+    let active = true;
+    fetchInstallmentProgramsWithApi().then((livePrograms) => {
+      if (active && livePrograms && livePrograms.length > 0) {
+        setPrograms(livePrograms);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const localCalculation = useMemo(
     () =>
       calculateInstallmentOptions({
         vehiclePriceEGP: activePriceEGP,
@@ -105,6 +126,34 @@ export function VehicleInstallmentCalculator({
       }),
     [activePriceEGP, vehicle.condition, vehicle.year, downPaymentInputEGP, programId]
   );
+
+  // Debounced live server calculation verification via POST /api/v1/installments/calculate
+  useEffect(() => {
+    let active = true;
+    setServerCalculation(null);
+    const timer = window.setTimeout(() => {
+      calculateInstallmentWithApi({
+        vehicleId: vehicle.id,
+        variantId: activeVariant?.id,
+        vehiclePriceEGP: activePriceEGP,
+        condition: vehicle.condition,
+        year: vehicle.year,
+        downPaymentEGP: downPaymentInputEGP,
+        programId,
+      }).then((res) => {
+        if (active && res) {
+          setServerCalculation(res);
+        }
+      });
+    }, 220);
+
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [vehicle.id, activeVariant?.id, activePriceEGP, vehicle.condition, vehicle.year, downPaymentInputEGP, programId]);
+
+  const calculation = serverCalculation ?? localCalculation;
 
   // Ensure selectedMonths always matches an available plan for this vehicle
   useEffect(() => {
@@ -121,7 +170,7 @@ export function VehicleInstallmentCalculator({
     calculation.plans[calculation.plans.length - 1];
 
   const activeProgram =
-    FINANCING_PROGRAMS.find((p) => p.id === programId) ?? FINANCING_PROGRAMS[0];
+    programs.find((p) => p.id === programId) ?? programs[0] ?? FINANCING_PROGRAMS[0];
 
   const applyDownPaymentAmount = (amountEGP: number) => {
     const rounded = Math.round(amountEGP / 500) * 500;
