@@ -1,4 +1,8 @@
-import type { FinancingProgramId } from '../utils/installmentCalculator';
+import type {
+  FinancingProgramId,
+  FinancingProgramOption,
+  InstallmentCalculationResult,
+} from '../utils/installmentCalculator';
 import { ApiError, ApiNetworkError, apiRequest } from './apiClient';
 
 export type InstallmentQuoteStatus = 'new' | 'reviewing' | 'approved' | 'closed';
@@ -114,5 +118,36 @@ export async function fetchMyInstallmentQuotesWithApi(): Promise<InstallmentQuot
     return await apiRequest<InstallmentQuoteRecord[]>('/installments/quotes/my');
   } catch {
     return getLocalInstallmentQuotes();
+  }
+}
+
+export async function fetchInstallmentProgramsWithApi(): Promise<FinancingProgramOption[] | null> {
+  try {
+    return await apiRequest<FinancingProgramOption[]>('/installments/programs');
+  } catch {
+    return null;
+  }
+}
+
+export interface CalculateInstallmentApiInput {
+  vehicleId?: string;
+  variantId?: string;
+  vehiclePriceEGP?: number;
+  condition?: 'new' | 'used';
+  year?: number;
+  downPaymentEGP: number;
+  programId?: FinancingProgramId;
+}
+
+export async function calculateInstallmentWithApi(
+  input: CalculateInstallmentApiInput
+): Promise<InstallmentCalculationResult | null> {
+  try {
+    return await apiRequest<InstallmentCalculationResult>('/installments/calculate', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
+  } catch {
+    return null;
   }
 }
