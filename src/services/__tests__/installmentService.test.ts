@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  calculateInstallmentWithApi,
+  fetchInstallmentProgramsWithApi,
   fetchMyInstallmentQuotesWithApi,
   submitInstallmentQuoteWithApi,
 } from '../installmentService';
@@ -76,5 +78,36 @@ describe('installmentService', () => {
     const myQuotes = await fetchMyInstallmentQuotesWithApi();
     expect(myQuotes.length).toBeGreaterThanOrEqual(1);
     expect(myQuotes[0].referenceId).toBe(saved.referenceId);
+  });
+
+  it('fetches live financing programs and calls server-side calculation endpoint', async () => {
+    const programsSpy = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({ ok: true, data: [{ id: 'standard', nameAr: 'تمويل بنكي قياسي' }] }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      )
+    );
+    globalThis.fetch = programsSpy as unknown as typeof fetch;
+
+    const programs = await fetchInstallmentProgramsWithApi();
+    expect(String(programsSpy.mock.calls[0][0])).toContain('/installments/programs');
+    expect(programs?.[0].id).toBe('standard');
+
+    const calcSpy = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({ ok: true, data: { vehiclePriceEGP: 2000000, plans: [] } }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      )
+    );
+    globalThis.fetch = calcSpy as unknown as typeof fetch;
+
+    const calc = await calculateInstallmentWithApi({
+      vehicleId: 'veh-1',
+      downPaymentEGP: 500000,
+      programId: 'standard',
+    });
+    expect(String(calcSpy.mock.calls[0][0])).toContain('/installments/calculate');
+    expect(calcSpy.mock.calls[0][1]?.method).toBe('POST');
+    expect(calc?.vehiclePriceEGP).toBe(2000000);
   });
 });

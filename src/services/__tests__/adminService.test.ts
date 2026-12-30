@@ -7,6 +7,7 @@ import {
   fetchAdminAppointments,
   fetchAdminInquiries,
   fetchAdminQuotes,
+  fetchSystemHealth,
   updateAdminInquiryStatus,
   updateAdminQuoteStatus,
   updateAdminVehicle,
@@ -28,6 +29,22 @@ describe('adminService API endpoints', () => {
 
   afterEach(() => {
     globalThis.fetch = originalFetch;
+  });
+
+  it('calls backend health check endpoint', async () => {
+    const spy = mockJsonFetch({
+      service: 'luxury-gb-auto-api',
+      status: 'healthy',
+      database: 'sqlite-connected',
+      vehiclesCount: 16,
+      uptimeSeconds: 42,
+      timestamp: '2026-12-30T20:00:00.000Z',
+    });
+
+    const health = await fetchSystemHealth();
+    expect(String(spy.mock.calls[0][0])).toMatch(/\/health$/);
+    expect(health.status).toBe('healthy');
+    expect(health.vehiclesCount).toBe(16);
   });
 
   it('builds filtered query string for admin appointments', async () => {
